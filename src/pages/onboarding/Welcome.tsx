@@ -150,10 +150,15 @@ export default function Welcome({ firstName, onContinue, onBack }: { firstName: 
 
         <Reveal className="wl-end" delay={800}>
           <p>You’ve done the hard part. From here, you swipe right on jobs you like and Iris does the rest.</p>
-          <p className="wl-ready">Your first match is ready.</p>
-          <button className="btn lg block wl-cta" onClick={onContinue}>Show me my first job<ArrowRight /></button>
         </Reveal>
         </div>
+        </div>
+      </div>
+
+      <div className="wl-bar">
+        <div className="wl-bar-in">
+          <p className="wl-ready">Your first match is ready.</p>
+          <button className="btn lg block wl-cta" onClick={onContinue}>Show me my first job<ArrowRight /></button>
         </div>
       </div>
     </div>
