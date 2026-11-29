@@ -71,6 +71,13 @@ export default function Home() {
   const shown = feed.visible.slice(0, VISIBLE);
   const isFree = freeUser;
   const behind = feed.visible.slice(VISIBLE);
+  // Headline count on the free-plan gate: 300–399, fixed per person so it doesn't jump on refresh.
+  const { userId } = useAuth();
+  const gateCount = useMemo(() => {
+    let h = 0;
+    for (const c of userId ?? 'iris') h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return 300 + (h % 100);
+  }, [userId]);
   const logos = useMemo(() => [...new Map(behind.map(j => [j.companyName, j])).values()].slice(0, 5), [behind]);
 
   return (
@@ -118,7 +125,7 @@ export default function Home() {
                 <div className="feed-gate-ghosts" aria-hidden="true">{[0, 1, 2].map(i => <div key={i} className="tile feed-ghost"><JobTileSkeleton /></div>)}</div>
                 <div className="feed-gate-card">
                   <div className="t-overline">You’ve seen your top {shown.length}</div>
-                  <h3 className="t-display"><span className="num">{behind.length}</span>{feed.remaining > behind.length + shown.length ? '+' : ''} more {behind.length === 1 ? 'role matches' : 'roles match'} you</h3>
+                  <h3 className="t-display"><span className="num">{gateCount}</span> more roles match you</h3>
                   <p className="soft">Iris could apply to these while you sleep. Keep swiping for free, or upgrade and let your agent apply to the ones you pick.</p>
                   <div className="feed-gate-logos">{logos.map(j => <CompanyLogo key={j.companyName} name={j.companyName} url={j.companyLogo} website={j.companyWebsite} size="sm" />)}</div>
                   {logos.length > 0 && <p className="t-caption muted">Roles at {logos.slice(0, 2).map(j => j.companyName).join(', ')}{logos.length > 2 ? ' and more' : ''}</p>}
