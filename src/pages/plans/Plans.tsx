@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCircle2, Coffee, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+import { Check, CheckCircle2, Coffee, Hourglass, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+import { useIsFreeUser, useWaitingCount } from '@web/ui/QueueUpsell';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useSubscription } from '@web/lib/queries';
@@ -42,6 +43,8 @@ export default function Plans() {
   const companies = useLiveCount('companies');
   const jobs = useLiveCount('jobs');
   const { left: creditsLeft } = useCredits();
+  const isFree = useIsFreeUser();
+  const queued = useWaitingCount();
 
   const returned = params.get('checkout') === 'done';
   useEffect(() => {
@@ -73,6 +76,7 @@ export default function Plans() {
         <h1 className="pl-title">Get to your next interview <em>faster.</em></h1>
         <p className="pl-sub">Every plan is a stack of applications Iris sends for you, tailored to each role. Pick how many shots you want this month.</p>
         <p className="pl-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are relevant for you right now</p>
+        {isFree && queued > 0 && <p className="pl-waiting pl-queued"><Hourglass size={15} /><span>Your <b>{queued} waiting {queued === 1 ? 'application moves' : 'applications move'} to the front</b> the moment you upgrade.</span></p>}
         <div className="pl-stats" aria-label="Live platform stats">
           <div><span className="pl-stat-live"><i />Live</span><b>{interviews.toLocaleString()}</b><span>interviews landed</span></div>
           <div><span className="pl-stat-live"><i />Live</span><b>{companies.toLocaleString()}</b><span>partner companies</span></div>

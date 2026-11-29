@@ -2,8 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Inbox as InboxIcon, Search, ClipboardList, RotateCcw, WifiOff } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
-import { useApplications, useEntitlements } from '@web/lib/queries';
-import { useCredits } from '@web/lib/webBilling';
+import { useApplications } from '@web/lib/queries';
 import { useToast } from '@web/ui/Toast';
 import { CompanyLogo, Empty, SkeletonList, StatusBadge, timeAgo } from '@web/ui/bits';
 import type { Job } from '@/types';
@@ -12,6 +11,7 @@ import { EMPTY_FILTERS, useFeed } from '@web/pages/jobs/useFeed';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
 import { TimeSaved } from '@web/ui/TimeSaved';
 import { AutoInstallSheet } from '@web/ui/InstallSheet';
+import { appliedMessage, FreeMeter, useIsFreeUser } from '@web/ui/QueueUpsell';
 
 const NO_TAGS: string[] = [];
 const GOAL_LABEL: Record<string, string> = {
@@ -28,6 +28,7 @@ export default function Home() {
   const feed = useFeed(profile, swipedJobIds, NO_TAGS, EMPTY_FILTERS);
   const actions = useJobActions();
   const apps = useApplications();
+  const freeUser = useIsFreeUser();
   const [q, setQ] = useState('');
 
   // Tiles flipping to the "AI is applying" face, by job id.
@@ -52,13 +53,13 @@ export default function Home() {
       setPhase(job.id, null);
       const outcome = await pending;
       if (outcome === 'no-credits') return feed.restore(job);
-      return toast(outcome === 'applied' ? `Applied to ${job.companyName}` : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
+      return toast(outcome === 'applied' ? appliedMessage(job.companyName, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
     }
     feed.remove(job.id);
     if (kind === 'pass') return actions.skip(job);
     const ok = await actions.save(job);
     toast(ok ? `Saved ${job.jobTitle}` : 'Could not save this job', ok ? 'ok' : 'error');
-  }, [feed, actions, toast, applying]);
+  }, [feed, actions, toast, applying, freeUser]);
 
   const roles = profile?.desiredRoles ?? [];
   const goal = GOAL_LABEL[onboardingData.goal] ?? null;
@@ -68,9 +69,7 @@ export default function Home() {
     return (apps.data ?? []).filter(a => !ql || `${a.job.companyName} ${a.job.jobTitle}`.toLowerCase().includes(ql)).slice(0, 5);
   }, [apps.data, q]);
   const shown = feed.visible.slice(0, VISIBLE);
-  const ent = useEntitlements();
-  const { webLeft } = useCredits();
-  const isFree = !ent.paid && webLeft <= 0;
+  const isFree = freeUser;
   const behind = feed.visible.slice(VISIBLE);
   const logos = useMemo(() => [...new Map(behind.map(j => [j.companyName, j])).values()].slice(0, 5), [behind]);
 
@@ -89,6 +88,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <FreeMeter />
 
       <div className="what-jobs">
         <span className="t-overline muted">What jobs</span>
@@ -118,7 +119,7 @@ export default function Home() {
                 <div className="feed-gate-card">
                   <div className="t-overline">You’ve seen your top {shown.length}</div>
                   <h3 className="t-display"><span className="num">{behind.length}</span>{feed.remaining > behind.length + shown.length ? '+' : ''} more {behind.length === 1 ? 'role matches' : 'roles match'} you</h3>
-                  <p className="soft">Keep swiping for free, or upgrade and let your agent apply to the ones you pick.</p>
+                  <p className="soft">Iris could apply to these while you sleep. Keep swiping for free, or upgrade and let your agent apply to the ones you pick.</p>
                   <div className="feed-gate-logos">{logos.map(j => <CompanyLogo key={j.companyName} name={j.companyName} url={j.companyLogo} website={j.companyWebsite} size="sm" />)}</div>
                   {logos.length > 0 && <p className="t-caption muted">Roles at {logos.slice(0, 2).map(j => j.companyName).join(', ')}{logos.length > 2 ? ' and more' : ''}</p>}
                   <div className="row gap-8 wrap center" style={{ marginTop: 18 }}>

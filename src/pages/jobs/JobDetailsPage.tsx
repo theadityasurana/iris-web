@@ -10,6 +10,7 @@ import { computeMatchScores } from '@/lib/match-scoring';
 import { jobShareLink } from '@/constants/links';
 import { JobDetail } from './JobParts';
 import { useJobActions } from './useJobActions';
+import { appliedMessage, useIsFreeUser } from '@web/ui/QueueUpsell';
 
 export default function JobDetailsPage() {
   const { id = '' } = useParams();
@@ -21,6 +22,7 @@ export default function JobDetailsPage() {
   const qc = useQueryClient();
   const actions = useJobActions();
   const [busy, setBusy] = useState(false);
+  const freeUser = useIsFreeUser();
 
   const { data: job, isLoading } = useQuery({
     queryKey: ['job', id],
@@ -46,7 +48,7 @@ export default function JobDetailsPage() {
     setBusy(true);
     const r = await actions.apply(job);
     setBusy(false);
-    if (r === 'applied') toast(`Applying to ${job.companyName}`);
+    if (r === 'applied') toast(appliedMessage(job.companyName, freeUser));
     else if (r === 'failed') toast('Your application could not be queued', 'error');
   };
   const onSave = async () => {
@@ -68,6 +70,7 @@ export default function JobDetailsPage() {
     <div className="page narrow">
       <button className="crumb" onClick={() => navigate(-1)}><ArrowLeft />Back</button>
       <JobDetail job={job} />
+      {freeUser && !hideApply && !applied && <p className="upsell-note" style={{ marginTop: 16 }}>Free queue · Premium applications are sent first. <Link to="/app/plans">Skip the queue</Link></p>}
       <div className="sticky-actions">
         {job.jobUrl && /^https?:\/\//i.test(job.jobUrl) && (
           <a className="btn outline listing-btn" href={job.jobUrl} target="_blank" rel="noopener noreferrer" aria-label="Open the job listing" title="Open the job listing"><ExternalLink /><span>Open job listing</span></a>

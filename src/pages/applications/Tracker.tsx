@@ -6,6 +6,9 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Empty, SkeletonList, timeAgo } from '@web/ui/bits';
 import { ThreadView } from '@web/pages/inbox/Inbox';
+import { useApplications } from '@web/lib/queries';
+import { useCredits } from '@web/lib/webBilling';
+import { QueueUpsell, ReplyRateUpsell, STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
 import { computeThreadId, fetchInboundEmails, getOrCreateProxyEmail, type InboundEmail } from '@/lib/resend';
 import { classifyEmail, type CategoryTab } from '@/lib/mail-classify';
 
@@ -44,6 +47,10 @@ export default function Tracker() {
     return replies.filter(r => (stage === 'all' || r.stage === stage) && (!ql || `${r.data.from_name} ${r.data.from_email} ${r.data.subject}`.toLowerCase().includes(ql)));
   }, [replies, stage, q]);
   const select = (id: string | null) => setParams(id ? { thread: id } : {}, { replace: true });
+  const { data: apps = [] } = useApplications();
+  const freeUser = useIsFreeUser();
+  const { freeLimit } = useCredits();
+  const waiting = apps.filter(a => a.status === 'pending' || a.status === 'processing').length;
 
   return (
     <div className="page wide">
@@ -54,6 +61,10 @@ export default function Tracker() {
         </div>
         <div className="input-wrap table-search"><Search /><input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder="Company, role, subject" aria-label="Search replies" /></div>
       </div>
+
+      <QueueUpsell waiting={waiting} />
+
+      <ReplyRateUpsell className="tracker-reply-upsell" />
 
       <div className="tracker-top">
         <section className="summary-card">
@@ -80,7 +91,7 @@ export default function Tracker() {
       <div className={`card tracker-panes ${open ? 'has-thread' : ''}`}>
         <div className="tracker-list">
           {isLoading ? <SkeletonList n={5} /> : list.length === 0 ? (
-            <Empty icon={MailOpen} title={replies.length ? 'Nothing here' : 'No replies yet'} body={replies.length ? undefined : 'When a company writes back, it lands here.'} />
+            <Empty icon={MailOpen} title={replies.length ? 'Nothing here' : 'No replies yet'} body={replies.length ? undefined : freeUser ? `Replies come from volume. Free sends ${freeLimit} a cycle; Starter sends ${STARTER_APPS} a month.` : 'When a company writes back, it lands here.'} action={!replies.length && freeUser ? <Link to="/app/plans" className="btn sm">See plans</Link> : undefined} />
           ) : list.map(({ data: m }) => {
             const id = m.thread_id || computeThreadId(m.subject);
             return (

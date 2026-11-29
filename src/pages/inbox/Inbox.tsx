@@ -7,6 +7,7 @@ import { useToast } from '@web/ui/Toast';
 import { Modal, ConfirmModal } from '@web/ui/Modal';
 import { Empty, SkeletonList, SkeletonRows, Avatar, timeAgo } from '@web/ui/bits';
 import { isValidEmail } from '@web/lib/validate';
+import { ReplyRateUpsell } from '@web/ui/QueueUpsell';
 import {
   getOrCreateProxyEmail, fetchInboundEmails, fetchSentEmails, fetchStarredEmails, fetchThreadMessages,
   computeThreadId, markInboundRead, toggleStarInbound, toggleStarSent, archiveInbound, archiveSent,
@@ -287,6 +288,7 @@ export default function Inbox() {
           <p className="t-caption muted">Iris applies with this address, so recruiter replies land here.</p>
           <Link to="/app/settings/inbox" className="t-caption link" style={{ display: 'inline-flex', gap: 4, alignItems: 'center', marginTop: 6 }}><Settings2 size={13} />Forwarding</Link>
         </div>
+        <ReplyRateUpsell className="inbox-reply-upsell" />
       </aside>
 
       <section className="mail-list">

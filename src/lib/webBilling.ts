@@ -60,9 +60,14 @@ export function useCredits() {
   const webLeft = webPlanUsable(web) ? web.credits_remaining : 0;
   let base = ent.usesCredits ? ent.creditsRemaining : (free?.remaining ?? freeSwipesPerCycle());
   const paid = ent.usesCredits || webLeft > 0;
+  // Free applications a free user gets this cycle (bonus credits can push it higher).
+  let freeLimit = Math.max(freeSwipesPerCycle(), base);
   // Africa: free users get the onboarding application plus any credits they earned, then pay.
-  if (firstOnly && !paid) base = Math.min(base, Math.max(0, (allowance ?? AF_FREE_APPLICATIONS) - (apps?.length ?? 0)));
-  return { left: base + webLeft, webLeft, noun: paid ? 'credits' : 'free applications' };
+  if (firstOnly && !paid) {
+    freeLimit = allowance ?? AF_FREE_APPLICATIONS;
+    base = Math.min(base, Math.max(0, freeLimit - (apps?.length ?? 0)));
+  }
+  return { left: base + webLeft, webLeft, freeLimit, noun: paid ? 'credits' : 'free applications' };
 }
 
 async function authedPost(path: string, body?: unknown): Promise<{ url: string }> {

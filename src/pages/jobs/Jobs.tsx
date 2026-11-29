@@ -11,6 +11,8 @@ import { useFeed, EMPTY_FILTERS, activeFilterCount } from './useFeed';
 import { useJobActions } from './useJobActions';
 import { ApplyFlip, APPLY_FLIP_MS, APPLY_OUT_MS, JobCard, JobDetail, JobTile, JobTileSkeleton, type ApplyPhase } from './JobParts';
 import { FiltersModal } from './FiltersModal';
+import { useCredits } from '@web/lib/webBilling';
+import { appliedMessage, STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
 
 type Dir = 'left' | 'right' | 'up';
 const THRESHOLD = 110;
@@ -24,6 +26,8 @@ function readStored<T>(key: string, fallback: T): T {
 export default function Jobs() {
   const { profile, swipedJobIds } = useAuth();
   const toast = useToast();
+  const freeUser = useIsFreeUser();
+  const { left: freeApps } = useCredits();
   const [tags, setTags] = useState<string[]>(() => readStored('iris_feed_tags', []));
   const navigate = useNavigate();
   // Swiping is the product, so it is the default. The grid is the opt-in view.
@@ -72,7 +76,7 @@ export default function Jobs() {
       busy.current = false;
       const outcome = await pending;
       if (outcome === 'no-credits') { feed.rewind(); return; }
-      toast(outcome === 'applied' ? `Applying to ${job.companyName}` : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
+      toast(outcome === 'applied' ? appliedMessage(job.companyName, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
       return;
     }
 
@@ -87,7 +91,7 @@ export default function Jobs() {
     if (dir === 'left') { actions.skip(job); return; }
     const ok = await actions.save(job);
     toast(ok ? `Saved ${job.jobTitle}` : 'Could not save this job', ok ? 'ok' : 'error');
-  }, [feed, actions, toast]);
+  }, [feed, actions, toast, freeUser]);
 
   // keyboard: ← skip, → apply, ↑ save
   useEffect(() => {
@@ -144,14 +148,14 @@ export default function Jobs() {
       setTilePhase(target.id, null);
       const outcome = await pending;
       if (outcome === 'no-credits') { feed.restore(target); return; }
-      toast(outcome === 'applied' ? `Applying to ${target.companyName}` : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
+      toast(outcome === 'applied' ? appliedMessage(target.companyName, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
       return;
     }
     feed.remove(target.id);
     if (dir === 'left') { actions.skip(target); return; }
     const ok = await actions.save(target);
     toast(ok ? `Saved ${target.jobTitle}` : 'Could not save this job', ok ? 'ok' : 'error');
-  }, [feed, actions, toast, tileApplying]);
+  }, [feed, actions, toast, tileApplying, freeUser]);
 
   const nFilters = activeFilterCount(filters);
   const job = feed.current;
@@ -188,6 +192,10 @@ export default function Jobs() {
         </button>
         {(tags.length > 0 || nFilters > 0) && <button className="btn ghost" onClick={() => { setTags([]); setFilters(EMPTY_FILTERS); }}>Reset</button>}
       </div>
+
+      {freeUser && freeApps > 0 && freeApps <= 2 && (
+        <div className="banner" style={{ marginBottom: 16 }}><Info /><span className="grow">{freeApps} free {freeApps === 1 ? 'application' : 'applications'} left this cycle. Don't stop on a streak: Starter gives you {STARTER_APPS} a month.</span><Link to="/app/plans" className="btn sm">See plans</Link></div>
+      )}
 
       {feed.notice && job && <div className="banner" style={{ marginBottom: 16 }}><Info />{feed.notice}</div>}
 

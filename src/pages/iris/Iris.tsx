@@ -94,7 +94,7 @@ export default function Iris() {
 
       {tab === 'controls' && (
         <>
-          {locked && <div className="banner" style={{ marginBottom: 18 }}><Lock /><span className="grow">Iris auto-apply is included with Starter, Pro and Ultra plans from the mobile app. These controls unlock with those plans.</span></div>}
+          {locked && <div className="banner" style={{ marginBottom: 18 }}><Lock /><span className="grow">Unlock Iris auto-apply with any plan: Starter, Pro or Ultra. Set your criteria once and Iris applies for you.</span><Link to="/app/plans" className="btn sm">See plans</Link></div>}
 
           <section className="summary-card">
             <div className="summary-stats">

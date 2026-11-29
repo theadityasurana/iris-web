@@ -9,6 +9,7 @@ import {
 import { useAuth } from '@web/auth/AuthProvider';
 import { useUnreadMail } from '@web/lib/queries';
 import { useCredits } from '@web/lib/webBilling';
+import { FreePlanCard } from '@web/ui/QueueUpsell';
 import { Avatar, Logo } from '@web/ui/bits';
 import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
 
@@ -213,6 +214,7 @@ export function AppShell() {
         <hr className="nav-rule" />
         <NavItems items={YOU} unread={unread} />
         <div className="sidebar-foot">
+          <FreePlanCard />
           <LiveInterviews />
           <InstallDesktop />
           <GetTheApp />

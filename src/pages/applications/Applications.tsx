@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowDown, ChevronRight, Search, Send, Sparkles } from 'lucide-react';
 import { useApplications } from '@web/lib/queries';
 import { CompanyLogo, Empty, StatusBadge, timeAgo } from '@web/ui/bits';
+import { MINUTES_PER_APPLICATION as UPSELL_MINUTES, QueueUpsell, STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
 
 const IN_PROGRESS = new Set(['pending', 'processing', 'failed']);
 const INTERVIEW = new Set(['interviewing', 'interview_scheduled']);
@@ -53,6 +54,7 @@ export default function Applications() {
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('date');
   const [q, setQ] = useState('');
+  const freeUser = useIsFreeUser();
 
   const counts = useMemo(() => ({
     submitted: apps.filter(a => !IN_PROGRESS.has(a.status)).length,
@@ -81,6 +83,8 @@ export default function Applications() {
         </div>
       </div>
 
+      {!isLoading && apps.length > 0 && <QueueUpsell waiting={apps.filter(a => a.status === 'pending' || a.status === 'processing').length} />}
+
       <section className="summary-card">
         <h2 className="t-heading">What Iris has done</h2>
         <div className="summary-stats">
@@ -89,6 +93,7 @@ export default function Applications() {
           <div><b className="num">{isLoading ? '–' : counts.needs}</b><span className="t-overline muted">Needs you</span></div>
           <div title="Estimated at about 4 minutes per application"><b className="num">{isLoading ? '–' : timeSaved(apps.length)}</b><span className="t-overline muted">Time saved (est.)</span></div>
         </div>
+        {freeUser && <p className="upsell-note" style={{ marginTop: 14 }}>Starter sends {STARTER_APPS} applications a month: about {Math.round((STARTER_APPS * UPSELL_MINUTES) / 60)}h of form-filling saved. <Link to="/app/plans">See plans</Link></p>}
       </section>
 
       <div className="table-tools">

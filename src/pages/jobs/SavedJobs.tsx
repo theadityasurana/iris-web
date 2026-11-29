@@ -7,11 +7,15 @@ import { CompanyLogo, Empty, SkeletonRows } from '@web/ui/bits';
 import { supabase } from '@/lib/supabase';
 import { mapSupabaseJobToJob, unsaveJob } from '@/lib/jobs';
 import { computeMatchScores } from '@/lib/match-scoring';
+import { useCredits } from '@web/lib/webBilling';
+import { STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
 
 export default function SavedJobs() {
   const { userId, profile } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
+  const freeUser = useIsFreeUser();
+  const { left } = useCredits();
   const { data: jobs = [], isLoading } = useQuery({
     queryKey: ['saved-jobs', userId],
     enabled: !!userId,
@@ -38,6 +42,9 @@ export default function SavedJobs() {
           <p className="t-body muted">Jobs you saved from the feed. Open one to apply.</p>
         </div>
       </div>
+      {freeUser && jobs.length > left && (
+        <div className="banner" style={{ marginBottom: 16 }}><span className="grow"><b>{jobs.length} saved jobs, {left} free {left === 1 ? 'application' : 'applications'} left.</b> {jobs.length <= STARTER_APPS ? 'Starter covers all of them.' : `Starter sends ${STARTER_APPS} a month.`}</span><Link to="/app/plans" className="btn sm">See plans</Link></div>
+      )}
       {isLoading ? <SkeletonRows /> : jobs.length === 0 ? (
         <Empty icon={Bookmark} title="Nothing saved yet" body="Save a job from the feed with the bookmark button or the up arrow key." action={<Link to="/app/jobs" className="btn">Browse jobs</Link>} />
       ) : (

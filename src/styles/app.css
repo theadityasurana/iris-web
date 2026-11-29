@@ -187,6 +187,42 @@
 .banner.red { background: var(--danger-soft); color: var(--danger); }
 .banner .grow { color: inherit; }
 
+/* free-queue upsell (Applications, Tracker) */
+.queue-upsell { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 18px; border-radius: var(--r-3); background: var(--brand-soft); color: var(--brand-ink); }
+.queue-upsell-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); flex-shrink: 0; }
+.queue-upsell-icon svg { width: 18px; height: 18px; }
+.queue-upsell-title { font-weight: 600; }
+.queue-upsell p { margin: 2px 0 0; color: inherit; opacity: 0.85; }
+.queue-upsell .btn { flex-shrink: 0; }
+@media (max-width: 560px) { .queue-upsell { flex-wrap: wrap; } .queue-upsell .btn { width: 100%; justify-content: center; } }
+
+/* reply-rate projection (Tracker, Inbox) */
+.reply-upsell { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-3); background: var(--brand-soft); color: var(--brand-ink); font-size: 13.5px; line-height: 1.45; }
+.reply-upsell svg { flex-shrink: 0; margin-top: 2px; }
+.tracker-reply-upsell { margin: 0 0 18px; }
+.inbox-reply-upsell { margin-top: 14px; }
+.reply-upsell:hover { filter: brightness(0.98); }
+
+/* free-cycle meter (Home) */
+.free-meter { display: block; margin: 14px 0 0; padding: 12px 16px; border-radius: var(--r-3); background: var(--surface-2); color: var(--ink-2); font-size: 14px; }
+.free-meter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.free-meter-row b { color: var(--ink); }
+.free-meter-cta { display: inline-flex; align-items: center; gap: 4px; color: var(--brand-ink); font-weight: 600; }
+.free-meter-bar { height: 6px; margin-top: 10px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+.free-meter-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width .4s var(--ease); }
+
+/* sidebar free plan card */
+.free-plan-card { display: flex; flex-direction: column; gap: 2px; margin: 6px 10px 4px; padding: 12px 16px; border-radius: 18px; background: var(--brand-soft); color: var(--brand-ink); }
+.free-plan-left { font-size: 13.5px; color: var(--ink-2); }
+.free-plan-cta { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13.5px; font-weight: 600; }
+.shell.collapsed .free-plan-card { display: none; }
+
+/* small one-line upsell notes */
+.upsell-note { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 13px; }
+.upsell-note a { color: var(--brand-ink); font-weight: 600; }
+.bj-fresh { display: inline-flex; align-items: center; gap: 5px; margin: -4px 0 10px; font-size: 12px; font-weight: 600; color: var(--ok); }
+.bj-bulk { display: inline-flex; align-items: center; gap: 6px; }
+
 /* key / value */
 .kv { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; font-size: 14.5px; }
 .kv dt { color: var(--ink-3); }

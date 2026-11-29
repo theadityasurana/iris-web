@@ -8,7 +8,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-react';
+import { Lock, MapPin, RotateCcw, Search, WifiOff, X, Zap } from 'lucide-react';
 import { CompanyLogo, Empty, timeAgo } from '@web/ui/bits';
 import { useAuth } from '@web/auth/AuthProvider';
 import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
@@ -16,6 +16,7 @@ import { useToast } from '@web/ui/Toast';
 import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, type ApplyPhase } from '@web/pages/jobs/JobParts';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
 import { useLiveCount } from '@web/lib/liveStats';
+import { appliedMessage, useIsFreeUser } from '@web/ui/QueueUpsell';
 import { getDefaultJobLevelsFromExperience } from '@/lib/feed-policy';
 import { nearFromProfile } from '@/lib/feed-home';
 import { readServerJobCache } from '@/lib/server-job-cache';
@@ -75,6 +76,12 @@ async function fetchPage(qs: string): Promise<Page> {
   return res.json();
 }
 
+/** Posted in the last 24 hours. */
+const isFresh = (posted: string | null) => {
+  const t = posted ? new Date(posted).getTime() : NaN;
+  return Number.isFinite(t) && Date.now() - t < 24 * 3600_000;
+};
+
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onApply: () => void; busy: boolean }) {
@@ -85,6 +92,7 @@ function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onAp
         {job.salary && <b className="bj-pay ellipsis">{job.salary}</b>}
       </div>
       <h2 className="bj-title">{job.title}</h2>
+      {isFresh(job.posted) && <span className="bj-fresh"><Zap size={12} />New today · early applicants get seen first</span>}
       <div className="bj-tags">
         {job.experience && <span>{job.experience}</span>}
         {job.type && <span>{job.type}</span>}
@@ -104,6 +112,7 @@ function useBrowseApply() {
   const actions = useJobActions();
   const toast = useToast();
   const navigate = useNavigate();
+  const freeUser = useIsFreeUser();
   const [phase, setPhaseMap] = useState<Record<string, Exclude<ApplyPhase, null>>>({});
   const [gone, setGone] = useState<Set<string>>(() => new Set());
   const setPhase = (id: string, p: ApplyPhase) => setPhaseMap(prev => {
@@ -123,7 +132,7 @@ function useBrowseApply() {
     setPhase(card.id, null);
     const outcome = await pending;
     if (outcome === 'no-credits') { setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; }); return; }
-    toast(outcome === 'applied' ? `Applied to ${card.company}` : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
+    toast(outcome === 'applied' ? appliedMessage(card.company, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
     if (outcome !== 'applied') setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; });
   };
   const render = (j: Card, i: number) => gone.has(j.id) ? null : (
@@ -283,6 +292,9 @@ export default function BrowseJobs() {
   const seen = new Set<string>();
   const jobs = [...(first.data?.jobs ?? []), ...extra].filter(j => (seen.has(j.id) ? false : (seen.add(j.id), true)));
   const hasMore = offset > 0 ? more.data?.hasMore : first.data?.hasMore;
+  const freeUser = useIsFreeUser();
+  const matchCount = personal ? mine.cards.length : jobs.length;
+  const moreMatches = personal ? mine.hasMore : !!hasMore;
 
   return (
     <div className="page wide bj">
@@ -311,6 +323,7 @@ export default function BrowseJobs() {
         <span className="t-caption muted">{filtered ? 'Your results' : personal ? 'Picked for your roles' : 'Top companies hiring now'}</span>
         <hr />
         {filtered && <button className="btn ghost sm" onClick={clear}><X />Clear all</button>}
+        {freeUser && matchCount > 0 && <Link to="/app/plans" className="btn sm bj-bulk" title="Iris auto-apply comes with every plan"><Lock size={14} />Auto-apply to all {matchCount}{moreMatches ? '+' : ''} matching roles</Link>}
       </div>
 
       {personal ? (
