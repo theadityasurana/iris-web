@@ -59,8 +59,8 @@
 }
 
 /* Floating layers stay (almost) opaque so nothing behind them bleeds through. */
-:root[data-theme='light'] :is(.modal, .toast, .install-sheet) { background: rgba(255,255,255,.97); }
-@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.modal, .toast, .install-sheet) { background: rgba(255,255,255,.97); } }
+:root[data-theme='light'] :is(.modal, .install-sheet) { background: rgba(255,255,255,.97); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.modal, .install-sheet) { background: rgba(255,255,255,.97); } }
 
 /* Jobs page: the swipe deck stacks cards, so see-through cards show the ones behind.
    Everything on this page gets solid surfaces again (the sky still shows around it). */
