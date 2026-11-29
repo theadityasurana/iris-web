@@ -57,6 +57,7 @@
 .pl-list li { display: flex; gap: 9px; align-items: flex-start; }
 .pl-list svg { flex-shrink: 0; margin-top: 3px; color: var(--ok, #2f7a55); }
 .pl-card.pop .pl-list svg { color: #8fe0b0; }
+.pl-list li.pl-guarantee b { font-weight: 700; }
 .pl-btn { margin-top: auto; width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: var(--ink); color: var(--inverse, #fffdf9); font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; transition: transform .15s var(--ease), filter .15s var(--ease); }
 .pl-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
 .pl-btn:disabled { opacity: .6; cursor: default; }

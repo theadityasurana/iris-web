@@ -15,6 +15,8 @@ import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras
 import '@web/styles/plans-revamp.css';
 import { getPromoCode } from '@web/lib/promo';
 
+/** Plans that carry the interview guarantee. */
+const GUARANTEE_PLANS = new Set(['pro', 'ultra']);
 const INCLUDED = ['Job feed, search and swipe', 'Applications submitted for you', 'Your own application inbox', 'Application tracking and replies'];
 
 /**
@@ -136,7 +138,10 @@ export default function Plans() {
                 <Sparkles size={18} />
                 <div><b>{credits} applications ≈ {interviewsFor(credits)} interviews*</b><span>sent for you, tailored to each role</span></div>
               </div>
-              <ul className="pl-list">{INCLUDED.map(f => <li key={f}><Check size={15} />{f}</li>)}</ul>
+              <ul className="pl-list">
+                {GUARANTEE_PLANS.has(plan.id) && <li className="pl-guarantee"><Check size={15} /><b>Interview guarantee</b></li>}
+                {INCLUDED.map(f => <li key={f}><Check size={15} />{f}</li>)}
+              </ul>
               <button className="pl-btn" disabled={!!busy || webLoading || isCurrent} onClick={() => checkout(plan.id)}>
                 {busy === plan.id ? <span className="spinner" /> : isCurrent ? 'Current plan' : `Get ${plan.label}`}
               </button>
@@ -175,6 +180,7 @@ export default function Plans() {
             <tr><th scope="row">Price</th>{PLAN_CONFIGS.map(pl => <td key={pl.id}>{money(pl.pricing[region].currency, pl.pricing[region][period])}</td>)}</tr>
             <tr><th scope="row">Applications</th>{PLAN_CONFIGS.map(pl => <td key={pl.id}>{pl.creditsPerMonth * (period === 'quarterly' ? 3 : 1)}</td>)}</tr>
             <tr><th scope="row">Per application</th>{PLAN_CONFIGS.map(pl => <td key={pl.id}>{money(pl.pricing[region].currency, Math.round((pl.pricing[region][period] / (pl.creditsPerMonth * (period === 'quarterly' ? 3 : 1))) * 100) / 100)}</td>)}</tr>
+            <tr><th scope="row">Interview guarantee</th>{PLAN_CONFIGS.map(pl => <td key={pl.id}>{GUARANTEE_PLANS.has(pl.id) ? <Check size={16} aria-label="Included" /> : <span aria-label="Not included">—</span>}</td>)}</tr>
             {INCLUDED.map(f => <tr key={f}><th scope="row">{f}</th>{PLAN_CONFIGS.map(pl => <td key={pl.id}><Check size={16} aria-label="Included" /></td>)}</tr>)}
           </tbody>
         </table></div>
