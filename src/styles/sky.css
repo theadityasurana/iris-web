@@ -8,22 +8,22 @@
 
 /* The same token set twice: chosen light theme, and "system" when the system is light. */
 :root[data-theme='light'] {
-  --bg: #eef3fa; --bg-sunken: rgba(255,255,255,.42);
-  --surface: rgba(255,255,255,.72); --surface-2: rgba(255,255,255,.55); --field: rgba(255,255,255,.88);
+  --bg: #eef3fa; --bg-sunken: rgba(255,255,255,.72);
+  --surface: rgba(255,255,255,.9); --surface-2: rgba(255,255,255,.8); --field: rgba(255,255,255,.95);
   --line: rgba(40,60,100,.10); --line-strong: rgba(40,60,100,.17);
   --ink-3: #6e7280; --ink-4: #9aa0ad;
-  --chrome: rgba(255,255,255,.5); --sidebar: rgba(255,255,255,.52); --card-head: rgba(255,255,255,.5);
+  --chrome: rgba(255,255,255,.62); --sidebar: rgba(255,255,255,.62); --card-head: rgba(255,255,255,.78);
   --shadow-1: 0 1px 2px rgba(40,60,100,.06);
   --shadow-2: 0 1px 2px rgba(40,60,100,.05), 0 18px 40px -24px rgba(40,60,100,.35);
   --shadow-3: 0 2px 6px rgba(40,60,100,.06), 0 30px 60px -28px rgba(40,60,100,.45);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --bg: #eef3fa; --bg-sunken: rgba(255,255,255,.42);
-    --surface: rgba(255,255,255,.72); --surface-2: rgba(255,255,255,.55); --field: rgba(255,255,255,.88);
+    --bg: #eef3fa; --bg-sunken: rgba(255,255,255,.72);
+    --surface: rgba(255,255,255,.9); --surface-2: rgba(255,255,255,.8); --field: rgba(255,255,255,.95);
     --line: rgba(40,60,100,.10); --line-strong: rgba(40,60,100,.17);
     --ink-3: #6e7280; --ink-4: #9aa0ad;
-    --chrome: rgba(255,255,255,.5); --sidebar: rgba(255,255,255,.52); --card-head: rgba(255,255,255,.5);
+    --chrome: rgba(255,255,255,.62); --sidebar: rgba(255,255,255,.62); --card-head: rgba(255,255,255,.78);
     --shadow-1: 0 1px 2px rgba(40,60,100,.06);
     --shadow-2: 0 1px 2px rgba(40,60,100,.05), 0 18px 40px -24px rgba(40,60,100,.35);
     --shadow-3: 0 2px 6px rgba(40,60,100,.06), 0 30px 60px -28px rgba(40,60,100,.45);
@@ -68,5 +68,9 @@
 :root[data-theme='light'] .hero-card .hero-alt { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.6); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
 /* Scrolling cards over a blurred backdrop repaint every frame; they get a solid-enough fill instead. */
-:root[data-theme='light'] :is(.card, .tile, .bj-card, .pl-card:not(.pop)) { background: rgba(255,255,255,.86); }
-@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.card, .tile, .bj-card, .pl-card:not(.pop)) { background: rgba(255,255,255,.86); } }
+:root[data-theme='light'] :is(.card, .tile, .bj-card, .pl-card:not(.pop)) { background: rgba(255,255,255,.93); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.card, .tile, .bj-card, .pl-card:not(.pop)) { background: rgba(255,255,255,.93); } }
+
+/* Inbox columns have no card around them, so give each pane its own frosted fill. */
+:root[data-theme='light'] :is(.mail-folders, .mail-list, .mail-reader) { background: rgba(255,255,255,.82); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.mail-folders, .mail-list, .mail-reader) { background: rgba(255,255,255,.82); } }
