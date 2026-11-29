@@ -16,6 +16,7 @@ import { rc } from '@/lib/remote-config';
 import type { Job, UserProfile } from '@/types';
 import { isHomeFirst, nearFromProfile, WALK_AHEAD, worldNotice } from '@/lib/feed-home';
 import { nextWalk, shapeBatch, START_WALK, walkLadder, type WalkState } from './feedWalk';
+import { applyVisaFit } from './visaFit';
 
 export const EMPTY_FILTERS: FeedPanelFilters = {
   roles: [], companies: [], selectedCountries: [], selectedCities: [], locations: [],
@@ -136,7 +137,7 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
       }
       if (gen !== generation.current) return 0;
 
-      const { batch, crossed } = shapeBatch(scored, {
+      const shaped = shapeBatch(scored, {
         rawJobs: result.jobs,
         titleKeywords: result.titleKeywords,
         levels: steps[r].params(off).filters?.jobLevels ?? [],
@@ -144,6 +145,10 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
         inHome,
         near: nearRef.current,
       });
+      const crossed = shaped.crossed;
+      // Needs a visa sponsor: drop clearance / citizen-only / no-sponsorship
+      // jobs, sponsoring jobs first, the rest of the page after.
+      const batch = applyVisaFit(shaped.batch, profileRef.current);
 
       const seen = new Set(swipedRef.current);
       offset.current = off + result.serverRowCount;
@@ -191,7 +196,7 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
         const home = homeFirst();
         const usable = cached.jobs.filter(j => !seen.has(j.id) && isRelevantCachedJob(j.jobTitle || '', j.experienceLevel, profileRef.current?.desiredRoles, levels)
           && (!home || locationTier(j, nearRef.current) < 2));
-        setJobs(prev => (prev.length ? prev : usable));
+        setJobs(prev => (prev.length ? prev : applyVisaFit(usable, profileRef.current)));
       }).catch(() => {});
     }
     void load(false);

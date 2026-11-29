@@ -16,6 +16,7 @@ import { getDefaultJobLevelsFromExperience } from '@/lib/feed-policy';
 import { locationTier, type FeedPanelFilters } from '@/lib/feed-search';
 import type { Job, UserProfile } from '@/types';
 import { nearFromProfile } from '@/lib/feed-home';
+import { applyVisaFit, visaFit, visaBlockReason } from '../src/pages/jobs/visaFit';
 import { nextWalk, shapeBatch, START_WALK, WALK_AHEAD, walkLadder, type WalkState } from '../src/pages/jobs/feedWalk';
 
 const PAGE = 15, FILTERED_PAGE = 50, HOME_COMPANY_CAP = 1;
@@ -37,11 +38,14 @@ const SCENARIOS: Record<string, Scenario> = {
   sg_intern: { name: 'Singapore · Software Engineer · internship', profile: { location: 'Singapore', desiredRoles: ['Software Engineer'], experienceLevel: 'internship', skills: [] } },
   lagos_nurse: { name: 'Lagos · Registered Nurse · mid (non-tech)', profile: { location: 'Lagos, Nigeria', desiredRoles: ['Registered Nurse'], experienceLevel: 'mid', skills: [] } },
   unknown_place: { name: 'Unrecognised location "Atlantis" · Software Engineer', profile: { location: 'Atlantis', desiredRoles: ['Software Engineer'], experienceLevel: 'mid', skills: [] } },
+  us_h1b_data: { name: 'United States · H-1B · Data/ML roles · mid (real user profile)', profile: { location: 'United States', needsSponsorship: true, workAuthorizationStatus: 'H-1B', desiredRoles: ['Data Analyst', 'Data Scientist', 'Analytics Engineer', 'Business Intelligence Analyst', 'Decision Scientist', 'Business Analyst', 'Product Analyst', 'NLP Engineer', 'Machine Learning Engineer'], experienceLevel: 'mid', skills: ['Python', 'SQL', 'Snowflake', 'dbt', 'AWS', 'Power BI'] } },
   sydney_db: { name: 'Sydney · Product Designer · mid (country from DB fields)', profile: { location: 'Sydney NSW', nearCities: ['sydney'], nearCountries: ['Australia'], desiredRoles: ['Product Designer'], experienceLevel: 'mid', skills: [] } },
 };
 
 const args = process.argv.slice(2);
 const before = args.includes('--before');
+/** --visa: apply the visa-sponsorship fit (src/pages/jobs/visaFit.ts) as useFeed does. */
+const visa = args.includes('--visa');
 const [key = 'blr_swe', swipesArg = '300'] = args.filter(a => !a.startsWith('--'));
 const sc = SCENARIOS[key];
 if (!sc) { console.error(`unknown scenario; one of: ${Object.keys(SCENARIOS).join(', ')}`); process.exit(1); }
@@ -93,7 +97,8 @@ async function load(): Promise<number> {
   if (result.failure && result.jobs.length === 0) { hasMore = false; return spent; }
   const scored = computeMatchScores(profile, result.jobs);
   const inHome = walk.phase === 'home' && homeFirstOn;
-  const { batch, crossed } = shapeBatch(scored, { rawJobs: result.jobs, titleKeywords: result.titleKeywords, levels: steps[r].params(off).filters?.jobLevels ?? [], skipSanity: tags.length > 0, inHome, near });
+  const { batch: shapedBatch, crossed } = shapeBatch(scored, { rawJobs: result.jobs, titleKeywords: result.titleKeywords, levels: steps[r].params(off).filters?.jobLevels ?? [], skipSanity: tags.length > 0, inHome, near });
+  const batch = visa ? applyVisaFit(shapedBatch, profile) : shapedBatch;
   offset = off + result.serverRowCount;
   hasMore = result.serverHadMore && !crossed;
   const seen = new Set(swiped); const ids = new Set(deck.map(j => j.id));
@@ -154,5 +159,13 @@ log(`requests: ${requests}, failures: ${failures}, slowest: ${slowest}ms, total 
 log(`user waited (at ${3}s/card): ${emptyWaits} time(s), total ${(emptyWaitMs/1000).toFixed(1)}s, longest ${(maxEmptyWaitMs/1000).toFixed(1)}s; error screens: ${errorScreens}; duplicates: ${dupes}; distinct companies: ${perCompany.size}`);
 log(`top countries: ${[...countries.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c, n]) => `${c} ${n}`).join(', ')}`);
 log(`walk: ${transitions.length ? '\n  ' + transitions.join('\n  ') : '(stayed on first request)'}`);
+{
+  const fits = shown.map(x => visaFit(x.job));
+  const n = (f: string) => fits.filter(x => x === f).length;
+  const firstSponsor = fits.indexOf('sponsors');
+  log(`visa fit of cards shown${visa ? ' [VISA FILTER ON]' : ''}: sponsors ${n('sponsors')}, no visa info ${n('unknown')}, can't hire a visa holder ${n('blocked')} (${shown.length ? Math.round(100 * n('blocked') / shown.length) : 0}%); first sponsor card #${firstSponsor < 0 ? '—' : firstSponsor + 1}`);
+  const blockedFirst = shown.map((x, i) => ({ i, x })).filter(o => fits[o.i] === 'blocked');
+  if (blockedFirst.length) log(`  blocked in first 50: ${blockedFirst.filter(o => o.i < 50).length}; e.g. ${blockedFirst.slice(0, 5).map(o => `#${o.i + 1} ${o.x.job.jobTitle.slice(0, 30)} ("${(visaBlockReason(o.x.job) ?? '').slice(0, 30)}")`).join(' | ')}`);
+}
 log(`first 12: ${shown.slice(0, 12).map(s => `${s.job.jobTitle.slice(0, 28)} @${s.job.companyName.slice(0, 14)} [${s.job.locCountries?.[0] ?? '?'}]`).join(' | ')}`);
 process.exit(0);

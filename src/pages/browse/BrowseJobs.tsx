@@ -12,6 +12,7 @@ import { Lock, MapPin, RotateCcw, Search, WifiOff, X, Zap } from 'lucide-react';
 import { CompanyLogo, Empty, timeAgo } from '@web/ui/bits';
 import { useAuth } from '@web/auth/AuthProvider';
 import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
+import { applyVisaFit } from '../jobs/visaFit';
 import { useToast } from '@web/ui/Toast';
 import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, type ApplyPhase } from '@web/pages/jobs/JobParts';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
@@ -185,7 +186,7 @@ export default function BrowseJobs() {
         if (!world && res.jobs.length === 0 && !res.failure) { world = true; res = await run(true, 0); }
         if (res.failure && res.jobs.length === 0) throw new Error(res.failure);
         const ids = new Set(prev.cards.map(c => c.id));
-        const cards = [...prev.cards, ...res.jobs.filter(j => !ids.has(j.id)).map(toCard)];
+        const cards = [...prev.cards, ...applyVisaFit(res.jobs, profile).filter(j => !ids.has(j.id)).map(toCard)];
         const offset = (world && !prev.world ? 0 : prev.offset) + res.serverRowCount;
         return { cards, offset, hasMore: res.serverHadMore || (!world && home.length > 0), world };
       } catch {
@@ -232,7 +233,7 @@ export default function BrowseJobs() {
       } else if (userId) {
         // 2. The person's server job cache (shared with the app) while fresh jobs load.
         const server = await readServerJobCache(userId).catch(() => []);
-        if (!cancelled && server.length) setMine({ ...MINE_EMPTY, cards: server.map(toCard) });
+        if (!cancelled && server.length) setMine({ ...MINE_EMPTY, cards: applyVisaFit(server, profile).map(toCard) });
       }
       // 3. Fresh jobs (quietly replaces the cached ones only on the first screen).
       const fresh = await fetchMine(MINE_EMPTY);
