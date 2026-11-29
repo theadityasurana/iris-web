@@ -26,6 +26,18 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {}); });
 }
 
+// After a deploy, a tab opened earlier asks for page files that no longer exist,
+// and the next page comes up blank. Reload once to pick up the new build.
+window.addEventListener('vite:preloadError', e => {
+  try {
+    const last = Number(sessionStorage.getItem('iris_chunk_reload') || 0);
+    if (Date.now() - last < 30000) return; // already tried: let the error surface
+    sessionStorage.setItem('iris_chunk_reload', String(Date.now()));
+  } catch { /* private mode */ }
+  e.preventDefault();
+  window.location.reload();
+});
+
 // Partner links (/?code=ARJUN10) land straight in /app too: keep the code for checkout.
 capturePromoFromUrl();
 
