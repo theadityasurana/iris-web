@@ -22,21 +22,21 @@ function RollingCount({ value }: { value: number }) {
     if (!el) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { setShown(value); setDone(true); return; }
-    let raf = 0;
+    let timer = 0;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      const t0 = performance.now();
+      const t0 = Date.now();
       const D = 1800;
-      const tick = (t: number) => {
-        const p = Math.min(1, (t - t0) / D);
+      const tick = () => {
+        const p = Math.min(1, (Date.now() - t0) / D);
         setShown(Math.round(value * (1 - Math.pow(1 - p, 4))));
-        if (p < 1) raf = requestAnimationFrame(tick); else setDone(true);
+        if (p < 1) timer = window.setTimeout(tick, 16); else setDone(true);
       };
-      raf = requestAnimationFrame(tick);
+      tick();
     }, { threshold: 0.4 });
     io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); clearTimeout(timer); };
     // Roll up once, to the value at mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -137,7 +137,7 @@ export default function Welcome({ firstName, onContinue }: { firstName: string; 
               <div className="t-overline">With Iris</div>
               <ul>
                 <li><b>A few seconds per job</b></li>
-                <li>Matched to roles that fit <em>you</em></li>
+                <li><span>Matched to roles that fit <em>you</em></span></li>
                 <li>Your agent applies on the company’s own site</li>
                 <li><b>Interviews</b></li>
               </ul>
