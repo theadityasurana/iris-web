@@ -350,7 +350,7 @@ function Brief({ data, avatar, busy, error, onBack, onFinish }: { data: Onboardi
       </article>
       <div className="brief-cta">
         {error && <div className="banner red" role="alert">{error}</div>}
-        <button className="btn lg block" onClick={onFinish} disabled={busy}>{busy ? <><span className="spinner" />Setting up your feed</> : <>See my jobs<ArrowRight /></>}</button>
+        <button className="btn lg block" onClick={onFinish} disabled={busy}>{busy ? <><span className="spinner" />Setting up your feed</> : <>Continue<ArrowRight /></>}</button>
         <button className="btn ghost block" onClick={onBack} disabled={busy}><ArrowLeft />Back and edit</button>
       </div>
     </div>
