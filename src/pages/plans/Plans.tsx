@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCircle2, Coffee, Hourglass, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+import { Check, CheckCircle2, Coffee, Hourglass, ShieldCheck, Tag } from 'lucide-react';
 import { useIsFreeUser, useWaitingCount } from '@web/ui/QueueUpsell';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useAuth } from '@web/auth/AuthProvider';
@@ -131,15 +131,16 @@ export default function Plans() {
           return (
             <article key={plan.id} className={`pl-card ${plan.mostPopular ? 'pop' : ''}`}>
               {plan.mostPopular && <span className="pl-flag">Most popular</span>}
-              <h2 className="pl-name">{plan.label}</h2>
+              <div className="pl-head">
+                <h2 className="pl-name">{plan.label}</h2>
+                {GUARANTEE_PLANS.has(plan.id) && <span className="pl-guarantee"><Check size={13} strokeWidth={2.6} />Interview guarantee</span>}
+              </div>
               <div className="pl-per"><b>{money(p.currency, Math.round(perApp * 100) / 100)}</b><span>per application</span></div>
               <div className="pl-billed">{money(p.currency, price)} billed per {per}{period === 'quarterly' && saved > 0 ? <em> · save {saved}%</em> : null}</div>
               <div className="pl-outcome">
-                <Sparkles size={18} />
                 <div><b>{credits} applications ≈ {interviewsFor(credits)} interviews*</b><span>sent for you, tailored to each role</span></div>
               </div>
               <ul className="pl-list">
-                {GUARANTEE_PLANS.has(plan.id) && <li className="pl-guarantee"><Check size={15} /><b>Interview guarantee</b></li>}
                 {INCLUDED.map(f => <li key={f}><Check size={15} />{f}</li>)}
               </ul>
               <button className="pl-btn" disabled={!!busy || webLoading || isCurrent} onClick={() => checkout(plan.id)}>
