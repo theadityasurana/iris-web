@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { X, Check, Bookmark, Search, SlidersHorizontal, RotateCcw, Info, WifiOff, Inbox as InboxIcon, LayoutGrid, Layers, ArrowRight } from 'lucide-react';
+import { X, Check, Bookmark, Search, SlidersHorizontal, RotateCcw, Info, WifiOff, Inbox as InboxIcon,  ArrowRight } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Empty } from '@web/ui/bits';
@@ -30,12 +30,8 @@ export default function Jobs() {
   const { left: freeApps } = useCredits();
   const [tags, setTags] = useState<string[]>(() => readStored('iris_feed_tags', []));
   const navigate = useNavigate();
-  // Swiping is the product, so it is the default. The grid is the opt-in view.
-  const [view, setView] = useState<'feed' | 'swipe'>(() => {
-    try { if (localStorage.getItem('iris_jobs_view_v2') === 'feed') return 'feed'; } catch { /* private mode */ }
-    return 'swipe';
-  });
-  useEffect(() => { try { localStorage.setItem('iris_jobs_view_v2', view); } catch { /* private mode */ } }, [view]);
+  // Swipe only: the grid view was removed from Jobs (everyone, including anyone who had picked it).
+  const view = 'swipe' as 'feed' | 'swipe';
   const [filters, setFilters] = useState<FeedPanelFilters>(() => readStored('iris_feed_filters', EMPTY_FILTERS));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [companies, setCompanies] = useState<string[]>([]);
@@ -175,10 +171,6 @@ export default function Jobs() {
         <div>
           <h1 className="t-title">Jobs</h1>
           <p>Swipe right to apply, left to pass, up to save.</p>
-        </div>
-        <div className="segmented" role="group" aria-label="View">
-          <button className={view === 'swipe' ? 'on' : ''} onClick={() => setView('swipe')} aria-pressed={view === 'swipe'}><Layers size={15} />Swipe</button>
-          <button className={view === 'feed' ? 'on' : ''} onClick={() => setView('feed')} aria-pressed={view === 'feed'}><LayoutGrid size={15} />Grid</button>
         </div>
       </div>
 
