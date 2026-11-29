@@ -50,7 +50,8 @@ interface AuthValue {
   uploadResume(file: File): Promise<string | null>;
   addSwipedJobId(jobId: string): void;
   saveOnboardingProgress(partial: Partial<OnboardingData>): void;
-  completeOnboarding(data: OnboardingData, files: { avatar?: File | null; resume?: File | null }): Promise<void>;
+  /** `again`: saving edits after onboarding was already finished, so one-time side effects are skipped. */
+  completeOnboarding(data: OnboardingData, files: { avatar?: File | null; resume?: File | null }, opts?: { again?: boolean }): Promise<void>;
   refetchProfile(): Promise<void>;
   logout(): Promise<void>;
   deleteAccount(): Promise<Result>;
@@ -300,7 +301,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, [userId]);
 
-  const completeOnboarding = useCallback(async (data: OnboardingData, files: { avatar?: File | null; resume?: File | null }) => {
+  const completeOnboarding = useCallback(async (data: OnboardingData, files: { avatar?: File | null; resume?: File | null }, opts?: { again?: boolean }) => {
     const { data: sess } = await supabase.auth.getSession();
     const uid = sess.session?.user.id;
     if (!uid) throw new Error('Your session expired. Please sign in again to finish setup.');
@@ -338,7 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // The in-app welcome promises 10 free applications, so the paywall test group skips it.
     const { data: expSess } = await supabase.auth.getSession();
     const variant = expSess.session ? await assignVariantNow(expSess.session.access_token) : null;
-    if (email.endsWith('@nextquark.in') && variant !== 'paywall') {
+    if (!opts?.again && email.endsWith('@nextquark.in') && variant !== 'paywall') {
       await supabase.from('inbound_emails').insert(welcomeEmailRow(uid, email, data.firstName, data.lastName)).then(() => {}, () => {});
     }
 

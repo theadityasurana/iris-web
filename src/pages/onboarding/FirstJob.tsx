@@ -78,7 +78,11 @@ export default function FirstJob() {
   };
   const skip = () => { if (!job) return; feed.remove(job.id); actions.skip(job); };
 
-  if (welcome) return <Welcome firstName={(profile?.name ?? '').split(' ')[0]} onContinue={() => setWelcome(false)} />;
+  const backToBrief = () => {
+    try { sessionStorage.setItem('iris_onboarding_edit', '1'); sessionStorage.setItem('iris_show_first_job', '1'); } catch { /* private mode */ }
+    navigate('/app/onboarding');
+  };
+  if (welcome) return <Welcome firstName={(profile?.name ?? '').split(' ')[0]} onContinue={() => setWelcome(false)} onBack={backToBrief} />;
 
   // Anyone whose feed comes back empty goes straight on to Home.
   if (empty) return <Navigate to="/app/home" replace />;

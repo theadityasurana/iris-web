@@ -370,7 +370,9 @@ export default function Onboarding() {
   }));
   // People who came through a partner link already have a code: skip the referral step.
   const [steps] = useState(() => (getPromoCode() ? STEPS.filter(s => s.n !== 12) : STEPS));
+  const [editing] = useState(() => { try { return sessionStorage.getItem('iris_onboarding_edit') === '1'; } catch { return false; } });
   const [stepNo, setStepNo] = useState<number>(() => {
+    if (editing) return BRIEF_STEP;
     const saved = onboardingData.onboardingStep ?? 1;
     if (saved >= 14) return BRIEF_STEP;
     return steps.some(s => s.n === saved) ? saved : saved === 12 ? 13 : 1;
@@ -425,8 +427,9 @@ export default function Onboarding() {
     setError('');
     try {
       try { sessionStorage.setItem('iris_show_first_job', '1'); } catch { /* private mode */ }
-      await completeOnboarding(data, {});
-      if (data.referralCode.trim() && userId) {
+      await completeOnboarding(data, {}, { again: editing });
+      try { sessionStorage.removeItem('iris_onboarding_edit'); } catch { /* private mode */ }
+      if (!editing && data.referralCode.trim() && userId) {
         const r = await applyReferralCode(userId, data.referralCode.trim().toUpperCase()).catch(() => null);
         if (r && !r.success) toast(r.message, 'error');
       }

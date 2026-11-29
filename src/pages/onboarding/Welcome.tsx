@@ -3,8 +3,8 @@
  * that names the pain of job hunting today and shows the same live counters
  * as the landing page hero (src/lib/liveStats.ts).
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLiveCount } from '@web/lib/liveStats';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -66,7 +66,7 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return <div ref={ref} className={`wl-reveal ${inView ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+  return <div ref={ref} className={`wl-reveal ${inView ? 'in' : ''} ${className}`} style={{ '--d': `${delay}ms` } as CSSProperties}>{children}</div>;
 }
 
 const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
@@ -77,7 +77,7 @@ const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
   hue: ['var(--brand)', 'var(--ok)', '#f2b84b', '#e86f8a', '#5aa9e6'][i % 5],
 }));
 
-export default function Welcome({ firstName, onContinue }: { firstName: string; onContinue: () => void }) {
+export default function Welcome({ firstName, onContinue, onBack }: { firstName: string; onContinue: () => void; onBack: () => void }) {
   const interviews = useLiveCount('interviews');
   const companies = useLiveCount('companies');
   const jobs = useLiveCount('jobs');
@@ -93,23 +93,26 @@ export default function Welcome({ firstName, onContinue }: { firstName: string; 
         ))}
       </div>
 
+      <button className="btn ghost sm wl-back" onClick={onBack}><ArrowLeft />Back to my brief</button>
       <div className="wl-inner">
         <header className="wl-hero">
           <div className="wl-kicker t-overline">Welcome to Iris 🎉</div>
           <h1>{name ? <>{name}, you just made a <em>great decision.</em></> : <>You just made a <em>great decision.</em></>}</h1>
         </header>
 
+        <div className="wl-grid">
         <section className="wl-pain">
-          <Reveal><p className="wl-lead">Let’s be honest about what job hunting looks like right now.</p></Reveal>
-          <Reveal><p>The market is brutal. There are layoffs every week, hiring freezes everywhere, and “recession” is in every headline. Companies are hiring fewer people and expecting more from each one.</p></Reveal>
-          <Reveal><p>When a job goes up, hundreds of people apply within a day. Most of them found it on LinkedIn, just like you did.</p></Reveal>
-          <Reveal><p>So you rewrite the same cover letter. You type the same answers into the same forms. Every application eats 30 or 40 minutes of your evening. Then you wait, and usually nothing comes back. <span className="wl-strike">Not even a rejection.</span></p></Reveal>
-          <Reveal><p>It isn’t that you’re not good enough. You’re doing exactly what everyone else does, in the same place, at the same time. <b>If everyone applies the same way, nobody stands out.</b> Doing more of it won’t get you a different result.</p></Reveal>
-          <Reveal><p className="wl-turn">You have to do something different.</p></Reveal>
-          <Reveal><p className="wl-sodid">So you did.</p></Reveal>
+          <Reveal delay={0}><p className="wl-lead">Let’s be honest about what job hunting looks like right now.</p></Reveal>
+          <Reveal delay={90}><p>The market is brutal. There are layoffs every week, hiring freezes everywhere, and “recession” is in every headline. Companies are hiring fewer people and expecting more from each one.</p></Reveal>
+          <Reveal delay={180}><p>When a job goes up, hundreds of people apply within a day. Most of them found it on LinkedIn, just like you did.</p></Reveal>
+          <Reveal delay={270}><p>So you rewrite the same cover letter. You type the same answers into the same forms. Every application eats 30 or 40 minutes of your evening. Then you wait, and usually nothing comes back. <span className="wl-strike">Not even a rejection.</span></p></Reveal>
+          <Reveal delay={360}><p>It isn’t that you’re not good enough. You’re doing exactly what everyone else does, in the same place, at the same time. <b>If everyone applies the same way, nobody stands out.</b> Doing more of it won’t get you a different result.</p></Reveal>
+          <Reveal delay={450}><p className="wl-turn">You have to do something different.</p></Reveal>
+          <Reveal delay={540}><p className="wl-sodid">So you did.</p></Reveal>
         </section>
 
-        <Reveal className="wl-stat-wrap">
+        <div className="wl-side">
+        <Reveal className="wl-stat-wrap" delay={500}>
           <section className="wl-stat" aria-label="Live Iris numbers">
             <div className="wl-live t-overline"><span className="wl-dot" aria-hidden="true" />Live</div>
             <RollingCount value={interviews} />
@@ -122,7 +125,7 @@ export default function Welcome({ firstName, onContinue }: { firstName: string; 
           </section>
         </Reveal>
 
-        <Reveal className="wl-vs-wrap">
+        <Reveal className="wl-vs-wrap" delay={650}>
           <section className="wl-vs">
             <div className="wl-col old">
               <div className="t-overline">Before Iris</div>
@@ -145,11 +148,13 @@ export default function Welcome({ firstName, onContinue }: { firstName: string; 
           </section>
         </Reveal>
 
-        <Reveal className="wl-end">
+        <Reveal className="wl-end" delay={800}>
           <p>You’ve done the hard part. From here, you swipe right on jobs you like and Iris does the rest.</p>
           <p className="wl-ready">Your first match is ready.</p>
           <button className="btn lg block wl-cta" onClick={onContinue}>Show me my first job<ArrowRight /></button>
         </Reveal>
+        </div>
+        </div>
       </div>
     </div>
   );

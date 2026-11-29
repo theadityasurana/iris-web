@@ -61,13 +61,14 @@ function GuestOnly({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+const editingOnboarding = () => { try { return sessionStorage.getItem('iris_onboarding_edit') === '1'; } catch { return false; } };
 const firstJobPending = () => { try { return sessionStorage.getItem('iris_show_first_job') === '1'; } catch { return false; } };
 
 function OnboardingGate({ children }: { children: ReactNode }) {
   const { isLoading, session, isOnboardingComplete, profileRow } = useAuth();
   if (isLoading || (session && !profileRow)) return <PageLoader />;
   if (!session) return <Navigate to="/app/sign-in" replace />;
-  if (isOnboardingComplete) return <Navigate to={firstJobPending() ? '/app/first-job' : '/app/home'} replace />;
+  if (isOnboardingComplete && !editingOnboarding()) return <Navigate to={firstJobPending() ? '/app/first-job' : '/app/home'} replace />;
   return <>{children}</>;
 }
 
