@@ -84,10 +84,6 @@ export default function Plans() {
           <div className="pl-stat-tagline">Every minute, someone on Iris lands an interview. <b>70% of users do.</b></div>
         </div>
         <div className="pl-coffee"><Coffee size={16} />Less than a coffee for each shot at an interview: from <b>{region === 'IN' ? '₹4' : '$0.02'}</b> per application</div>
-        <div className="segmented pl-seg" role="group" aria-label="Billing period">
-          <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>
-          <button className={period === 'quarterly' ? 'on' : ''} aria-pressed={period === 'quarterly'} onClick={() => setPeriod('quarterly')}>Quarterly <span className="pl-save">save more</span></button>
-        </div>
         <div className="pl-trust"><span><ShieldCheck size={14} />Secure checkout</span><span><Check size={14} />Cancel any time</span>{promo ? <span className="pl-applied"><Tag size={14} />Code <b>{promo}</b> applied automatically at checkout</span> : <span><Tag size={14} />Use <b>IRIS10</b> for 10% off</span>}</div>
       </header>
 
@@ -115,6 +111,11 @@ export default function Plans() {
       {appPlan && !active && (
         <div className="banner" style={{ marginBottom: 20 }}><span className="grow">Your {getPlanDisplayName(appPlan)} plan from the mobile app also works here. It is managed through the App Store or Google Play and is separate from website plans.</span></div>
       )}
+
+      <div className="segmented pl-seg" role="group" aria-label="Billing period">
+        <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>
+        <button className={period === 'quarterly' ? 'on' : ''} aria-pressed={period === 'quarterly'} onClick={() => setPeriod('quarterly')}>Quarterly <span className="pl-save">save more</span></button>
+      </div>
 
       <div className="pl-grid">
         {PLAN_CONFIGS.map(plan => {

@@ -25,7 +25,11 @@
 .pl-coffee { display: flex; width: fit-content; margin-left: auto; margin-right: auto; align-items: center; gap: 8px; margin-top: 18px; padding: 10px 16px; border-radius: 14px; background: rgba(255,253,249,.92); box-shadow: 0 10px 30px -18px rgba(35,32,27,.5); font-size: 14.5px; color: #3d3932; text-align: left; }
 .pl-coffee svg { flex-shrink: 0; color: #a8620f; }
 .pl-coffee b { color: #1d1a16; }
-.pl-seg { display: flex; width: fit-content; margin: 20px auto 0; }
+/* Billing toggle sits right above the plan cards; solid so it reads over the clouds. */
+.pl-seg { display: flex; width: fit-content; margin: 4px auto 30px; padding: 4px; background: #fff; box-shadow: inset 0 0 0 1px rgba(40,60,100,.12), 0 10px 28px -14px rgba(40,60,100,.45); }
+.pl-seg button { height: 40px; padding: 0 20px; font-size: 14.5px; color: #4e4a41; }
+.pl-seg button.on { background: #1d1a16; color: #fff; box-shadow: none; }
+.pl-seg button.on .pl-save { color: #8fe0b0; }
 .pl-save { margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--ok, #2f7a55); }
 .pl-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 16px; font-size: 13px; color: #4e4a41; }
 .pl-trust span { display: inline-flex; align-items: center; gap: 6px; }
