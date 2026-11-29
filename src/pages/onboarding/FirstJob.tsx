@@ -14,6 +14,7 @@ import type { Job } from '@/types';
 import { EMPTY_FILTERS, useFeed } from '@web/pages/jobs/useFeed';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
 import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
+import Welcome from './Welcome';
 
 const NO_TAGS: string[] = [];
 const THINK_MS = 2600;
@@ -42,9 +43,17 @@ export default function FirstJob() {
   const [thinking, setThinking] = useState(true);
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
+  // Straight from onboarding: show the welcome letter first while the feed loads behind it.
+  const [welcome, setWelcome] = useState(() => { try { return sessionStorage.getItem('iris_show_first_job') === '1'; } catch { return false; } });
 
-  useEffect(() => { document.title = 'Your first match | Iris'; try { sessionStorage.removeItem('iris_show_first_job'); } catch { /* private mode */ } }, []);
-  useEffect(() => { const t = setTimeout(() => setThinking(false), THINK_MS); return () => clearTimeout(t); }, []);
+  useEffect(() => { try { sessionStorage.removeItem('iris_show_first_job'); } catch { /* private mode */ } }, []);
+  useEffect(() => {
+    if (welcome) return;
+    document.title = 'Your first match | Iris';
+    window.scrollTo(0, 0);
+    const t = setTimeout(() => setThinking(false), THINK_MS);
+    return () => clearTimeout(t);
+  }, [welcome]);
 
   const job = useMemo(() => [...feed.visible].sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0))[0] ?? null, [feed.visible]);
   const more = Math.max(0, feed.visible.length - 1);
@@ -68,6 +77,8 @@ export default function FirstJob() {
     }
   };
   const skip = () => { if (!job) return; feed.remove(job.id); actions.skip(job); };
+
+  if (welcome) return <Welcome firstName={(profile?.name ?? '').split(' ')[0]} onContinue={() => setWelcome(false)} />;
 
   // Anyone whose feed comes back empty goes straight on to Home.
   if (empty) return <Navigate to="/app/home" replace />;
