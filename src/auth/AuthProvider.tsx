@@ -15,6 +15,8 @@ import { getOrCreateProxyEmail } from '@/lib/resend';
 import { sanitizeError } from '@/utils/sanitizeError';
 import { clearAllJobCaches } from '@/lib/jobs-cache';
 import { clearDeviceCache, readCachedProfile, writeCachedProfile } from '@web/lib/cache';
+import { reportHealth, classifyError, setHealthUser, createLoadingWatchdog } from '@web/lib/health';
+import type { AuthError } from '@supabase/supabase-js';
 import type { UserProfile } from '@/types';
 import { defaultOnboardingData, type OnboardingData } from '@/types/onboarding';
 
@@ -78,6 +80,17 @@ function writeLocalSwiped(userId: string, ids: string[]) {
 
 const safeExt = (name: string, fallback: string) => (name.split('.').pop() || fallback).toLowerCase().replace(/[^a-z0-9]/g, '') || fallback;
 
+function reportAuthFailure(surface: string, error: AuthError) {
+  reportHealth({
+    kind: 'login_failed',
+    surface,
+    service: 'auth',
+    cause: classifyError(error.message, error.status ?? null),
+    statusCode: error.status ?? null,
+    detail: [error.code, error.message].filter(Boolean).join(': '),
+  });
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
@@ -118,6 +131,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data) { applyRow(data, uid); return; }
     if (error && error.code !== 'PGRST116') {
       // Transient failure: keep whatever we had rather than treating the user as new.
+      reportHealth({
+        kind: 'profile_failed',
+        surface: 'profile_load',
+        service: 'postgrest',
+        cause: classifyError(error.message),
+        detail: [error.code, error.message].filter(Boolean).join(': '),
+      });
       return;
     }
     const name: string = s.user.user_metadata?.full_name || s.user.user_metadata?.name || '';
@@ -163,6 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(false);
         return;
       }
+      setHealthUser(s.user.id);
       const isNewUser = userIdRef.current !== s.user.id;
       userIdRef.current = s.user.id;
       if (isNewUser) {
@@ -189,6 +210,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; sub.subscription.unsubscribe(); };
   }, [loadProfile, applyRowCached]);
 
+  // Downtime tab: the app-wide loading state still up after 8s.
+  const launchWatchdog = useRef<ReturnType<typeof createLoadingWatchdog> | null>(null);
+  if (!launchWatchdog.current) launchWatchdog.current = createLoadingWatchdog('app_launch', 8000);
+  useEffect(() => { launchWatchdog.current?.update(isLoading, 'session / profile loading'); }, [isLoading]);
+  useEffect(() => () => launchWatchdog.current?.dispose(), []);
+
   const refetchProfile = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     if (data.session) await loadProfile(data.session);
@@ -196,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = useCallback(async (email: string, password: string): Promise<Result> => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) return { success: false, error: sanitizeError(error.message) };
+    if (error) { reportAuthFailure('sign_in_email', error); return { success: false, error: sanitizeError(error.message) }; }
     return { success: true };
   }, []);
 
@@ -206,7 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: { data: { full_name: name.trim() } },
     });
-    if (error) return { success: false, error: sanitizeError(error.message) };
+    if (error) { reportAuthFailure('sign_up_email', error); return { success: false, error: sanitizeError(error.message) }; }
     if (!data.user) return { success: false, error: 'Sign up failed. Please try again.' };
     if (!data.session) return { success: false, error: 'Check your inbox to verify your email, then sign in.' };
     return { success: true };
@@ -215,7 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithOAuth = useCallback(async (provider: OAuthProvider, next = '/app/home'): Promise<Result> => {
     const redirectTo = `${APP_ORIGIN}/app/auth/callback?next=${encodeURIComponent(next)}`;
     const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
-    if (error) return { success: false, error: sanitizeError(error.message) };
+    if (error) { reportAuthFailure(`sign_in_${provider}`, error); return { success: false, error: sanitizeError(error.message) }; }
     return { success: true };
   }, []);
 

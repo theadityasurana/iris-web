@@ -17,6 +17,7 @@ import type { Job, UserProfile } from '@/types';
 import { isHomeFirst, nearFromProfile, WALK_AHEAD, worldNotice } from '@/lib/feed-home';
 import { nextWalk, shapeBatch, START_WALK, walkLadder, type WalkState } from './feedWalk';
 import { applyVisaFit } from './visaFit';
+import { reportHealth, createLoadingWatchdog } from '@web/lib/health';
 
 export const EMPTY_FILTERS: FeedPanelFilters = {
   roles: [], companies: [], selectedCountries: [], selectedCities: [], locations: [],
@@ -56,6 +57,22 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
   const swipedRef = useRef(swipedJobIds);
   swipedRef.current = swipedJobIds;
   const remainingRef = useRef(0);
+
+  // Downtime tab: a feed loader with nothing on screen past 10s, and every error screen.
+  const watchdog = useRef<ReturnType<typeof createLoadingWatchdog> | null>(null);
+  if (!watchdog.current) watchdog.current = createLoadingWatchdog('home_feed');
+  useEffect(() => { watchdog.current?.update(loading && jobs.length === 0, initialLoaded ? 'no jobs yet' : 'first batch pending'); }, [loading, jobs.length, initialLoaded]);
+  useEffect(() => () => watchdog.current?.dispose(), []);
+  useEffect(() => {
+    if (!error) return;
+    reportHealth({
+      kind: 'feed_failed',
+      surface: 'home_feed',
+      service: 'postgrest',
+      cause: error === 'timeout' ? 'timeout' : error === 'server' ? 'outage' : navigator.onLine === false ? 'network' : 'outage',
+      detail: `feed ${error}`,
+    });
+  }, [error]);
 
   const baselineLevels = useMemo(() => getDefaultJobLevelsFromExperience(profile?.experienceLevel), [profile?.experienceLevel]);
   const profileRef = useRef(profile);
