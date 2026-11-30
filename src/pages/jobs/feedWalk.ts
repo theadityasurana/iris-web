@@ -85,3 +85,4 @@ export function shapeBatch(scored: Job[], o: ShapeOptions): { batch: Job[]; cros
   batch = interleaveAdjacent(rank(batch.filter(j => j.relevanceTier !== 'adjacent')), rank(batch.filter(j => j.relevanceTier === 'adjacent')));
   return { batch, crossed };
 }
+

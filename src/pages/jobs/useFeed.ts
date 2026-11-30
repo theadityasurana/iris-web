@@ -16,6 +16,7 @@ import { rc } from '@/lib/remote-config';
 import type { Job, UserProfile } from '@/types';
 import { isHomeFirst, nearFromProfile, WALK_AHEAD, worldNotice } from '@/lib/feed-home';
 import { nextWalk, shapeBatch, START_WALK, walkLadder, type WalkState } from './feedWalk';
+import { MAX_EMPTY_LOADS, prefetchDelay } from './prefetchPace';
 import { applyVisaFit } from './visaFit';
 import { reportHealth, createLoadingWatchdog } from '@web/lib/health';
 
@@ -39,6 +40,33 @@ export function nearTextsOf(p: UserProfile | null | undefined): string[] {
   return [p?.location, ...(p?.preferredCities ?? [])].filter((l): l is string => !!l && l !== 'null');
 }
 
+// Company names (~2.7k) tell the search parser "Stripe" (a company) from a
+// role word. They rarely change, so keep them for 6 hours on this device
+// instead of downloading them on every feed mount.
+const COMPANY_NAMES_KEY = 'iris_company_names_v1';
+const COMPANY_NAMES_TTL = 6 * 3600_000;
+let companyNamesPromise: Promise<string[]> | null = null;
+function loadCompanyNames(): Promise<string[]> {
+  if (companyNamesPromise) return companyNamesPromise;
+  try {
+    const raw = localStorage.getItem(COMPANY_NAMES_KEY);
+    const cached = raw ? (JSON.parse(raw) as { at: number; names: string[] }) : null;
+    if (cached && Date.now() - cached.at < COMPANY_NAMES_TTL && cached.names.length) {
+      companyNamesPromise = Promise.resolve(cached.names);
+      return companyNamesPromise;
+    }
+  } catch { /* fall through to the network */ }
+  companyNamesPromise = fetchAllCompanies().then(names => {
+    if (names.length) {
+      try { localStorage.setItem(COMPANY_NAMES_KEY, JSON.stringify({ at: Date.now(), names })); } catch { /* quota */ }
+    } else {
+      companyNamesPromise = null; // empty = failed fetch: try again next mount
+    }
+    return names;
+  });
+  return companyNamesPromise;
+}
+
 export function useFeed(profile: UserProfile | null, swipedJobIds: string[], searchTags: string[], filters: FeedPanelFilters) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [index, setIndex] = useState(0);
@@ -57,6 +85,11 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
   const swipedRef = useRef(swipedJobIds);
   swipedRef.current = swipedJobIds;
   const remainingRef = useRef(0);
+  const jobsRef = useRef<Job[]>([]);
+  jobsRef.current = jobs;
+  // Background pacing (see prefetchDelay): failures back off, fruitless loads wait for a swipe.
+  const pace = useRef({ failStreak: 0, emptyStreak: 0 });
+  const [pausedUntil, setPausedUntil] = useState(0);
 
   // Downtime tab: a feed loader with nothing on screen past 10s, and every error screen.
   const watchdog = useRef<ReturnType<typeof createLoadingWatchdog> | null>(null);
@@ -92,7 +125,7 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
   );
 
   useEffect(() => {
-    fetchAllCompanies().then(c => { knownCompanies.current = c; }).catch(() => {});
+    loadCompanyNames().then(c => { knownCompanies.current = c; }).catch(() => {});
   }, []);
 
   const ladder = useCallback(() => walkLadder(walk.current, {
@@ -131,12 +164,17 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
       setNotice(steps[r].notice ?? (walk.current.phase === 'world' && homeFirst() ? worldNotice(nearRef.current) : null));
 
       if (result.failure && result.jobs.length === 0) {
-        hasMore.current = false;
-        // Cards still on screen: say nothing and let the walk move on to the
-        // next step. An error screen only when there is nothing to show.
-        if (!(append && remainingRef.current > 0)) setError(result.failure);
+        if (append && remainingRef.current > 0) {
+          // Cards still on screen: say nothing, keep this step, and retry it
+          // after a backoff instead of hammering a struggling database.
+          pace.current.failStreak++;
+        } else {
+          hasMore.current = false;
+          setError(result.failure);
+        }
         return 0;
       }
+      pace.current.failStreak = 0;
       setError(null);
 
       let scored = computeMatchScores(profileRef.current, result.jobs);
@@ -170,12 +208,19 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
       const seen = new Set(swipedRef.current);
       offset.current = off + result.serverRowCount;
       hasMore.current = result.serverHadMore && !crossed;
-      let added = 0;
+      const onScreen = new Set((append ? jobsRef.current : []).map(j => j.id));
+      const added = batch.filter(j => !onScreen.has(j.id) && !seen.has(j.id)).length;
+      if (added > 0) {
+        pace.current.emptyStreak = 0;
+        // New cards: the walk is productive again, so it may recycle again later.
+        if (walk.current.recycles) walk.current = { ...walk.current, recycles: 0 };
+      } else {
+        pace.current.emptyStreak++;
+      }
       setJobs(prev => {
         const base = append ? prev : [];
         const ids = new Set(base.map(j => j.id));
         const fresh = batch.filter(j => !ids.has(j.id) && !seen.has(j.id));
-        added = fresh.length;
         return [...base, ...fresh];
       });
       if (!append) setIndex(0);
@@ -183,11 +228,19 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
       return added || batch.length;
     } catch (e) {
       console.error('[feed] load failed', e);
-      if (gen === generation.current) setError('network');
+      if (gen === generation.current) {
+        if (append && remainingRef.current > 0) pace.current.failStreak++;
+        else setError('network');
+      }
       return 0;
     } finally {
       inFlight.current = false;
-      if (gen === generation.current) { setLoading(false); setInitialLoaded(true); }
+      if (gen === generation.current) {
+        const wait = prefetchDelay(pace.current);
+        if (wait > 0 && Number.isFinite(wait)) setPausedUntil(Date.now() + wait);
+        setLoading(false);
+        setInitialLoaded(true);
+      }
     }
   }, [ladder, filters, searchTags, homeFirst]);
 
@@ -198,6 +251,8 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
     generation.current++;
     inFlight.current = false;
     walk.current = START_WALK;
+    pace.current = { failStreak: 0, emptyStreak: 0 };
+    setPausedUntil(0);
     setExhausted(false);
     offset.current = 0;
     hasMore.current = true;
@@ -230,7 +285,16 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
   useEffect(() => {
     if (!initialLoaded || loading || error || exhausted) return;
     if (remaining > WALK_AHEAD) return;
-    if (hasMore.current) { void load(true); return; }
+    // Backing off after a failure: come back when the wait is over.
+    const wait = pausedUntil - Date.now();
+    if (wait > 0) {
+      const t = setTimeout(() => setPausedUntil(0), wait);
+      return () => clearTimeout(t);
+    }
+    // Nothing new for a while: wait for the next swipe (see below).
+    if (prefetchDelay(pace.current) === Infinity) return;
+    // A failed load is retried at the same step, never skipped past.
+    if (hasMore.current || pace.current.failStreak > 0) { void load(true); return; }
 
     const next = nextWalk(walk.current, {
       rungCount: ladder().length,
@@ -246,12 +310,17 @@ export function useFeed(profile: UserProfile | null, swipedJobIds: string[], sea
     offset.current = 0;
     hasMore.current = true;
     void load(true);
-  }, [remaining, initialLoaded, loading, error, exhausted, load, ladder, filters, baselineLevels, homeFirst]);
+  }, [remaining, initialLoaded, loading, error, exhausted, load, ladder, filters, baselineLevels, homeFirst, pausedUntil]);
 
-  // Reaching new jobs means the walk is productive again.
-  useEffect(() => { if (remaining > 0 && walk.current.recycles) walk.current = { ...walk.current, recycles: 0 }; }, [remaining]);
+  // A swipe after fruitless loads earns one more try (the recycle counter is
+  // only reset by a load that actually adds cards, inside load()).
+  useEffect(() => {
+    if (pace.current.emptyStreak >= MAX_EMPTY_LOADS) pace.current.emptyStreak = MAX_EMPTY_LOADS - 1;
+  }, [index]);
 
   const retry = useCallback(() => {
+    pace.current = { failStreak: 0, emptyStreak: 0 };
+    setPausedUntil(0);
     setError(null);
     setExhausted(false);
     walk.current = { ...walk.current, recycles: 0 };
