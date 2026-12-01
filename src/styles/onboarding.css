@@ -21,6 +21,21 @@
 .ob-pill { min-height: 44px; padding: 8px 18px; border-radius: 999px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); font-size: 14.5px; text-align: left; transition: background 0.14s var(--ease), color 0.14s var(--ease), box-shadow 0.14s var(--ease); }
 .ob-pill:hover { box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink); }
 .ob-pill.on { background: var(--ink); color: var(--inverse); box-shadow: var(--shadow-2); }
+/* Role categories on phones: an accordion, so a category's roles open right under it. */
+.ob-cats { display: grid; gap: 8px; }
+.ob-cat { border-radius: var(--r-3); background: var(--field); box-shadow: inset 0 0 0 1px var(--line-strong); scroll-margin-top: 80px; transition: box-shadow 0.14s var(--ease); }
+.ob-cat.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ob-cat-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; text-align: left; color: var(--ink); font-size: 15px; }
+.ob-cat-name { flex: 1; min-width: 0; font-weight: 500; }
+.ob-cat-head small { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; }
+.ob-cat-check { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--inverse); }
+.ob-cat.on .ob-cat-check { background: var(--ink); box-shadow: none; }
+.ob-cat-chev { flex: none; color: var(--ink-3); transition: transform 0.2s var(--ease); }
+.ob-cat.on .ob-cat-chev { transform: rotate(180deg); }
+.ob-cat-roles { padding: 2px 14px 14px; gap: 8px; animation: ob-cat-open 0.22s var(--ease) both; }
+.ob-cat-roles .ob-pill { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+@keyframes ob-cat-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-cat-roles { animation: none; } .ob-cat-chev { transition: none; } }
 .ob-card { padding: 18px 20px; border-radius: var(--r-4); background: var(--field); box-shadow: inset 0 0 0 1px var(--line); }
 .ob-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
 .ob-row + .ob-row { border-top: 1px solid var(--line); }
