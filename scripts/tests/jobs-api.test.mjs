@@ -88,9 +88,10 @@ test('top companies: prefers a core role and tidies the name', () => {
 test('job link previews use the job, and strip markup', async () => {
   const { previewFor } = await import('../../functions/job/[id].js');
   const p = previewFor({ title: 'Engineer', company_name: 'Stripe', location: 'Pune', type: 'Full-time', description: '<p>Build <b>things</b>.</p>' }, 'https://irisjobs.live', 'a b');
-  assert.equal(p.title, 'Engineer at Stripe | Apply in one swipe on Iris');
+  assert.equal(p.title, 'Engineer at Stripe');
   assert.equal(p.description, 'Pune · Full-time. Build things .');
-  assert.equal(p.image, 'https://irisjobs.live/og/job/a%20b.jpg');
+  // ?iv=N versions the image so a redesign replaces previews WhatsApp/X cached (8864545).
+  assert.match(p.image, /^https:\/\/irisjobs\.live\/og\/job\/a%20b\.jpg(\?iv=\d+)?$/);
 });
 
 test('job image: handles long titles, accents, odd characters and missing logos', async () => {
@@ -102,12 +103,12 @@ test('job image: handles long titles, accents, odd characters and missing logos'
   assert.ok(jobSvg({ title: 'नमस्ते 你好', company_name: 'Zepto' }, 'data:image/png;base64,AA').includes('data:image/png;base64,AA'));
 });
 
-test('job images are crawlable: same domain, a .jpg path, no query string, outside /api/', async () => {
+test('job images are crawlable: same domain, a .jpg path, only a version query, outside /api/', async () => {
   const { readFileSync } = await import('node:fs');
   const { previewFor } = await import('../../functions/job/[id].js');
   const image = new URL(previewFor({ title: 'A', company_name: 'B' }, 'https://irisjobs.live', 'job-1').image);
   assert.equal(image.host, 'irisjobs.live');
-  assert.equal(image.search, '');
+  assert.match(image.search, /^(\?iv=\d+)?$/);
   assert.ok(image.pathname.endsWith('.jpg'));
   const blocked = [...readFileSync('public/robots.txt', 'utf8').matchAll(/^Disallow:\s*(\S+)/gm)].map(m => m[1]);
   assert.ok(blocked.length > 0);
@@ -168,7 +169,7 @@ test('shared search links: filters read as words, and plain /jobs/ is left alone
   assert.equal(searchPreview(f('')), null);
   const u = 'https://x/jobs/?level=entry&q=Software+Engineer&loc=Bengaluru';
   const p = searchPreview(normalize(u), new URL(u).searchParams, 'https://irisjobs.live');
-  assert.equal(p.title, 'Entry-level Software Engineer jobs in Bengaluru | Iris');
+  assert.equal(p.title, 'Entry-level Software Engineer jobs in Bengaluru');
   const img = new URL(p.image);
   assert.equal(img.host, 'irisjobs.live');
   assert.ok(img.pathname.endsWith('.jpg'));
