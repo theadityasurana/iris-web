@@ -62,7 +62,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const raw = fs.readFileSync(src, 'utf8');
   const rows = JSON.parse(raw.slice(raw.indexOf('{'))).rows;
   fs.mkdirSync(outDir, { recursive: true });
-  for (const f of fs.readdirSync(outDir)) if (f.endsWith('.csv') || f === 'tabs.json') fs.unlinkSync(`${outDir}/${f}`);
+  // Legacy *-partN.csv / single-city files stay until the sheet stops importing them.
+  for (const f of fs.readdirSync(outDir)) if (/-\d+\.csv$/.test(f) || f === "tabs.json") fs.unlinkSync(`${outDir}/${f}`);
   const manifest = [];
   for (const [name, slug, cities] of US_TABS) {
     const set = new Set(cities);
