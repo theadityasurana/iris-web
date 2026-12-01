@@ -1,0 +1,593 @@
+[
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 1",
+  "part": 1,
+  "of": 7,
+  "file": "new-york-1.csv",
+  "roles": 2655,
+  "domains": [
+   "Software engineering"
+  ],
+  "mb": 0.48
+ },
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 2",
+  "part": 2,
+  "of": 7,
+  "file": "new-york-2.csv",
+  "roles": 2999,
+  "domains": [
+   "Sales & marketing (part 1/2)"
+  ],
+  "mb": 0.54
+ },
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 3",
+  "part": 3,
+  "of": 7,
+  "file": "new-york-3.csv",
+  "roles": 2192,
+  "domains": [
+   "Sales & marketing (part 2/2)",
+   "Data & AI"
+  ],
+  "mb": 0.38
+ },
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 4",
+  "part": 4,
+  "of": 7,
+  "file": "new-york-4.csv",
+  "roles": 2506,
+  "domains": [
+   "Customer success & operations",
+   "Product & project management",
+   "Finance & accounting"
+  ],
+  "mb": 0.47
+ },
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 5",
+  "part": 5,
+  "of": 7,
+  "file": "new-york-5.csv",
+  "roles": 2873,
+  "domains": [
+   "Cloud, DevOps & security",
+   "Consulting",
+   "Design",
+   "HR & talent",
+   "Risk & compliance",
+   "Internships & freshers",
+   "Hardware & core engineering"
+  ],
+  "mb": 0.51
+ },
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 6",
+  "part": 6,
+  "of": 7,
+  "file": "new-york-6.csv",
+  "roles": 2999,
+  "domains": [
+   "Other roles (part 1/2)"
+  ],
+  "mb": 0.53
+ },
+ {
+  "city": "New York",
+  "slug": "new-york",
+  "tab": "New York 7",
+  "part": 7,
+  "of": 7,
+  "file": "new-york-7.csv",
+  "roles": 1263,
+  "domains": [
+   "Other roles (part 2/2)"
+  ],
+  "mb": 0.23
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 1",
+  "part": 1,
+  "of": 7,
+  "file": "san-francisco-1.csv",
+  "roles": 2999,
+  "domains": [
+   "Software engineering (part 1/2)"
+  ],
+  "mb": 0.56
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 2",
+  "part": 2,
+  "of": 7,
+  "file": "san-francisco-2.csv",
+  "roles": 1014,
+  "domains": [
+   "Software engineering (part 2/2)"
+  ],
+  "mb": 0.19
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 3",
+  "part": 3,
+  "of": 7,
+  "file": "san-francisco-3.csv",
+  "roles": 2595,
+  "domains": [
+   "Data & AI"
+  ],
+  "mb": 0.47
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 4",
+  "part": 4,
+  "of": 7,
+  "file": "san-francisco-4.csv",
+  "roles": 2198,
+  "domains": [
+   "Sales & marketing"
+  ],
+  "mb": 0.41
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 5",
+  "part": 5,
+  "of": 7,
+  "file": "san-francisco-5.csv",
+  "roles": 2531,
+  "domains": [
+   "Cloud, DevOps & security",
+   "Product & project management",
+   "Customer success & operations"
+  ],
+  "mb": 0.5
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 6",
+  "part": 6,
+  "of": 7,
+  "file": "san-francisco-6.csv",
+  "roles": 2574,
+  "domains": [
+   "Hardware & core engineering",
+   "Finance & accounting",
+   "HR & talent",
+   "Design",
+   "Risk & compliance",
+   "Consulting",
+   "Internships & freshers"
+  ],
+  "mb": 0.46
+ },
+ {
+  "city": "San Francisco",
+  "slug": "san-francisco",
+  "tab": "San Francisco 7",
+  "part": 7,
+  "of": 7,
+  "file": "san-francisco-7.csv",
+  "roles": 2528,
+  "domains": [
+   "Other roles"
+  ],
+  "mb": 0.44
+ },
+ {
+  "city": "Bay Area",
+  "slug": "bay-area",
+  "tab": "Bay Area 1",
+  "part": 1,
+  "of": 4,
+  "file": "bay-area-1.csv",
+  "roles": 2154,
+  "domains": [
+   "Software engineering"
+  ],
+  "mb": 0.4
+ },
+ {
+  "city": "Bay Area",
+  "slug": "bay-area",
+  "tab": "Bay Area 2",
+  "part": 2,
+  "of": 4,
+  "file": "bay-area-2.csv",
+  "roles": 2970,
+  "domains": [
+   "Data & AI",
+   "Hardware & core engineering",
+   "Cloud, DevOps & security"
+  ],
+  "mb": 0.56
+ },
+ {
+  "city": "Bay Area",
+  "slug": "bay-area",
+  "tab": "Bay Area 3",
+  "part": 3,
+  "of": 4,
+  "file": "bay-area-3.csv",
+  "roles": 2159,
+  "domains": [
+   "Product & project management",
+   "Sales & marketing",
+   "Customer success & operations",
+   "Finance & accounting",
+   "HR & talent",
+   "Risk & compliance",
+   "Design",
+   "Internships & freshers",
+   "Consulting"
+  ],
+  "mb": 0.4
+ },
+ {
+  "city": "Bay Area",
+  "slug": "bay-area",
+  "tab": "Bay Area 4",
+  "part": 4,
+  "of": 4,
+  "file": "bay-area-4.csv",
+  "roles": 1383,
+  "domains": [
+   "Other roles"
+  ],
+  "mb": 0.24
+ },
+ {
+  "city": "Los Angeles",
+  "slug": "los-angeles",
+  "tab": "Los Angeles 1",
+  "part": 1,
+  "of": 4,
+  "file": "los-angeles-1.csv",
+  "roles": 2900,
+  "domains": [
+   "Software engineering"
+  ],
+  "mb": 0.56
+ },
+ {
+  "city": "Los Angeles",
+  "slug": "los-angeles",
+  "tab": "Los Angeles 2",
+  "part": 2,
+  "of": 4,
+  "file": "los-angeles-2.csv",
+  "roles": 2413,
+  "domains": [
+   "Hardware & core engineering",
+   "Sales & marketing"
+  ],
+  "mb": 0.49
+ },
+ {
+  "city": "Los Angeles",
+  "slug": "los-angeles",
+  "tab": "Los Angeles 3",
+  "part": 3,
+  "of": 4,
+  "file": "los-angeles-3.csv",
+  "roles": 2690,
+  "domains": [
+   "Data & AI",
+   "Customer success & operations",
+   "Cloud, DevOps & security",
+   "Product & project management",
+   "Finance & accounting",
+   "Design",
+   "HR & talent",
+   "Risk & compliance",
+   "Internships & freshers",
+   "Consulting"
+  ],
+  "mb": 0.51
+ },
+ {
+  "city": "Los Angeles",
+  "slug": "los-angeles",
+  "tab": "Los Angeles 4",
+  "part": 4,
+  "of": 4,
+  "file": "los-angeles-4.csv",
+  "roles": 2591,
+  "domains": [
+   "Other roles"
+  ],
+  "mb": 0.46
+ },
+ {
+  "city": "Seattle",
+  "slug": "seattle",
+  "tab": "Seattle 1",
+  "part": 1,
+  "of": 2,
+  "file": "seattle-1.csv",
+  "roles": 2949,
+  "domains": [
+   "Software engineering",
+   "Data & AI",
+   "Cloud, DevOps & security",
+   "Sales & marketing",
+   "Hardware & core engineering",
+   "Product & project management",
+   "Customer success & operations",
+   "HR & talent",
+   "Finance & accounting"
+  ],
+  "mb": 0.58
+ },
+ {
+  "city": "Seattle",
+  "slug": "seattle",
+  "tab": "Seattle 2",
+  "part": 2,
+  "of": 2,
+  "file": "seattle-2.csv",
+  "roles": 914,
+  "domains": [
+   "Design",
+   "Consulting",
+   "Risk & compliance",
+   "Internships & freshers",
+   "Other roles"
+  ],
+  "mb": 0.17
+ },
+ {
+  "city": "Austin",
+  "slug": "austin",
+  "tab": "Austin 1",
+  "part": 1,
+  "of": 2,
+  "file": "austin-1.csv",
+  "roles": 2607,
+  "domains": [
+   "Software engineering",
+   "Sales & marketing",
+   "Hardware & core engineering",
+   "Data & AI",
+   "Customer success & operations",
+   "Cloud, DevOps & security",
+   "Product & project management",
+   "Finance & accounting",
+   "HR & talent",
+   "Internships & freshers",
+   "Consulting",
+   "Design",
+   "Risk & compliance"
+  ],
+  "mb": 0.48
+ },
+ {
+  "city": "Austin",
+  "slug": "austin",
+  "tab": "Austin 2",
+  "part": 2,
+  "of": 2,
+  "file": "austin-2.csv",
+  "roles": 776,
+  "domains": [
+   "Other roles"
+  ],
+  "mb": 0.13
+ },
+ {
+  "city": "Boston",
+  "slug": "boston",
+  "tab": "Boston 1",
+  "part": 1,
+  "of": 2,
+  "file": "boston-1.csv",
+  "roles": 2667,
+  "domains": [
+   "Software engineering",
+   "Sales & marketing",
+   "Data & AI",
+   "Hardware & core engineering",
+   "Customer success & operations",
+   "Product & project management",
+   "Finance & accounting",
+   "Cloud, DevOps & security",
+   "Consulting",
+   "HR & talent",
+   "Risk & compliance",
+   "Internships & freshers",
+   "Design"
+  ],
+  "mb": 0.49
+ },
+ {
+  "city": "Boston",
+  "slug": "boston",
+  "tab": "Boston 2",
+  "part": 2,
+  "of": 2,
+  "file": "boston-2.csv",
+  "roles": 777,
+  "domains": [
+   "Other roles"
+  ],
+  "mb": 0.14
+ },
+ {
+  "city": "Chicago",
+  "slug": "chicago",
+  "tab": "Chicago 1",
+  "part": 1,
+  "of": 2,
+  "file": "chicago-1.csv",
+  "roles": 2265,
+  "domains": [
+   "Software engineering",
+   "Sales & marketing",
+   "Data & AI",
+   "Customer success & operations",
+   "Consulting",
+   "Finance & accounting",
+   "Product & project management",
+   "Cloud, DevOps & security",
+   "Risk & compliance",
+   "Hardware & core engineering",
+   "HR & talent",
+   "Internships & freshers",
+   "Design"
+  ],
+  "mb": 0.43
+ },
+ {
+  "city": "Chicago",
+  "slug": "chicago",
+  "tab": "Chicago 2",
+  "part": 2,
+  "of": 2,
+  "file": "chicago-2.csv",
+  "roles": 847,
+  "domains": [
+   "Other roles"
+  ],
+  "mb": 0.15
+ },
+ {
+  "city": "Washington DC",
+  "slug": "washington-dc",
+  "tab": "Washington DC 1",
+  "part": 1,
+  "of": 2,
+  "file": "washington-dc-1.csv",
+  "roles": 2974,
+  "domains": [
+   "Software engineering",
+   "Data & AI",
+   "Sales & marketing",
+   "Cloud, DevOps & security",
+   "Customer success & operations",
+   "Product & project management"
+  ],
+  "mb": 0.58
+ },
+ {
+  "city": "Washington DC",
+  "slug": "washington-dc",
+  "tab": "Washington DC 2",
+  "part": 2,
+  "of": 2,
+  "file": "washington-dc-2.csv",
+  "roles": 2253,
+  "domains": [
+   "Finance & accounting",
+   "Consulting",
+   "Risk & compliance",
+   "Hardware & core engineering",
+   "HR & talent",
+   "Design",
+   "Internships & freshers",
+   "Other roles"
+  ],
+  "mb": 0.43
+ },
+ {
+  "city": "Dallas",
+  "slug": "dallas",
+  "tab": "Dallas",
+  "part": 1,
+  "of": 1,
+  "file": "dallas.csv",
+  "roles": 2659,
+  "domains": [
+   "Software engineering",
+   "Sales & marketing",
+   "Customer success & operations",
+   "Data & AI",
+   "Hardware & core engineering",
+   "Product & project management",
+   "Finance & accounting",
+   "Cloud, DevOps & security",
+   "HR & talent",
+   "Risk & compliance",
+   "Consulting",
+   "Internships & freshers",
+   "Design",
+   "Other roles"
+  ],
+  "mb": 0.48
+ },
+ {
+  "city": "Denver",
+  "slug": "denver",
+  "tab": "Denver",
+  "part": 1,
+  "of": 1,
+  "file": "denver.csv",
+  "roles": 2170,
+  "domains": [
+   "Software engineering",
+   "Sales & marketing",
+   "Data & AI",
+   "Customer success & operations",
+   "Cloud, DevOps & security",
+   "Hardware & core engineering",
+   "Product & project management",
+   "Finance & accounting",
+   "Consulting",
+   "Risk & compliance",
+   "HR & talent",
+   "Internships & freshers",
+   "Design",
+   "Other roles"
+  ],
+  "mb": 0.4
+ },
+ {
+  "city": "Atlanta",
+  "slug": "atlanta",
+  "tab": "Atlanta",
+  "part": 1,
+  "of": 1,
+  "file": "atlanta.csv",
+  "roles": 1635,
+  "domains": [
+   "Software engineering",
+   "Sales & marketing",
+   "Data & AI",
+   "Customer success & operations",
+   "Product & project management",
+   "Cloud, DevOps & security",
+   "Finance & accounting",
+   "Consulting",
+   "Hardware & core engineering",
+   "HR & talent",
+   "Internships & freshers",
+   "Risk & compliance",
+   "Design",
+   "Other roles"
+  ],
+  "mb": 0.3
+ }
+]
