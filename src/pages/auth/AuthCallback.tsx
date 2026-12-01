@@ -25,7 +25,7 @@ export default function AuthCallback() {
       </AuthLayout>
     );
   }
-  if (isLoading || !session || !profileRow) return <PageLoader />;
+  if (isLoading || !session || !profileRow) return <PageLoader context="auth" />;
   const dest = !isOnboardingComplete ? '/app/onboarding' : next && next.startsWith('/app/') ? next : '/app/home';
   return <Navigate to={dest} replace />;
 }

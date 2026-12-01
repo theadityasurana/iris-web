@@ -5,6 +5,7 @@ import { Mail, Lock, User } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { isValidEmail } from '@web/lib/validate';
 import { AuthLayout, OAuthButtons, OrDivider } from './AuthLayout';
+import { PatienceNote } from '@web/ui/bits';
 
 export default function SignUp() {
   const { data: anonVariant } = useAnonVariant();
@@ -51,6 +52,7 @@ export default function SignUp() {
         </div>
         {error && <div className="banner red">{error}</div>}
         <button className="btn lg block" type="submit" disabled={busy}>{busy ? <span className="spinner" /> : 'Create account'}</button>
+        <PatienceNote active={busy} context="auth" />
         <p className="t-caption muted" style={{ textAlign: 'center' }}>
           By continuing you agree to the <a className="link" href="/terms/" target="_blank" rel="noreferrer">Terms</a> and <a className="link" href="/privacy/" target="_blank" rel="noreferrer">Privacy Policy</a>.
         </p>

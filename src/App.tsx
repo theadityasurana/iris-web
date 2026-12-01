@@ -43,7 +43,7 @@ const InboxSettingsPage = lazy(() => import('@web/pages/settings/InboxSettingsPa
 function RequireUser({ children }: { children: ReactNode }) {
   const { isLoading, session, isOnboardingComplete, profileRow } = useAuth();
   const location = useLocation();
-  if (isLoading || (session && !profileRow)) return <PageLoader />;
+  if (isLoading || (session && !profileRow)) return <PageLoader context="launch" />;
   if (!session) return <Navigate to={`/app/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   if (!isOnboardingComplete) return <Navigate to="/app/onboarding" replace />;
   return <>{children}</>;
@@ -52,7 +52,7 @@ function RequireUser({ children }: { children: ReactNode }) {
 function GuestOnly({ children }: { children: ReactNode }) {
   const { isLoading, session, isOnboardingComplete, profileRow } = useAuth();
   const location = useLocation();
-  if (isLoading || (session && !profileRow)) return <PageLoader />;
+  if (isLoading || (session && !profileRow)) return <PageLoader context="launch" />;
   if (session) {
     const next = new URLSearchParams(location.search).get('next');
     const safeNext = next && next.startsWith('/app/') ? next : '/app/home';
@@ -66,7 +66,7 @@ const firstJobPending = () => { try { return sessionStorage.getItem('iris_show_f
 
 function OnboardingGate({ children }: { children: ReactNode }) {
   const { isLoading, session, isOnboardingComplete, profileRow } = useAuth();
-  if (isLoading || (session && !profileRow)) return <PageLoader />;
+  if (isLoading || (session && !profileRow)) return <PageLoader context="launch" />;
   if (!session) return <Navigate to="/app/sign-in" replace />;
   if (isOnboardingComplete && !editingOnboarding()) return <Navigate to={firstJobPending() ? '/app/first-job' : '/app/home'} replace />;
   return <>{children}</>;

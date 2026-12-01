@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Mail, Lock } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { AuthLayout, OAuthButtons, OrDivider } from './AuthLayout';
+import { PatienceNote } from '@web/ui/bits';
 
 export default function SignIn() {
   const { signInWithEmail } = useAuth();
@@ -41,6 +42,7 @@ export default function SignIn() {
         </div>
         {error && <div className="banner red">{error}</div>}
         <button className="btn lg block" type="submit" disabled={busy}>{busy ? <span className="spinner" /> : 'Sign in'}</button>
+        <PatienceNote active={busy} context="auth" />
       </form>
     </AuthLayout>
   );

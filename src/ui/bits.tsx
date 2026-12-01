@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { companyLogoCandidates } from '@/lib/jobs';
+import { usePatience, type PatienceContext } from '@/lib/patience';
 
 const LOGO_DEV_TOKEN = (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_LOGO_DEV_TOKEN) || '';
 
@@ -61,6 +62,7 @@ export function SkeletonRows({ n = 5, h = 64 }: { n?: number; h?: number }) {
   return (
     <div className="stack gap-8">
       {Array.from({ length: n }, (_, i) => <div key={i} className="sk" style={{ height: h, borderRadius: 14 }} />)}
+      <PatienceNote />
     </div>
   );
 }
@@ -94,14 +96,30 @@ export function SkeletonList({ n = 5 }: { n?: number }) {
           </div>
         </div>
       ))}
+      <PatienceNote />
     </div>
   );
 }
 
 export function Spinner() { return <span className="spinner" aria-label="Loading" />; }
 
-export function PageLoader() {
-  return <div className="full-center" style={{ minHeight: '60vh' }}><span className="spinner" style={{ width: 22, height: 22, color: 'var(--ink-3)' }} /></div>;
+/**
+ * A calm line under a loading state that says it's still coming, so people
+ * wait instead of leaving. Nothing for the first 3s. Copy: shared/lib/patience.ts.
+ */
+export function PatienceNote({ active = true, context = 'page' }: { active?: boolean; context?: PatienceContext }) {
+  const message = usePatience(active, context);
+  if (!message) return null;
+  return <p key={message} className="patience-note" role="status" aria-live="polite">{message}</p>;
+}
+
+export function PageLoader({ context = 'page' }: { context?: PatienceContext } = {}) {
+  return (
+    <div className="full-center" style={{ minHeight: '60vh', flexDirection: 'column' }}>
+      <span className="spinner" style={{ width: 22, height: 22, color: 'var(--ink-3)' }} />
+      <PatienceNote context={context} />
+    </div>
+  );
 }
 
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {

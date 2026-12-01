@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { X, Check, Bookmark, Search, SlidersHorizontal, RotateCcw, Info, WifiOff, Inbox as InboxIcon, ArrowRight } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
-import { Empty } from '@web/ui/bits';
+import { Empty, PatienceNote } from '@web/ui/bits';
 import { fetchAllCompanies } from '@/lib/jobs';
 import type { FeedPanelFilters } from '@/lib/feed-search';
 import type { Job } from '@/types';
@@ -203,7 +203,7 @@ export default function Jobs() {
               {feed.loading && Array.from({ length: 3 }, (_, i) => <JobTileSkeleton key={i} />)}
             </div>
           ) : (!feed.initialLoaded || feed.loading) ? (
-            <div className="tile-grid" role="status" aria-label="Loading jobs">{Array.from({ length: 6 }, (_, i) => <JobTileSkeleton key={i} />)}</div>
+            <div><div className="tile-grid" role="status" aria-label="Loading jobs">{Array.from({ length: 6 }, (_, i) => <JobTileSkeleton key={i} />)}</div><PatienceNote context="feed" /></div>
           ) : feed.error ? (
             <div className="card"><Empty icon={WifiOff} title="We couldn't load jobs" body={feed.error === 'timeout' ? 'The search took too long. Try again in a moment.' : 'Check your connection and try again.'} action={<button className="btn" onClick={feed.retry}><RotateCcw />Try again</button>} /></div>
           ) : (
@@ -227,6 +227,7 @@ export default function Jobs() {
         <div className="deck-col">
           <div className="deck">
             {!job && !feed.initialLoaded && <div className="job-card sk" style={{ position: 'absolute', inset: 0 }} />}
+            {!job && (!feed.initialLoaded || feed.loading) && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 28 }}><PatienceNote context="feed" /></div>}
             {!job && feed.initialLoaded && feed.loading && <div className="job-card sk" style={{ position: 'absolute', inset: 0 }} />}
             {!job && feed.initialLoaded && !feed.loading && feed.error && (
               <div className="deck-empty card">

@@ -513,3 +513,8 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px
   .mobile-only { display: inline-flex; }
   .reply-box { bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
+
+/* "Still loading" reassurance under spinners and skeletons (PatienceNote). */
+.patience-note { margin: 14px auto 0; max-width: 360px; padding: 0 16px; font-size: 14px; line-height: 1.45; text-align: center; color: var(--ink-3); animation: patience-in 0.35s ease-out; }
+@keyframes patience-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .patience-note { animation: none; } }

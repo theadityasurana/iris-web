@@ -5,6 +5,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { PageLoader } from '@web/ui/bits';
 import { AuthLayout } from './AuthLayout';
+import { PatienceNote } from '@web/ui/bits';
 
 /** Landing page for Supabase's password-recovery link (the session comes from the URL). */
 export default function ResetPassword() {
@@ -51,6 +52,7 @@ export default function ResetPassword() {
         </div>
         {error && <div className="banner red">{error}</div>}
         <button className="btn lg block" type="submit" disabled={busy}>{busy ? <span className="spinner" /> : 'Update password'}</button>
+        <PatienceNote active={busy} context="save" />
       </form>
     </AuthLayout>
   );
