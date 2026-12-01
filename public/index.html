@@ -1100,6 +1100,7 @@
     function setupStoreButton() {
       var actions = document.getElementById('actions');
       var nav = document.getElementById('nav-cta');
+      if (window.IRIS_NO_STORES) return; // store buttons switched off: the server already made these "Try for free"
       if (!actions) {
         nav.href = isAndroid ? PLAY_STORE : APP_STORE;
         return;
