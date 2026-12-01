@@ -518,3 +518,9 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px
 .patience-note { margin: 14px auto 0; max-width: 360px; padding: 0 16px; font-size: 14px; line-height: 1.45; text-align: center; color: var(--ink-3); animation: patience-in 0.35s ease-out; }
 @keyframes patience-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .patience-note { animation: none; } }
+
+/* "Get notified" card (PushCard) on the jobs page. */
+.push-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.push-card-icon { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent, currentColor); }
+.push-card-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
+.push-card-text span { color: var(--ink-3); font-size: 13px; }

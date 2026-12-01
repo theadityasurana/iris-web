@@ -10,6 +10,7 @@ import { useInstall } from '@web/lib/pwa';
 import { useToast } from '@web/ui/Toast';
 import { Avatar, formatDate } from '@web/ui/bits';
 import { getPlanDisplayName } from '@/lib/subscription';
+import { PushSettings } from '@web/ui/PushSettings';
 
 type Sec = 'personal' | 'apply-settings' | 'job-preferences' | 'billing';
 const NAV: { key: Sec; label: string; icon: LucideIcon }[] = [
@@ -71,6 +72,7 @@ function Personal() {
           <button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')}><Moon size={14} />Dark</button>
         </div>
       </section>
+      <PushSettings />
       <section className="p-card" style={{ marginTop: 16 }}>
         <h3 className="p-card-title">Get the mobile app</h3>
         <p className="t-callout muted">Same account, same applications.</p>
