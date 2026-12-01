@@ -19,3 +19,29 @@ test('the service worker handles push and clicks, and reports both', () => {
   assert.match(sw, /track\(d\.campaignId, 'shown'\)/);
   assert.match(sw, /track\(data\.campaignId, 'clicked'\)/);
 });
+
+test('corner popup: 8s delay, one shared "Not now" memory for landing pages and the app', () => {
+  const stat = readFileSync(new URL('../../public/media/notify.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../../src/ui/NotifyPopup.tsx', import.meta.url), 'utf8');
+  for (const src of [stat, app]) {
+    assert.match(src, /iris-notify-popup/);
+    assert.match(src, /DELAY_MS = 8000/);
+    assert.match(src, /7 \* 24 \* 3600/);
+  }
+  // Landing pages sit outside the worker's /app/ scope, so they must wait for activation themselves.
+  assert.match(stat, /register\('\/app\/sw\.js', \{ scope: '\/app\/' \}\)/);
+  assert.match(stat, /statechange/);
+  assert.match(stat, /save_web_push_subscription/);
+});
+
+test('every static page loads the popup', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = new URL('../../public/', import.meta.url).pathname;
+  const pages = [];
+  const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') && pages.push(p); } };
+  walk(root);
+  const withSite = pages.filter(p => readFileSync(p, 'utf8').includes('/media/site.js'));
+  assert.ok(withSite.length > 30);
+  for (const p of withSite) assert.ok(readFileSync(p, 'utf8').includes('/media/notify.js'), p);
+});

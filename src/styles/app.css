@@ -524,3 +524,15 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px
 .push-card-icon { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent, currentColor); }
 .push-card-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
 .push-card-text span { color: var(--ink-3); font-size: 13px; }
+
+/* Corner "Get notified" popup (NotifyPopup), after 8s on the site. */
+.notify-popup { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 340px; max-width: calc(100vw - 24px); padding: 16px 16px 14px; border-radius: 18px; background: var(--surface, #fffdf9); color: var(--ink, inherit); border: 1px solid var(--line, rgba(0,0,0,.08)); box-shadow: 0 18px 50px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08); animation: notify-in .35s cubic-bezier(.2,.8,.2,1); }
+.notify-title { display: flex; align-items: center; gap: 8px; margin: 0 28px 4px 0; font-weight: 650; font-size: 15px; }
+.notify-title svg { width: 18px; height: 18px; flex-shrink: 0; }
+.notify-body { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+.notify-actions { display: flex; gap: 8px; }
+.notify-x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-3); cursor: pointer; border-radius: 8px; }
+.notify-x svg { width: 16px; height: 16px; }
+@keyframes notify-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .notify-popup { left: 12px; right: 12px; bottom: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .notify-popup { animation: none; } }

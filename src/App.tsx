@@ -4,6 +4,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { useRemoteConfigBootstrap } from '@web/lib/queries';
 import { AppShell } from '@web/layout/AppShell';
 import { PageLoader } from '@web/ui/bits';
+import { NotifyPopup } from '@web/ui/NotifyPopup';
 
 const SignIn = lazy(() => import('@web/pages/auth/SignIn'));
 const SignUp = lazy(() => import('@web/pages/auth/SignUp'));
@@ -76,6 +77,7 @@ export function App() {
   useRemoteConfigBootstrap();
   return (
     <Suspense fallback={<PageLoader />}>
+      <NotifyPopup />
       <Routes>
         <Route path="/app/sign-in" element={<GuestOnly><SignIn /></GuestOnly>} />
         <Route path="/app/sign-up" element={<GuestOnly><SignUp /></GuestOnly>} />

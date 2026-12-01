@@ -45,4 +45,4 @@ FOOTER = '<footer class="sf"><div class="sf-cols">' + "".join(
 </footer>"""
 
 HEAD_ASSETS = '<link rel="stylesheet" href="/media/site.css?v=1">'
-BODY_SCRIPTS = '<script src="/media/lenis.min.js" defer></script><script src="/media/site.js?v=1" defer></script>'
+BODY_SCRIPTS = '<script src="/media/lenis.min.js" defer></script><script src="/media/site.js?v=1" defer></script><script src="/media/notify.js?v=1" defer></script>'
