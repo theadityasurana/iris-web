@@ -3,7 +3,7 @@
  * free swipes (group `control`). Settings live in web_experiments, edited from the
  * nextquark dashboard. Website-only: the mobile app never reads any of this.
  *
- *   GET   public settings { enabled, percent, run } (used before sign-up for the copy)
+ *   GET   public settings { enabled, percent, run, forceAll, freeApplications } (sign-up copy, paywall limit)
  *   POST  (signed in) { hint?, event? } -> { variant: 'paywall' | 'control' | null }
  *         Assigns the user once, for good. Only accounts created after the run started,
  *         outside Africa (which already has its own paywall). `hint` is the group the
@@ -15,17 +15,20 @@ import { db, json, regionOf, requireUser } from '../_lib/dodo.js';
 
 const KEY = 'paywall_after_first';
 const VARIANTS = new Set(['paywall', 'control']);
+// Free applications the paywall group gets before paying (dashboard slider, 1–10).
+const DEFAULT_FREE = 3;
+const freeApps = (n) => (Number.isInteger(n) && n >= 1 && n <= 10 ? n : DEFAULT_FREE);
 
 async function settings(env) {
-  const res = await db(env, `web_experiments?key=eq.${KEY}&select=enabled,paywall_percent,run,started_at,force_all`);
+  const res = await db(env, `web_experiments?key=eq.${KEY}&select=enabled,paywall_percent,run,started_at,force_all,free_applications`);
   const rows = res.ok ? await res.json() : [];
   const s = rows[0];
-  return s ? { enabled: !!s.enabled, percent: s.paywall_percent, run: s.run, startedAt: s.started_at, forceAll: !!s.force_all } : { enabled: false, percent: 0, run: '', startedAt: null, forceAll: false };
+  return s ? { enabled: !!s.enabled, percent: s.paywall_percent, run: s.run, startedAt: s.started_at, forceAll: !!s.force_all, freeApplications: freeApps(s.free_applications) } : { enabled: false, percent: 0, run: '', startedAt: null, forceAll: false, freeApplications: DEFAULT_FREE };
 }
 
 export async function onRequestGet({ env }) {
-  const s = await settings(env).catch(() => ({ enabled: false, percent: 0, run: '' }));
-  return json({ enabled: s.enabled, percent: s.percent, run: s.run, forceAll: s.forceAll }, 200, { 'Cache-Control': 'public, max-age=60' });
+  const s = await settings(env).catch(() => ({ enabled: false, percent: 0, run: '', freeApplications: DEFAULT_FREE }));
+  return json({ enabled: s.enabled, percent: s.percent, run: s.run, forceAll: s.forceAll, freeApplications: s.freeApplications }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
 export async function onRequestPost({ request, env }) {

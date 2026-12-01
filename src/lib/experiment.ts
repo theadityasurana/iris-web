@@ -9,7 +9,11 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 
 export type Variant = 'paywall' | 'control';
-type Settings = { enabled: boolean; percent: number; run: string; forceAll?: boolean };
+type Settings = { enabled: boolean; percent: number; run: string; forceAll?: boolean; freeApplications?: number };
+
+/** Free applications the paywall group gets before paying (set in the dashboard, 1–10). */
+export const DEFAULT_PAYWALL_FREE = 3;
+const clampFree = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 10 ? n : DEFAULT_PAYWALL_FREE);
 
 const ANON_KEY = 'iris_exp_paywall';
 
@@ -26,6 +30,15 @@ function readAnon(run: string): Variant | null {
     return v?.run === run && (v.variant === 'paywall' || v.variant === 'control') ? v.variant : null;
   } catch { return null; }
 }
+
+export const experimentSettingsQuery = { queryKey: ['exp-settings'], queryFn: fetchExperimentSettings, staleTime: 5 * 60_000 } as const;
+
+/** How many free applications the paywall group gets (dashboard slider). */
+export function usePaywallFreeApplications(): number {
+  const { data } = useQuery(experimentSettingsQuery);
+  return clampFree(data?.freeApplications);
+}
+export const paywallFreeFrom = (s?: Settings | null) => clampFree(s?.freeApplications);
 
 /** Before sign-up: pick (once per run) which promise this visitor sees. */
 export function useAnonVariant() {

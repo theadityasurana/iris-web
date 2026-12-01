@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useAnonVariant } from '@web/lib/experiment';
+import { useAnonVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { Link, useLocation } from 'react-router-dom';
 import { Mail, Lock, User } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
@@ -10,6 +10,7 @@ import { AutoInstallSheet } from '@web/ui/InstallSheet';
 
 export default function SignUp() {
   const { data: anonVariant } = useAnonVariant();
+  const paywallFree = usePaywallFreeApplications();
   const { signUpWithEmail } = useAuth();
   const { search } = useLocation();
   const [name, setName] = useState('');
@@ -33,7 +34,7 @@ export default function SignUp() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle={anonVariant === 'paywall' ? 'Your first application is on us. No card needed.' : 'Your first 10 applications are free. No card needed.'}
+      subtitle={anonVariant === 'paywall' ? (paywallFree === 1 ? 'Your first application is on us. No card needed.' : `Your first ${paywallFree} applications are on us. No card needed.`) : 'Your first 10 applications are free. No card needed.'}
       footer={<>Already have an account? <Link to={`/app/sign-in${search}`} className="link">Sign in</Link></>}
     >
       <OAuthButtons />

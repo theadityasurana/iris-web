@@ -5,7 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { getPromoCode } from '@web/lib/promo';
-import { useExperimentVariant } from '@web/lib/experiment';
+import { useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useApplications, useEntitlements, useFreeSwipes } from '@web/lib/queries';
 import { supabase } from '@/lib/supabase';
@@ -56,7 +56,10 @@ export function useCredits() {
   const { data: variant } = useExperimentVariant();
   // Africa, and the "pay after first application" test group, share the same rule.
   const firstOnly = region === 'AF' || variant === 'paywall';
-  const { data: allowance } = useAfricaAllowance(firstOnly);
+  const paywallFree = usePaywallFreeApplications();
+  // Africa keeps its own fixed free count; the test group's comes from the dashboard.
+  const freeBase = region === 'AF' ? AF_FREE_APPLICATIONS : paywallFree;
+  const { data: allowance } = useAfricaAllowance(firstOnly, freeBase);
   const webLeft = webPlanUsable(web) ? web.credits_remaining : 0;
   let base = ent.usesCredits ? ent.creditsRemaining : (free?.remaining ?? freeSwipesPerCycle());
   const paid = ent.usesCredits || webLeft > 0;
@@ -64,7 +67,7 @@ export function useCredits() {
   let freeLimit = Math.max(freeSwipesPerCycle(), base);
   // Africa: free users get the onboarding application plus any credits they earned, then pay.
   if (firstOnly && !paid) {
-    freeLimit = allowance ?? AF_FREE_APPLICATIONS;
+    freeLimit = allowance ?? freeBase;
     base = Math.min(base, Math.max(0, freeLimit - (apps?.length ?? 0)));
   }
   return { left: base + webLeft, webLeft, freeLimit, noun: paid ? 'credits' : 'free applications' };
@@ -107,7 +110,7 @@ export function useRegion() {
  * Africa (website only): free applications = the onboarding one + credits earned
  * from referrals and social follows. Read from existing columns; nothing is written.
  */
-export async function fetchAfricaAllowance(userId: string): Promise<number> {
+export async function fetchAfricaAllowance(userId: string, base: number = AF_FREE_APPLICATIONS): Promise<number> {
   const limits = rc('limits');
   const [{ data: p }, { count }] = await Promise.all([
     supabase.from('profiles').select('referral_swipes_earned, followed_instagram, followed_twitter, followed_linkedin').eq('id', userId).maybeSingle(),
@@ -115,12 +118,13 @@ export async function fetchAfricaAllowance(userId: string): Promise<number> {
   ]);
   const follows = p ? [p.followed_instagram, p.followed_twitter, p.followed_linkedin].filter(Boolean).length : 0;
   const earned = (p?.referral_swipes_earned ?? 0) + follows * (limits.social_follow_reward ?? 0) + ((count ?? 0) > 0 ? (limits.referral_reward_referee ?? 0) : 0);
-  return AF_FREE_APPLICATIONS + Math.max(0, earned);
+  return base + Math.max(0, earned);
 }
 
-export const africaAllowanceQuery = (userId: string) => ({ queryKey: ['af-allowance', userId], queryFn: () => fetchAfricaAllowance(userId), staleTime: 60_000 });
+/** `base` = the free applications before earned credits (Africa: 1; paywall test group: dashboard setting). */
+export const africaAllowanceQuery = (userId: string, base: number = AF_FREE_APPLICATIONS) => ({ queryKey: ['af-allowance', userId, base], queryFn: () => fetchAfricaAllowance(userId, base), staleTime: 60_000 });
 
-export function useAfricaAllowance(enabled: boolean) {
+export function useAfricaAllowance(enabled: boolean, base: number = AF_FREE_APPLICATIONS) {
   const { userId } = useAuth();
-  return useQuery({ ...africaAllowanceQuery(userId ?? ''), enabled: enabled && !!userId });
+  return useQuery({ ...africaAllowanceQuery(userId ?? '', base), enabled: enabled && !!userId });
 }

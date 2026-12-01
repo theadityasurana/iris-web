@@ -9,7 +9,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
 import { getPromoCode } from '@web/lib/promo';
-import { markPaywallSeen, useExperimentVariant } from '@web/lib/experiment';
+import { markPaywallSeen, useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const DEFAULT_CODE = 'IRIS10'; // 10% off any plan (Dodo discount, no expiry)
@@ -117,11 +117,12 @@ export default function OutOfSwipes() {
   const arrived = useArrivals(notes.length);
   const [narrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1040);
   const { data: variant } = useExperimentVariant();
+  const oneFree = usePaywallFreeApplications() === 1;
   // This page lives outside AppShell (which resets scroll on navigation), so the
   // jobs page's scroll position would carry over and open it at the bottom on phones.
   useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => { markPaywallSeen(); }, []);
-  const outTitle = variant === 'paywall' ? "You've used your free application" : "You've used all your free swipes";
+  const outTitle = variant === 'paywall' ? (oneFree ? "You've used your free application" : "You've used your free applications") : "You've used all your free swipes";
   const waitingRoles = useMemo(() => Math.floor(Math.random() * 401) + 800, []);
   // A partner code (from /?code=…) is applied for them at checkout; otherwise suggest IRIS10.
   const saved = getPromoCode();
@@ -161,7 +162,7 @@ export default function OutOfSwipes() {
         <section className="oc-pitch">
           <div className="oc-pill"><span className="oc-blink" />Every minute, someone on Iris lands an interview</div>
           <h1>Tomorrow morning, this could be <em>your phone.</em></h1>
-          <p className="oc-lede">{variant === 'paywall' ? 'Your free application is done.' : 'Your free swipes are over.'} Keep applying, and the next notification you wake up to could be the interview you've been waiting for.</p>
+          <p className="oc-lede">{variant === 'paywall' ? (oneFree ? 'Your free application is done.' : 'Your free applications are done.') : 'Your free swipes are over.'} Keep applying, and the next notification you wake up to could be the interview you've been waiting for.</p>
           <p className="oc-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are waiting for you</p>
           <button type="button" className="oc-btn" onClick={goPlans}>{cta}<ArrowRight size={18} /></button>
           <div className="oc-small">{codeNote} · cancel any time</div>

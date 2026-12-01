@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useApplications, useEntitlements, useFreeSwipes } from '@web/lib/queries';
-import { experimentQuery, useExperimentVariant } from '@web/lib/experiment';
+import { experimentQuery, experimentSettingsQuery, paywallFreeFrom, usePaywallFreeApplications, useExperimentVariant } from '@web/lib/experiment';
 import { REGION_QUERY, africaAllowanceQuery, useAfricaAllowance, useRegion, useWebPlan, webPlanUsable } from '@web/lib/webBilling';
 import { AF_FREE_APPLICATIONS } from '@/lib/billing';
 import { supabase } from '@/lib/supabase';
@@ -53,7 +53,9 @@ export function useJobActions() {
   // Africa and the "pay after first application" test group: the onboarding application
   // (plus anything earned) is free, then the paywall.
   const firstOnly = region === 'AF' || variant === 'paywall';
-  const { data: allowance = AF_FREE_APPLICATIONS } = useAfricaAllowance(firstOnly);
+  const paywallFree = usePaywallFreeApplications();
+  const freeBase = region === 'AF' ? AF_FREE_APPLICATIONS : paywallFree;
+  const { data: allowance = freeBase } = useAfricaAllowance(firstOnly, freeBase);
   const africaLocked = firstOnly && !paying && (cachedApps?.length ?? 0) >= allowance;
 
   const apply = useCallback(async (job: Job): Promise<ApplyOutcome> => {
@@ -65,7 +67,8 @@ export function useJobActions() {
       if (r === 'AF' || v === 'paywall') {
         // Always read fresh: the cached list can lag right after the onboarding application.
         const earlier = await fetchUserApplications(userId).catch(() => cachedApps ?? []);
-        const limit = await qc.fetchQuery(africaAllowanceQuery(userId)).catch(() => AF_FREE_APPLICATIONS);
+        const base = r === 'AF' ? AF_FREE_APPLICATIONS : paywallFreeFrom(await qc.fetchQuery(experimentSettingsQuery).catch(() => null));
+        const limit = await qc.fetchQuery(africaAllowanceQuery(userId, base)).catch(() => base);
         if (earlier.length >= limit) { goToPlans(); return 'no-credits'; }
       }
     }
