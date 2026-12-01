@@ -6,6 +6,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { isValidEmail } from '@web/lib/validate';
 import { AuthLayout, OAuthButtons, OrDivider } from './AuthLayout';
 import { PatienceNote } from '@web/ui/bits';
+import { AutoInstallSheet } from '@web/ui/InstallSheet';
 
 export default function SignUp() {
   const { data: anonVariant } = useAnonVariant();
@@ -38,6 +39,7 @@ export default function SignUp() {
       <OAuthButtons />
       <OrDivider />
       <form className="stack gap-16" onSubmit={submit} noValidate>
+        <AutoInstallSheet moment="pre-auth" delayMs={700} />
         <div className="field">
           <label htmlFor="name">Full name</label>
           <div className="input-wrap"><User /><input id="name" className="input" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Jane Doe" /></div>

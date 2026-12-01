@@ -2,14 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Copy, Ellipsis, EllipsisVertical, Share, SquarePlus } from 'lucide-react';
 import { Modal } from '@web/ui/Modal';
 import { useToast } from '@web/ui/Toast';
-import { isIOS, markShown, promptInstall, shouldAutoShow, useInstall } from '@web/lib/pwa';
+import { isIOS, markMomentShown, markShown, openInBrowserHref, promptInstall, shouldAutoShow, shouldShowMoment, useInstall, type InstallMoment } from '@web/lib/pwa';
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return <li><span className="install-n">{n}</span><span>{children}</span></li>;
 }
 
 /** The "Add Iris to your home screen" sheet. Content adapts to the phone and browser. */
-export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function InstallSheet({ open, onClose, moment }: { open: boolean; onClose: () => void; moment?: InstallMoment }) {
   const mode = useInstall();
   const toast = useToast();
 
@@ -26,15 +26,21 @@ export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => 
   if (mode === 'none') return null;
   const title = mode === 'in-app' ? 'Open Iris in your browser' : 'Add Iris to your home screen';
   const subtitle = mode === 'in-app'
-    ? 'This app’s built-in browser can’t add Iris to your home screen.'
-    : 'Open Iris in one tap, full screen, just like an app. Nothing to download.';
+    ? 'This app’s built-in browser can’t add Iris to your home screen. Open it in your browser in one tap.'
+    : moment === 'pre-auth'
+      ? 'Add Iris first, then sign up from your home screen. It opens in one tap, full screen, like an app — nothing to download.'
+      : moment === 'post-signup'
+        ? 'Your jobs are ready. Add Iris so new matches are one tap away, full screen, like an app.'
+        : 'Open Iris in one tap, full screen, just like an app. Nothing to download.';
+  const later = moment === 'pre-auth' ? 'Continue in browser' : 'Not now';
+  const browserHref = mode === 'in-app' ? openInBrowserHref() : null;
 
   return (
     <Modal open={open} onClose={onClose} title={title} subtitle={subtitle}
       footer={mode === 'prompt' ? <>
-        <button className="btn secondary" onClick={onClose}>Not now</button>
+        <button className="btn secondary" onClick={onClose}>{later}</button>
         <button className="btn" onClick={install}><SquarePlus />Add to home screen</button>
-      </> : <button className="btn" onClick={onClose}>Got it</button>}>
+      </> : <button className="btn" onClick={onClose}>{moment === 'pre-auth' ? 'Continue' : 'Got it'}</button>}>
       <div className="install-sheet">
         <img src="/pwa/icon-192.png" alt="" width={64} height={64} className="install-icon" />
         {mode === 'ios' && (
@@ -57,7 +63,10 @@ export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => 
               <Step n={1}>Tap the <Ellipsis className="install-glyph" /> menu at the top of this screen.</Step>
               <Step n={2}>Choose <b>{isIOS ? 'Open in Safari' : 'Open in browser'}</b>, then add Iris from there.</Step>
             </ol>
-            <button className="btn outline sm" style={{ marginTop: 14 }} onClick={copyLink}><Copy />Copy link instead</button>
+            {browserHref && (
+              <a className="btn block" style={{ marginTop: 14 }} href={browserHref}>{isIOS ? 'Open in Safari' : 'Open in Chrome'}</a>
+            )}
+            <button className="btn outline sm" style={{ marginTop: 10 }} onClick={copyLink}><Copy />Copy link instead</button>
           </>
         )}
         {mode === 'prompt' && <p className="t-callout soft">Same account. You stay signed in.</p>}
@@ -67,13 +76,20 @@ export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
-/** Opens the sheet automatically on phones: at most 3 times, a week apart, never once installed. */
-export function AutoInstallSheet() {
+/**
+ * Opens the sheet automatically on phones. Without a moment: at most 3 times,
+ * a week apart. With a moment (pre-auth, post-signup): once each, ever.
+ * Never once installed or already running from the home screen.
+ */
+export function AutoInstallSheet({ moment, delayMs = 1500 }: { moment?: InstallMoment; delayMs?: number } = {}) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (!shouldAutoShow()) return;
-    const t = setTimeout(() => { markShown(); setOpen(true); }, 1500);
+    if (moment ? !shouldShowMoment(moment) : !shouldAutoShow()) return;
+    const t = setTimeout(() => {
+      if (moment) markMomentShown(moment); else markShown();
+      setOpen(true);
+    }, delayMs);
     return () => clearTimeout(t);
-  }, []);
-  return <InstallSheet open={open} onClose={() => setOpen(false)} />;
+  }, [moment, delayMs]);
+  return <InstallSheet open={open} onClose={() => setOpen(false)} moment={moment} />;
 }

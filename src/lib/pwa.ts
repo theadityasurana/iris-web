@@ -102,3 +102,36 @@ export function markShown() {
   const s = readState();
   writeState({ ...s, shows: s.shows + 1, last: Date.now() });
 }
+
+// ─── Moments ─────────────────────────────────────────────────────────────────
+//
+// Two one-time nudges on phones, separate from the Home sheet's weekly count:
+//   pre-auth    — on the sign-in / sign-up page, before the account exists.
+//                 On iPhone this is the best moment: signing up inside the
+//                 home-screen app means they never have to sign in twice.
+//   post-signup — the first time they see their jobs.
+export type InstallMoment = 'pre-auth' | 'post-signup';
+const MOMENT_KEY = (m: InstallMoment) => `iris-pwa-moment:${m}`;
+
+export function shouldShowMoment(m: InstallMoment): boolean {
+  if (!isPhone || installMode() === 'none' || readState().installed) return false;
+  try { return !localStorage.getItem(MOMENT_KEY(m)); } catch { return false; }
+}
+
+export function markMomentShown(m: InstallMoment) {
+  try { localStorage.setItem(MOMENT_KEY(m), String(Date.now())); } catch { /* private mode */ }
+}
+
+/**
+ * A link that leaves Instagram / LinkedIn / Facebook's built-in browser for
+ * the real one, where "Add to Home Screen" exists. Android: a Chrome intent
+ * (falls back to the plain page). iPhone: Safari's scheme (iOS 17+); older
+ * iPhones use the Copy link button.
+ */
+export function openInBrowserHref(): string | null {
+  if (typeof window === 'undefined') return null;
+  const { host, pathname, search, href } = window.location;
+  if (isAndroid) return `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(href)};end`;
+  if (isIOS) return `x-safari-https://${host}${pathname}${search}`;
+  return null;
+}

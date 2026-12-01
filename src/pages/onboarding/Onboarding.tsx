@@ -24,6 +24,7 @@ import { parseResumeFromText, mapToOnboardingData } from '@/lib/resume-parser';
 import { sanitizeParsedData } from '@/lib/resume-parser/sanitize';
 import { applyReferralCode } from '@/lib/referral';
 import { getPromoCode } from '@web/lib/promo';
+import { sanitizeError } from '@/utils/sanitizeError';
 
 type Update = (partial: Partial<OnboardingData>) => void;
 interface StepDef { n: number; label: string; art: string; caption: string; skippable?: boolean }
@@ -436,7 +437,7 @@ export default function Onboarding() {
       navigate('/app/first-job', { replace: true });
     } catch (e: any) {
       try { sessionStorage.removeItem('iris_show_first_job'); } catch { /* private mode */ }
-      setError(e?.message || 'Something went wrong. Please try again.');
+      setError(sanitizeError(e?.message || 'Something went wrong. Please try again.'));
       setSubmitting(false);
     }
   };

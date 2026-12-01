@@ -4,6 +4,7 @@ import { Mail, Lock } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { AuthLayout, OAuthButtons, OrDivider } from './AuthLayout';
 import { PatienceNote } from '@web/ui/bits';
+import { AutoInstallSheet } from '@web/ui/InstallSheet';
 
 export default function SignIn() {
   const { signInWithEmail } = useAuth();
@@ -32,6 +33,7 @@ export default function SignIn() {
       <OAuthButtons />
       <OrDivider />
       <form className="stack gap-16" onSubmit={submit} noValidate>
+        <AutoInstallSheet moment="pre-auth" delayMs={700} />
         <div className="field">
           <label htmlFor="email">Email</label>
           <div className="input-wrap"><Mail /><input id="email" className="input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></div>
