@@ -14,8 +14,7 @@ const SHEETS = {
   '182mCYN2zibLJToZ3fDRYc-Ki0dFesZ0jD0EBHlsFzpk': { 'Bengaluru jobs by domain': B + 'bengaluru-jobs.csv' },
   // Gurgaon & Delhi
   '1pziJXeEGhX6yQL3gSaWhfBn21PP2MlZxelj7UimFAYI': { 'Gurgaon & Delhi jobs by domain': B + 'delhi-ncr-jobs.csv' },
-  // Hyderabad
-  '1GdRo_4SA-61HA4hZbnZm7-bzDj0NL2hD0wP_R5opZ4k': { 'Hyderabad jobs by domain': B + 'hyderabad-jobs.csv' },
+  // Hyderabad: no longer here — its values were written in directly (hidden "data" tab layout).
   // USA (tabs from public/sheets/us/tabs.json)
   '1TZVj-_XbhVBPRf-K3PF8TkK-GLYFJt-cETfVZXqqFac': {
     'New York 1': B + 'us/new-york-1.csv', 'New York 2': B + 'us/new-york-2.csv', 'New York 3': B + 'us/new-york-3.csv',
@@ -35,31 +34,58 @@ const SHEETS = {
   },
 };
 
+// Apps Script stops a run at 6 minutes; the USA sheet has 35 tabs. Work for at most
+// ~4.5 minutes, remember where we stopped, and continue a minute later.
+const BUDGET_MS = 270000;
+
 function refreshJobs() {
+  const started = Date.now();
   const ss = SpreadsheetApp.getActive();
+  const names = Object.keys(SHEETS[ss.getId()] || {});
   const tabs = SHEETS[ss.getId()] || {};
-  for (const name of Object.keys(tabs)) {
-    const sh = ss.getSheetByName(name);
-    if (!sh) continue;
-    let rows;
-    try { rows = Utilities.parseCsv(UrlFetchApp.fetch(tabs[name]).getContentText('UTF-8')); }
-    catch (e) { console.error(name, e); continue; } // keep yesterday's data if the fetch fails
-    // Six columns; text that looks like a formula is written as plain text.
-    const data = rows.filter(r => r.join('') !== '').map(r => {
-      const out = r.slice(0, 6);
-      while (out.length < 6) out.push('');
-      return out.map(v => (/^[=+@]/.test(v) ? "'" + v : v));
-    });
-    if (!data.length) continue;
-    const need = data.length + 10;
-    if (sh.getMaxRows() < need) sh.insertRowsAfter(sh.getMaxRows(), need - sh.getMaxRows());
-    sh.getRange('H1:M').clearContent().setNumberFormat('@');
-    sh.getRange(1, 8, data.length, 6).setValues(data);
+  const props = PropertiesService.getScriptProperties();
+  let i = Number(props.getProperty('next') || 0);
+  if (i >= names.length) i = 0;
+  for (; i < names.length; i++) {
+    if (Date.now() - started > BUDGET_MS) {
+      props.setProperty('next', String(i));
+      ScriptApp.newTrigger('refreshJobs').timeBased().after(60 * 1000).create();
+      return;
+    }
+    fillTab(ss, names[i], tabs[names[i]]);
   }
+  props.deleteProperty('next');
+  // Drop finished one-off continuation triggers (keep the 6-hourly one).
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getEventType() === ScriptApp.EventType.CLOCK && t.getUniqueId() !== props.getProperty('main')) ScriptApp.deleteTrigger(t); });
+}
+
+function fillTab(ss, name, url) {
+  const sh = ss.getSheetByName(name);
+  if (!sh) return;
+  let rows;
+  try { rows = Utilities.parseCsv(UrlFetchApp.fetch(url).getContentText('UTF-8')); }
+  catch (e) { console.error(name, e); return; } // keep the previous data if the fetch fails
+  // Six columns; text that looks like a formula is written as plain text.
+  const data = rows.filter(r => r.join('') !== '').map(r => {
+    const out = r.slice(0, 6);
+    while (out.length < 6) out.push('');
+    return out.map(v => (/^[=+@]/.test(v) ? "'" + v : v));
+  });
+  if (!data.length) return;
+  const need = data.length + 10;
+  if (sh.getMaxRows() < need) sh.insertRowsAfter(sh.getMaxRows(), need - sh.getMaxRows());
+  if (sh.getMaxColumns() < 13) sh.insertColumnsAfter(sh.getMaxColumns(), 13 - sh.getMaxColumns());
+  // Clearing H:M also removes the old IMPORTDATA formula in H1.
+  sh.getRange('H1:M').clearContent().setNumberFormat('@');
+  sh.getRange(1, 8, data.length, 6).setValues(data);
+  SpreadsheetApp.flush();
 }
 
 function setup() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('refreshJobs').timeBased().everyHours(6).create();
+  const main = ScriptApp.newTrigger('refreshJobs').timeBased().everyHours(6).create();
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('main', main.getUniqueId());
+  props.deleteProperty('next');
   refreshJobs();
 }
