@@ -22,7 +22,10 @@ const LV = { 'Internship': ['Internship', 0], 'Entry Level': ['Entry level', 1],
 export function buildCsv(rows, campaign) {
 const seen = new Set(); const jobs = [];
 for (const r of rows) {
-  const title = String(r.title || '').replace(/\s+/g, ' ').trim(), co = String(r.company_name || '').trim();
+  const title = String(r.title || '').replace(/\s+/g, ' ').trim();
+  // Some company names arrive with a chunk of escaped JSON in front; keep the last name in it.
+  const co = String(r.company_name || '').split('\\"').pop().trim();
+  if (/\btest copy\b/i.test(title)) continue;
   if (!title || !co || !r.id || /\[test\]|\btest req\b/i.test(title)) continue;
   const k = (co + '|' + title).toLowerCase(); if (seen.has(k)) continue; seen.add(k);
   const domain = (D.find(([, re]) => re.test(title)) || ['Other roles'])[0];
@@ -36,7 +39,7 @@ const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 const lines = [];
 for (const d of order) {
   const g = groups[d].sort((a, b) => a.rank - b.rank || String(b.added).localeCompare(String(a.added)) || a.co.localeCompare(b.co));
-  lines.push([`${d}  ·  ${g.length} roles`, '', '', '', '', ''].join(','));
+  lines.push([`${d}  ·  ${g.length} roles`, '', '', '', '', ''].map(q).join(','));
   for (const j of g) lines.push([j.co, j.title, d, j.lvl, `https://irisjobs.live/job/${encodeURIComponent(j.id)}?utm_campaign=${campaign}`, j.added ? fmt(j.added) : ''].map(q).join(','));
 }
 return { csv: lines.join('\n') + '\n', jobs, groups, order };

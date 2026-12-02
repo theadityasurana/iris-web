@@ -26,7 +26,7 @@ Most "best AI job tools" lists compare products that do completely different job
 
 Iris is a **swipe-to-apply** app. You see one matched job at a time and decide in a second. Swipe right and Iris fills in and submits the application on the company's own careers page. Every application is tracked, recruiter replies land in your Iris inbox, and each job comes with a fit score, ATS keyword check and interview questions.
 
-If you want even less effort, Iris auto-apply (Starter and up) applies to jobs that match your profile overnight and sends you a morning report.
+If you want even less effort, Iris auto-apply (Starter and up) applies to jobs that match your profile overnight, and every application shows up in your tracker.
 
 ## How to choose
 
