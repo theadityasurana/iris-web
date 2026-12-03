@@ -171,6 +171,7 @@ export default function Plans() {
         );
       })()}
 
+      <WhatsAppDiscount />
       <Hired />
       <section className="px-section" aria-label="Compare plans">
         <div className="t-overline muted">Compare</div>
@@ -188,7 +189,6 @@ export default function Plans() {
       </section>
       <TimeSaved />
       <Stages />
-      <WhatsAppDiscount />
       <PlansFaq />
 
       <p className="t-caption muted" style={{ textAlign: 'center', marginTop: 28 }}>
