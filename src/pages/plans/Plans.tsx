@@ -11,7 +11,7 @@ import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
-import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
+import { Hired, PlansFaq, Stages, TimeSaved, WhatsAppDiscount } from '@web/pages/plans/PlansExtras';
 import '@web/styles/plans-revamp.css';
 import { getPromoCode } from '@web/lib/promo';
 
@@ -188,6 +188,7 @@ export default function Plans() {
       </section>
       <TimeSaved />
       <Stages />
+      <WhatsAppDiscount />
       <PlansFaq />
 
       <p className="t-caption muted" style={{ textAlign: 'center', marginTop: 28 }}>

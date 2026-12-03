@@ -74,3 +74,20 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .pl-outcome { background: rgba(124,92,240,.18); color: #e4dcff; } }
 :root[data-theme='dark'] .pl-outcome { background: rgba(124,92,240,.18); color: #e4dcff; }
 .pl-hero .pl-applied { background: #e4f2ea; color: #2f7a55; padding: 4px 10px; border-radius: 99px; font-weight: 500; }
+
+/* WhatsApp discount section */
+.wa-discount { display: flex; align-items: center; gap: 20px; padding: 24px 28px; border-radius: 20px; background: linear-gradient(135deg, #e7f9ef 0%, #d4f5e2 100%); box-shadow: inset 0 0 0 1px rgba(37,211,102,.25), 0 20px 50px -30px rgba(37,211,102,.35); margin-top: 8px; }
+.wa-discount-icon { flex-shrink: 0; width: 52px; height: 52px; border-radius: 50%; background: #25d366; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -8px rgba(37,211,102,.7); }
+.wa-discount-icon svg { width: 28px; height: 28px; }
+.wa-discount-body { flex: 1; }
+.wa-discount-body .t-overline { color: #1a7a42; }
+.wa-discount-body .t-heading { margin-top: 2px; color: #0f4d28; }
+.wa-discount-body .soft { margin-top: 4px; font-size: 14px; color: #2a6644; }
+.wa-discount-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 14px; background: #25d366; color: #fff; font: inherit; font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 24px -10px rgba(37,211,102,.7); transition: transform .15s var(--ease), filter .15s var(--ease); }
+.wa-discount-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.wa-discount-btn svg { width: 18px; height: 18px; }
+@media (max-width: 700px) { .wa-discount { flex-direction: column; text-align: center; } .wa-discount-icon { margin: 0 auto; } .wa-discount-btn { width: 100%; justify-content: center; } }
+:root[data-theme='dark'] .wa-discount { background: linear-gradient(135deg, rgba(37,211,102,.12) 0%, rgba(37,211,102,.07) 100%); box-shadow: inset 0 0 0 1px rgba(37,211,102,.2); }
+:root[data-theme='dark'] .wa-discount-body .t-overline { color: #5de08a; }
+:root[data-theme='dark'] .wa-discount-body .t-heading { color: #a8f0c0; }
+:root[data-theme='dark'] .wa-discount-body .soft { color: #7dd9a0; }
