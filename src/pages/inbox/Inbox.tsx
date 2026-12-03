@@ -15,6 +15,10 @@ import {
 } from '@/lib/resend';
 import { classifyEmail, DEFAULT_CATEGORY_TABS, type CategoryTab, type MailItem } from '@/lib/mail-classify';
 
+/** Dashboard switches (Settings → Switches), set on the page by functions/_middleware.js. Missing = on. */
+const pageSwitch = (key: 'web_inbox_reply' | 'web_inbox_compose') =>
+  (window as unknown as { IRIS_SWITCHES?: Record<string, boolean> }).IRIS_SWITCHES?.[key] !== false;
+
 type Folder = 'inbox' | 'starred' | 'sent' | 'archived';
 const FOLDERS: { key: Folder; label: string; icon: typeof InboxIcon }[] = [
   { key: 'inbox', label: 'Inbox', icon: InboxIcon },
@@ -205,7 +209,7 @@ export function ThreadView({ threadId, proxy, onBack }: { threadId: string; prox
           })}
         </div>
       )}
-      {lastInbound && (
+      {lastInbound && pageSwitch('web_inbox_reply') && (
         <div className="reply-box">
           <textarea className="textarea" rows={4} placeholder={`Reply to ${lastInbound.from_name || lastInbound.from_email}`} value={reply} onChange={e => setReply(e.target.value)} />
           <div className="row between" style={{ marginTop: 10 }}>
@@ -276,8 +280,8 @@ export default function Inbox() {
     <div className={`mail ${openThread ? 'has-thread' : ''}`}>
       <h1 className="sr-only">Inbox</h1>
       <aside className="mail-folders">
-        <button className="btn block" onClick={() => setComposeOpen(true)} disabled={!proxy}><PenSquare />Compose</button>
-        <nav className="nav-group" style={{ marginTop: 14 }}>
+        {pageSwitch('web_inbox_compose') && <button className="btn block" onClick={() => setComposeOpen(true)} disabled={!proxy}><PenSquare />Compose</button>}
+        <nav className="nav-group" style={pageSwitch('web_inbox_compose') ? { marginTop: 14 } : undefined}>
           {FOLDERS.map(({ key, label, icon: Icon }) => (
             <button key={key} className={`nav-item ${folder === key ? 'active' : ''}`} onClick={() => { setFolder(key); setCategory('All'); go(null); }}><Icon />{label}</button>
           ))}

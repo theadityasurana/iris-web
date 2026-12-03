@@ -36,18 +36,28 @@ const HIDE_STORES_CSS = '<style id="iris-no-stores">a[href*="apps.apple.com"],a[
 const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const SIGN_UP = 'https://irisjobs.live/app/sign-up';
 const TRY_FREE = 'Try for free ' + ARROW_SVG;
-let storeFlag = { on: true, at: 0 };
+/**
+ * Inbox sending switches (site_switches.web_inbox_reply / web_inbox_compose). Off = the web app
+ * hides the "Send reply" box / the Compose button. Passed to the page as window.IRIS_SWITCHES.
+ */
+const PAGE_SWITCHES = ['web_inbox_reply', 'web_inbox_compose'];
 
-async function storeButtonsOn(env) {
-  if (Date.now() - storeFlag.at < 60_000 || !env.SUPABASE_SERVICE_ROLE_KEY) return storeFlag.on;
+// All switches, read at most once a minute per worker. A missing row or a failed read means on.
+let switchCache = { map: {}, at: 0 };
+
+async function switches(env) {
+  if (Date.now() - switchCache.at < 60_000 || !env.SUPABASE_SERVICE_ROLE_KEY) return switchCache.map;
   try {
-    const res = await db(env, 'site_switches?key=eq.app_store_buttons&select=enabled');
-    const row = res.ok ? (await res.json())[0] : null;
-    storeFlag = { on: row ? row.enabled !== false : true, at: Date.now() };
+    const res = await db(env, 'site_switches?select=key,enabled');
+    if (res.ok) {
+      const map = {};
+      for (const r of await res.json()) map[r.key] = r.enabled !== false;
+      switchCache = { map, at: Date.now() };
+    } else switchCache = { ...switchCache, at: Date.now() };
   } catch {
-    storeFlag = { ...storeFlag, at: Date.now() };
+    switchCache = { ...switchCache, at: Date.now() };
   }
-  return storeFlag.on;
+  return switchCache.map;
 }
 
 export async function onRequest(context) {
@@ -55,10 +65,15 @@ export async function onRequest(context) {
   if (target) return Response.redirect(target, 301);
   const res = await context.next();
   if (context.request.method !== 'GET' || !(res.headers.get('content-type') || '').includes('text/html')) return res;
-  if (await storeButtonsOn(context.env)) return res;
-  return new HTMLRewriter()
-    .on('head', { element(el) { el.append(HIDE_STORES_CSS, { html: true }); } })
-    .on('#web-cta', { element(el) { el.setInnerContent(TRY_FREE, { html: true }); } })
-    .on('#nav-cta', { element(el) { el.setAttribute('href', SIGN_UP); el.setInnerContent(TRY_FREE, { html: true }); } })
-    .transform(res);
+  const map = await switches(context.env);
+  const storesOn = map.app_store_buttons !== false;
+  const pageFlags = Object.fromEntries(PAGE_SWITCHES.map(k => [k, map[k] !== false]));
+  const pageScript = `<script>window.IRIS_SWITCHES=${JSON.stringify(pageFlags)}</script>`;
+  const rw = new HTMLRewriter()
+    .on('head', { element(el) { el.append(storesOn ? pageScript : pageScript + HIDE_STORES_CSS, { html: true }); } });
+  if (!storesOn) {
+    rw.on('#web-cta', { element(el) { el.setInnerContent(TRY_FREE, { html: true }); } })
+      .on('#nav-cta', { element(el) { el.setAttribute('href', SIGN_UP); el.setInnerContent(TRY_FREE, { html: true }); } });
+  }
+  return rw.transform(res);
 }

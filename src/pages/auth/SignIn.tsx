@@ -39,7 +39,7 @@ export default function SignIn() {
           <div className="input-wrap"><Mail /><input id="email" className="input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></div>
         </div>
         <div className="field">
-          <div className="row between"><label htmlFor="password" className="label">Password</label><Link to="/app/forgot-password" className="t-caption link">Forgot password?</Link></div>
+          <label htmlFor="password" className="label">Password</label>
           <div className="input-wrap"><Lock /><input id="password" className="input" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" /></div>
         </div>
         {error && <div className="banner red">{error}</div>}
