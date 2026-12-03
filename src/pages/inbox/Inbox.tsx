@@ -16,7 +16,7 @@ import {
 import { classifyEmail, DEFAULT_CATEGORY_TABS, type CategoryTab, type MailItem } from '@/lib/mail-classify';
 
 /** Dashboard switches (Settings → Switches), set on the page by functions/_middleware.js. Missing = on. */
-const pageSwitch = (key: 'web_inbox_reply' | 'web_inbox_compose') =>
+const pageSwitch = (key: 'web_inbox_reply' | 'web_inbox_compose' | 'web_inbox_forward') =>
   (window as unknown as { IRIS_SWITCHES?: Record<string, boolean> }).IRIS_SWITCHES?.[key] !== false;
 
 type Folder = 'inbox' | 'starred' | 'sent' | 'archived';
@@ -199,7 +199,7 @@ export function ThreadView({ threadId, proxy, onBack }: { threadId: string; prox
                     <div className="t-caption muted ellipsis">{inbound ? (m as InboundEmail).from_email : `to ${(m as SentEmail).to_email}`}</div>
                   </div>
                   <time className="t-caption muted">{timeAgo(inbound ? (m as InboundEmail).received_at : (m as SentEmail).sent_at)}</time>
-                  {inbound && <button className="icon-btn" onClick={() => setForwardOf(m.id)} aria-label="Forward"><Forward /></button>}
+                  {inbound && pageSwitch('web_inbox_forward') && <button className="icon-btn" onClick={() => setForwardOf(m.id)} aria-label="Forward"><Forward /></button>}
                 </header>
                 <div style={{ marginTop: 14 }}>
                   <MailBody html={inbound ? (m as InboundEmail).body_html : null} text={m.body_text} />

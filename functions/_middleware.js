@@ -38,9 +38,10 @@ const SIGN_UP = 'https://irisjobs.live/app/sign-up';
 const TRY_FREE = 'Try for free ' + ARROW_SVG;
 /**
  * Inbox sending switches (site_switches.web_inbox_reply / web_inbox_compose). Off = the web app
- * hides the "Send reply" box / the Compose button. Passed to the page as window.IRIS_SWITCHES.
+ * hides the "Send reply" box / the Compose button /
+ * the Forward button (web_inbox_forward). Passed to the page as window.IRIS_SWITCHES.
  */
-const PAGE_SWITCHES = ['web_inbox_reply', 'web_inbox_compose'];
+const PAGE_SWITCHES = ['web_inbox_reply', 'web_inbox_compose', 'web_inbox_forward'];
 
 // All switches, read at most once a minute per worker. A missing row or a failed read means on.
 let switchCache = { map: {}, at: 0 };
