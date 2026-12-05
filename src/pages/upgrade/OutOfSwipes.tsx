@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock, Video } from 'lucide-react'
 import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
-import { PlansHero } from '@web/pages/plans/PlansHero';
+import { useLiveCount } from '@web/lib/liveStats';
 import { getPromoCode } from '@web/lib/promo';
 import { markPaywallSeen, useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -99,6 +99,23 @@ function LiveNotifications({ notes, arrived, max }: { notes: Note[]; arrived: nu
   );
 }
 
+/** Live platform numbers (same counters as the rest of the site). */
+function LiveStats({ className }: { className: string }) {
+  const interviews = useLiveCount('interviews');
+  const companies = useLiveCount('companies');
+  const jobs = useLiveCount('jobs');
+  return (
+    <div className={`oc-live ${className}`} aria-label="Live platform stats">
+      <div className="oc-live-row">
+        <div><span className="oc-live-tag"><i />Live</span><b>{interviews.toLocaleString()}</b><span>interviews landed</span></div>
+        <div><span className="oc-live-tag"><i />Live</span><b>{companies.toLocaleString()}</b><span>partner companies</span></div>
+        <div><span className="oc-live-tag"><i />Live</span><b>{jobs.toLocaleString()}</b><span>open jobs</span></div>
+      </div>
+      <p className="oc-live-line">Every minute, someone on Iris lands an interview. <b>70% of users do.</b></p>
+    </div>
+  );
+}
+
 function Status() {
   return <div className="oc-status"><span>7:42</span><span className="oc-ic"><i className="sig" /><i className="wifi" /><i className="bat" /></span></div>;
 }
@@ -159,13 +176,13 @@ export default function OutOfSwipes() {
       <div className="oc-bg" aria-hidden="true" />
       <button type="button" className="oc-back" onClick={() => navigate('/app/jobs')}><ArrowLeft size={16} />Back to jobs</button>
 
-      <div className="oc-first">
       <div className="oc-grid">
         <section className="oc-pitch">
           <div className="oc-pill"><span className="oc-blink" />Every minute, someone on Iris lands an interview</div>
           <h1>Tomorrow morning, this could be <em>your phone.</em></h1>
           <p className="oc-lede">{variant === 'paywall' ? (oneFree ? 'Your free application is done.' : 'Your free applications are done.') : 'Your free swipes are over.'} Keep applying, and the next notification you wake up to could be the interview you've been waiting for.</p>
           <p className="oc-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are waiting for you</p>
+          <LiveStats className="oc-live-desk" />
           <button type="button" className="oc-btn" onClick={goPlans}>{cta}<ArrowRight size={18} /></button>
           <div className="oc-small">{codeNote} · cancel any time</div>
         </section>
@@ -196,14 +213,9 @@ export default function OutOfSwipes() {
               <div className="oc-home" />
             </div>
           </div>
+          <LiveStats className="oc-live-m" />
         </div>
       </div>
-      </div>
-
-      <section className="oc-hero2" aria-label="Why Iris">
-        <PlansHero />
-        <div className="oc-hero2-cta"><button type="button" className="oc-hero2-btn" onClick={goPlans}>See plans<ArrowRight size={18} /></button></div>
-      </section>
 
       <div className="oc-sticky">
         <div><b>This could be your inbox.</b><span>{codeNote}</span></div>

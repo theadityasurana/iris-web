@@ -10,7 +10,7 @@ import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
-import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppDiscount, WhatsAppFab } from '@web/pages/plans/PlanAddons';
+import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
 
@@ -125,8 +125,6 @@ export default function Plans() {
       {appPlan && !active && (
         <div className="banner" style={{ marginBottom: 20 }}><span className="grow">Your {getPlanDisplayName(appPlan)} plan from the mobile app also works here. It is managed through the App Store or Google Play and is separate from website plans.</span></div>
       )}
-
-      <WhatsAppDiscount region={region} />
 
       <div className="segmented pl-seg" role="group" aria-label="Billing period">
         <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>

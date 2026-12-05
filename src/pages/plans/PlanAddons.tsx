@@ -2,10 +2,9 @@
  * Website-only extras on the Plans page: the Lifetime plan, India credit top-ups,
  * the WhatsApp discount picker, and the Lifetime badge shown on Home.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Crown, Infinity as InfinityIcon, Minus, Plus, Sparkles, Zap } from 'lucide-react';
-import { Modal } from '@web/ui/Modal';
 import { LIFETIME_PRICE, TOPUP, useLifetime } from '@web/lib/webBilling';
 import { PLAN_CONFIGS, type WebPricingRegion } from '@/lib/billing';
 import { formatDate } from '@web/ui/bits';
@@ -103,58 +102,16 @@ export function whatsappMessage(planLabel: string, period: 'monthly' | 'quarterl
   return `Hi Iris team! I'm interested in the ${planLabel} plan (${period}, ${price}). Is there a discount you can offer me?`;
 }
 
-export function WhatsAppDiscount({ region }: { region: WebPricingRegion }) {
-  const [open, setOpen] = useState(false);
-  const [period, setPeriod] = useState<'monthly' | 'quarterly'>('monthly');
-  const [plan, setPlan] = useState<string>('pro');
-  const chosen = PLAN_CONFIGS.find(p => p.id === plan)!;
-  const price = money(chosen.pricing[region].currency, chosen.pricing[region][period]);
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage(chosen.label, period, price))}`;
-  return (
-    <>
-      <section className="wa2" aria-label="Get a discount">
-        <div className="wa2-left">
-          <div className="wa2-avatars" aria-hidden="true"><span><WaIcon size={22} /></span></div>
-          <div>
-            <div className="wa2-over"><i />Exclusive offer · talk to the team directly</div>
-            <h2 className="wa2-title">Price a little high? Let's talk.</h2>
-            <p className="wa2-sub">Tell us which plan you want and we'll see what discount we can offer you, one to one on WhatsApp.</p>
-          </div>
-        </div>
-        <button className="wa2-btn" onClick={() => setOpen(true)}><WaIcon />Ask for a discount</button>
-      </section>
-
-      <Modal open={open} onClose={() => setOpen(false)} title="Which plan are you looking at?" subtitle="We'll send the team a message about this plan.">
-        <div className="wa2-modal">
-          <div className="segmented wa2-seg" role="group" aria-label="Billing period">
-            <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>
-            <button className={period === 'quarterly' ? 'on' : ''} aria-pressed={period === 'quarterly'} onClick={() => setPeriod('quarterly')}>Quarterly</button>
-          </div>
-          <div className="wa2-plans" role="radiogroup" aria-label="Plan">
-            {PLAN_CONFIGS.map(p => {
-              const pr = p.pricing[region];
-              const credits = p.creditsPerMonth * (period === 'quarterly' ? 3 : 1);
-              return (
-                <button key={p.id} role="radio" aria-checked={plan === p.id} className={`wa2-plan ${plan === p.id ? 'on' : ''}`} onClick={() => setPlan(p.id)}>
-                  <span className="wa2-radio" aria-hidden="true" />
-                  <span className="wa2-plan-name">{p.label}{p.mostPopular && <em>Popular</em>}</span>
-                  <span className="wa2-plan-meta">{credits} applications</span>
-                  <b>{money(pr.currency, pr[period])}</b>
-                </button>
-              );
-            })}
-          </div>
-          <div className="wa2-preview" aria-label="Message preview"><WaIcon size={14} /><span>{whatsappMessage(chosen.label, period, price)}</span></div>
-          <a className="wa2-btn wa2-go" href={url} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><WaIcon />Continue on WhatsApp</a>
-        </div>
-      </Modal>
-    </>
-  );
-}
-
 /** Bottom-right WhatsApp button that opens a small chat: pick a plan, then hand off to WhatsApp. */
-export function WhatsAppFab({ region }: { region: WebPricingRegion }) {
+export function WhatsAppFab({ region, autoOpenMs = 5000 }: { region: WebPricingRegion; autoOpenMs?: number }) {
   const [open, setOpen] = useState(false);
+  // Opens by itself after a few seconds on the page, once per visit (not again after it's closed).
+  const touched = useRef(false);
+  useEffect(() => {
+    const t = setTimeout(() => { if (!touched.current) setOpen(true); }, autoOpenMs);
+    return () => clearTimeout(t);
+  }, [autoOpenMs]);
+  const toggle = (next: boolean) => { touched.current = true; setOpen(next); };
   const [period, setPeriod] = useState<'monthly' | 'quarterly' | null>(null);
   const [plan, setPlan] = useState<string | null>(null);
   const chosen = plan ? PLAN_CONFIGS.find(p => p.id === plan)! : null;
@@ -169,7 +126,7 @@ export function WhatsAppFab({ region }: { region: WebPricingRegion }) {
           <div className="wf-head">
             <span className="wf-av"><WaIcon size={18} /></span>
             <div><b>Iris team</b><span>Replies on WhatsApp</span></div>
-            <button className="wf-x" onClick={() => setOpen(false)} aria-label="Close chat">×</button>
+            <button className="wf-x" onClick={() => toggle(false)} aria-label="Close chat">×</button>
           </div>
           <div className="wf-body">
             <div className="wf-msg bot">Price too high? Talk to our team 👋</div>
@@ -211,7 +168,7 @@ export function WhatsAppFab({ region }: { region: WebPricingRegion }) {
           </div>
         </div>
       )}
-      <button className={`wf-fab ${open ? 'on' : ''}`} onClick={() => setOpen(o => !o)} aria-label={open ? 'Close chat' : 'Price too high? Chat with our team'}>
+      <button className={`wf-fab ${open ? 'on' : ''}`} onClick={() => toggle(!open)} aria-label={open ? 'Close chat' : 'Price too high? Chat with our team'}>
         {open ? <span className="wf-fab-x">×</span> : <WaIcon size={28} />}
         {!open && <span className="wf-fab-tip">Price too high? Talk to us</span>}
       </button>
