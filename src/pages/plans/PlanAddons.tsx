@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Crown, Infinity as InfinityIcon, Minus, Plus, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, Crown, Infinity as InfinityIcon, Minus, Plus, Sparkles, Zap } from 'lucide-react';
 import { Modal } from '@web/ui/Modal';
 import { LIFETIME_PRICE, TOPUP, useLifetime } from '@web/lib/webBilling';
 import { PLAN_CONFIGS, type WebPricingRegion } from '@/lib/billing';
@@ -12,67 +12,44 @@ import { formatDate } from '@web/ui/bits';
 
 const money = (currency: string, n: number) => `${currency}${Number.isInteger(n) ? n.toLocaleString(currency === '₹' ? 'en-IN' : 'en-US') : n.toFixed(2)}`;
 
-const LIFETIME_PERKS = [
-  'Unlimited applications, for life',
-  'Iris auto-apply on, always',
-  'Every feature we ship, included',
-  'Priority in the apply queue',
-  'One payment. No renewals, ever',
-];
+/** The job-search line Lifetime is sold on. */
+export const LIFETIME_PITCH = 'One pass for every job switch, layoff and comeback. Iris stays with you through every up and down of your career.';
 
-/** Premium Lifetime card. Shows "You're a member" instead of a buy button for members. */
-export function LifetimeCard({ region, busy, onBuy }: { region: WebPricingRegion; busy: boolean; onBuy: () => void }) {
+/** Compact Lifetime tile for the one-screen plans row. Members see a badge instead of a buy button. */
+export function LifetimeTile({ region, busy, onBuy }: { region: WebPricingRegion; busy: boolean; onBuy: () => void }) {
   const { data: member } = useLifetime();
   const p = LIFETIME_PRICE[region];
-  // Break-even against Ultra monthly, the plan Lifetime most often replaces.
-  const ultra = PLAN_CONFIGS.find(x => x.id === 'ultra')!.pricing[region].monthly;
-  const months = Math.ceil(p.price / ultra);
   return (
-    <section className="lt-card" aria-label="Lifetime plan">
-      <div className="lt-glow" aria-hidden="true" />
-      <div className="lt-main">
-        <span className="lt-flag"><Crown size={13} />Lifetime · Website exclusive</span>
-        <h2 className="lt-title">Never pay for applications again.</h2>
-        <p className="lt-sub">One payment unlocks unlimited applications on Iris, for as long as Iris exists. Pays for itself in about {months} months of Ultra.</p>
-        <ul className="lt-perks">{LIFETIME_PERKS.map(f => <li key={f}><Check size={15} strokeWidth={2.6} />{f}</li>)}</ul>
-      </div>
-      <div className="lt-buy">
-        <div className="lt-price"><b>{money(p.currency, p.price)}</b><span>once</span></div>
-        <div className="lt-unl"><InfinityIcon size={18} />Unlimited applications</div>
-        {member ? (
-          <div className="lt-member"><Sparkles size={16} />You're a Lifetime member</div>
-        ) : (
-          <button className="lt-btn" disabled={busy} onClick={onBuy}>{busy ? <span className="spinner" /> : <>Get Lifetime access<ArrowRight size={17} /></>}</button>
-        )}
-        <p className="lt-fine">Secure one-time payment · No subscription</p>
-      </div>
+    <section className="pc-tile lt-tile" aria-label="Lifetime plan">
+      <span className="lt-flag"><Crown size={12} />Lifetime · Unlimited</span>
+      <div className="lt-tile-price"><b>{money(p.currency, p.price)}</b><span>once, forever</span></div>
+      <p className="lt-tile-pitch">{LIFETIME_PITCH}</p>
+      {member ? (
+        <div className="lt-member"><Sparkles size={15} />You're a Lifetime member</div>
+      ) : (
+        <button className="lt-btn" disabled={busy} onClick={onBuy}>{busy ? <span className="spinner" /> : <>Get Lifetime<ArrowRight size={16} /></>}</button>
+      )}
     </section>
   );
 }
 
-/** India only: buy exactly the credits you need, ₹7.50 each. */
-export function TopUp({ busy, onBuy }: { busy: boolean; onBuy: (credits: number) => void }) {
+/** India only, compact: buy exactly the credits you need, ₹7.50 each. */
+export function TopUpTile({ busy, onBuy }: { busy: boolean; onBuy: (credits: number) => void }) {
   const [n, setN] = useState(25);
   const total = n * TOPUP.perCredit;
   const pct = ((n - TOPUP.min) / (TOPUP.max - TOPUP.min)) * 100;
   const step = (d: number) => setN(v => Math.min(TOPUP.max, Math.max(TOPUP.min, v + d * TOPUP.step)));
   return (
-    <section className="tu-card" aria-label="Top up credits">
-      <div className="tu-head">
-        <div>
-          <div className="t-overline muted"><Zap size={12} /> Top up · No subscription</div>
-          <h2 className="t-heading">Just need a few more?</h2>
-          <p className="soft">Pick exactly how many applications you want. ₹7.50 each, credits never expire.</p>
-        </div>
-        <div className="tu-total"><b>{money('₹', total)}</b><span>for {n} applications</span></div>
-      </div>
+    <section className="pc-tile tu-tile" aria-label="Top up credits">
+      <div className="pc-tile-over"><Zap size={12} />Just need a few more?</div>
+      <div className="tu-tile-top"><b>{n}</b><span>applications · {money('₹', total)}</span></div>
       <div className="tu-row">
-        <button className="tu-step" onClick={() => step(-1)} disabled={n <= TOPUP.min} aria-label="Fewer"><Minus size={16} /></button>
+        <button className="tu-step" onClick={() => step(-1)} disabled={n <= TOPUP.min} aria-label="Fewer"><Minus size={14} /></button>
         <input className="tu-range" type="range" min={TOPUP.min} max={TOPUP.max} step={TOPUP.step} value={n} aria-label="Applications to buy" onChange={e => setN(+e.target.value)} style={{ ['--pct' as string]: `${pct}%` }} />
-        <button className="tu-step" onClick={() => step(1)} disabled={n >= TOPUP.max} aria-label="More"><Plus size={16} /></button>
+        <button className="tu-step" onClick={() => step(1)} disabled={n >= TOPUP.max} aria-label="More"><Plus size={14} /></button>
       </div>
-      <div className="tu-ticks" aria-hidden="true"><span>10</span><span>25</span><span>50</span><span>75</span></div>
-      <button className="pl-btn tu-btn" disabled={busy} onClick={() => onBuy(n)}>{busy ? <span className="spinner" /> : `Buy ${n} applications · ${money('₹', total)}`}</button>
+      <p className="pc-tile-note">₹7.50 each · no subscription</p>
+      <button className="pc-tile-btn" disabled={busy} onClick={() => onBuy(n)}>{busy ? <span className="spinner" /> : `Buy ${n} · ${money('₹', total)}`}</button>
     </section>
   );
 }
@@ -87,7 +64,7 @@ export function LifetimeBadge() {
       <div className="lt-badge-body">
         <div className="lt-badge-over"><Crown size={12} />Lifetime member{member.granted_at ? ` · since ${formatDate(member.granted_at)}` : ''}</div>
         <h2>Lifetime free · Unlimited credits</h2>
-        <p>Apply to as many jobs as you want, forever. Auto-apply stays on, and you never see a renewal.</p>
+        <p>Apply to as many jobs as you want, forever: every job switch, layoff and comeback. Auto-apply stays on, and you never see a renewal.</p>
       </div>
       <Link to="/app/jobs" className="lt-badge-btn">Start applying<ArrowRight size={16} /></Link>
     </section>
@@ -112,15 +89,10 @@ export function WhatsAppDiscount({ region }: { region: WebPricingRegion }) {
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage(chosen.label, period, price))}`;
   return (
     <>
-      <section className="wa2" aria-label="Get a discount">
-        <div className="wa2-left">
-          <div className="wa2-avatars" aria-hidden="true"><span><WaIcon size={22} /></span></div>
-          <div>
-            <div className="wa2-over"><i />Exclusive offer · talk to the team directly</div>
-            <h2 className="wa2-title">Price a little high? Let's talk.</h2>
-            <p className="wa2-sub">Tell us which plan you want and we'll see what discount we can offer you, one to one on WhatsApp.</p>
-          </div>
-        </div>
+      <section className="pc-tile wa-tile" aria-label="Get a discount">
+        <div className="pc-tile-over wa-tile-over"><WaIcon size={13} />Exclusive offer</div>
+        <h3 className="wa-tile-title">Price a little high?</h3>
+        <p className="wa-tile-sub">Tell us the plan you want. We'll see what discount we can offer you on WhatsApp.</p>
         <button className="wa2-btn" onClick={() => setOpen(true)}><WaIcon />Ask for a discount</button>
       </section>
 

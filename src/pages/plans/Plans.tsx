@@ -12,7 +12,7 @@ import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
-import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppDiscount } from '@web/pages/plans/PlanAddons';
+import { LifetimeBadge, LifetimeTile, TopUpTile, WhatsAppDiscount } from '@web/pages/plans/PlanAddons';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
 import { getPromoCode } from '@web/lib/promo';
@@ -107,21 +107,19 @@ export default function Plans() {
 
   return (
     <div className="page">
-      <header className="pl-hero">
+      <header className="pc-head">
         <div className="pl-hero-art" aria-hidden="true" />
         <div className="pl-pill"><span className="pl-blink" />Every minute, someone on Iris lands an interview</div>
-        <h1 className="pl-title">Get to your next interview <em>faster.</em></h1>
-        <p className="pl-sub">Every plan is a stack of applications Iris sends for you, tailored to each role. Pick how many shots you want this month.</p>
-        <p className="pl-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are relevant for you right now</p>
-        {isFree && queued > 0 && <p className="pl-waiting pl-queued"><Hourglass size={15} /><span>Your <b>{queued} waiting {queued === 1 ? 'application moves' : 'applications move'} to the front</b> the moment you upgrade.</span></p>}
-        <div className="pl-stats" aria-label="Live platform stats">
-          <div><span className="pl-stat-live"><i />Live</span><b>{interviews.toLocaleString()}</b><span>interviews landed</span></div>
-          <div><span className="pl-stat-live"><i />Live</span><b>{companies.toLocaleString()}</b><span>partner companies</span></div>
-          <div><span className="pl-stat-live"><i />Live</span><b>{jobs.toLocaleString()}</b><span>open jobs</span></div>
-          <div className="pl-stat-tagline">Every minute, someone on Iris lands an interview. <b>70% of users do.</b></div>
+        <h1 className="pc-title">How many interviews do <em>you</em> want?</h1>
+        <p className="pc-sub">Each plan is a stack of tailored applications Iris sends for you. More applications, more interviews.</p>
+        <div className="pc-controls">
+          <div className="segmented pl-seg pc-seg" role="group" aria-label="Billing period">
+            <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>
+            <button className={period === 'quarterly' ? 'on' : ''} aria-pressed={period === 'quarterly'} onClick={() => setPeriod('quarterly')}>Quarterly <span className="pl-save">save 20%</span></button>
+          </div>
+          <div className="pl-trust pc-trust"><span><ShieldCheck size={14} />Secure checkout</span><span><Check size={14} />Cancel any time</span>{promo ? <span className="pl-applied"><Tag size={14} />Code <b>{promo}</b> applied at checkout</span> : <span><Tag size={14} /><b>IRIS10</b> for 10% off</span>}</div>
         </div>
-        <div className="pl-coffee"><Coffee size={16} />Less than a coffee for each shot at an interview: from <b>{region === 'IN' ? '₹4' : '$0.02'}</b> per application</div>
-        <div className="pl-trust"><span><ShieldCheck size={14} />Secure checkout</span><span><Check size={14} />Cancel any time</span>{promo ? <span className="pl-applied"><Tag size={14} />Code <b>{promo}</b> applied automatically at checkout</span> : <span><Tag size={14} />Use <b>IRIS10</b> for 10% off</span>}</div>
+        {isFree && queued > 0 && <p className="pl-waiting pl-queued"><Hourglass size={15} /><span>Your <b>{queued} waiting {queued === 1 ? 'application moves' : 'applications move'} to the front</b> the moment you upgrade.</span></p>}
       </header>
 
       {returned && params.get('kind') === 'topup' && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">Top-up received. Your credits are added within a few seconds: {creditsLeft.toLocaleString()} available now.</span></div>}
@@ -152,35 +150,24 @@ export default function Plans() {
         <div className="banner" style={{ marginBottom: 20 }}><span className="grow">Your {getPlanDisplayName(appPlan)} plan from the mobile app also works here. It is managed through the App Store or Google Play and is separate from website plans.</span></div>
       )}
 
-      <div className="segmented pl-seg" role="group" aria-label="Billing period">
-        <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>
-        <button className={period === 'quarterly' ? 'on' : ''} aria-pressed={period === 'quarterly'} onClick={() => setPeriod('quarterly')}>Quarterly <span className="pl-save">save more</span></button>
-      </div>
-
-      <div className="pl-grid">
+      <div className="pl-grid pc-grid">
         {PLAN_CONFIGS.map(plan => {
           const p = plan.pricing[region];
           const price = p[period];
           const credits = plan.creditsPerMonth * (period === 'quarterly' ? 3 : 1);
           const perApp = price / credits;
-          const saved = Math.round((1 - p.quarterly / (p.monthly * 3)) * 100);
           const isCurrent = active?.plan === plan.id && active.period === period;
           const per = period === 'quarterly' ? 'quarter' : 'month';
           return (
-            <article key={plan.id} className={`pl-card ${plan.mostPopular ? 'pop' : ''}`}>
+            <article key={plan.id} className={`pl-card pc-card ${plan.mostPopular ? 'pop' : ''}`}>
               {plan.mostPopular && <span className="pl-flag">Most popular</span>}
               <div className="pl-head">
                 <h2 className="pl-name">{plan.label}</h2>
                 {GUARANTEE_PLANS.has(plan.id) && <span className="pl-guarantee"><Check size={13} strokeWidth={2.6} />Interview guarantee</span>}
               </div>
-              <div className="pl-per"><b>{money(p.currency, Math.round(perApp * 100) / 100)}</b><span>per application</span></div>
-              <div className="pl-billed">{money(p.currency, price)} billed per {per}{period === 'quarterly' && saved > 0 ? <em> · save {saved}%</em> : null}</div>
-              <div className="pl-outcome">
-                <div><b>{credits} applications ≈ {interviewsFor(credits)} interviews*</b><span>sent for you, tailored to each role</span></div>
-              </div>
-              <ul className="pl-list">
-                {INCLUDED.map(f => <li key={f}><Check size={15} />{f}</li>)}
-              </ul>
+              <div className="pc-int"><b>~{interviewsFor(credits)}</b><span>interviews*</span></div>
+              <div className="pc-apps">{credits} tailored applications, sent for you</div>
+              <div className="pc-price"><b>{money(p.currency, price)}</b><span>/{per} · {money(p.currency, Math.round(perApp * 100) / 100)} per application</span></div>
               <button className="pl-btn" disabled={!!busy || webLoading || isCurrent} onClick={() => checkout(plan.id)}>
                 {busy === plan.id ? <span className="spinner" /> : isCurrent ? 'Current plan' : `Get ${plan.label}`}
               </button>
@@ -188,30 +175,37 @@ export default function Plans() {
           );
         })}
       </div>
-      <p className="pl-foot">*Estimate, based on about 1 interview for every {Math.round(1 / INTERVIEWS_PER_APPLICATION)} applications. Results vary by role and profile.</p>
+      <p className="pl-foot pc-foot">*Estimate: about 1 interview for every {Math.round(1 / INTERVIEWS_PER_APPLICATION)} applications. Results vary by role and profile.</p>
 
-      {(() => {
-        const t = TRIAL_PLAN.pricing[region];
-        const isCurrent = active?.plan === 'trial';
-        return (
-          <section className="trial-strip pl-trial" aria-label="Trial plan">
-            <div>
-              <div className="t-overline muted">Trial plan</div>
-              <h2 className="t-heading" style={{ marginTop: 4 }}>Want to try Iris first? Start at {money(t.currency, t.price)}.</h2>
-              <p className="t-callout soft" style={{ marginTop: 4 }}>
-                {TRIAL_PLAN.credits} applications every {TRIAL_PLAN.days} days · {money(t.currency, Math.round((t.price / TRIAL_PLAN.credits) * 100) / 100)} per application. Renews every {TRIAL_PLAN.days} days, cancel any time.
-              </p>
-            </div>
-            <button className="btn outline lg" disabled={!!busy || webLoading || isCurrent} onClick={() => checkout(TRIAL_PLAN.id, 'biweekly')}>
-              {busy === TRIAL_PLAN.id ? <span className="spinner" /> : isCurrent ? 'Current plan' : 'Start a trial'}
-            </button>
-          </section>
-        );
-      })()}
+      <div className={`pc-row ${region === 'IN' && !lifetime ? 'four' : 'three'}`}>
+        {(() => {
+          const t = TRIAL_PLAN.pricing[region];
+          const isCurrent = active?.plan === 'trial';
+          return (
+            <section className="pc-tile" aria-label="Trial plan">
+              <div className="pc-tile-over">Want to try Iris first?</div>
+              <div className="pc-tile-big"><b>{money(t.currency, t.price)}</b><span>/{TRIAL_PLAN.days} days</span></div>
+              <p className="pc-tile-note">{TRIAL_PLAN.credits} applications every {TRIAL_PLAN.days} days. Cancel any time.</p>
+              <button className="pc-tile-btn" disabled={!!busy || webLoading || isCurrent} onClick={() => checkout(TRIAL_PLAN.id, 'biweekly')}>
+                {busy === TRIAL_PLAN.id ? <span className="spinner" /> : isCurrent ? 'Current plan' : 'Start a trial'}
+              </button>
+            </section>
+          );
+        })()}
+        <LifetimeTile region={region} busy={busy === 'lifetime'} onBuy={() => checkout('lifetime', 'once')} />
+        {region === 'IN' && !lifetime && <TopUpTile busy={busy === 'topup'} onBuy={credits => checkout('topup', 'once', { credits })} />}
+        <WhatsAppDiscount region={region} />
+      </div>
 
-      <LifetimeCard region={region} busy={busy === 'lifetime'} onBuy={() => checkout('lifetime', 'once')} />
-      {region === 'IN' && !lifetime && <TopUp busy={busy === 'topup'} onBuy={credits => checkout('topup', 'once', { credits })} />}
-      <WhatsAppDiscount region={region} />
+      <section className="pc-proof" aria-label="Live platform stats">
+        <div className="pl-stats">
+          <div><span className="pl-stat-live"><i />Live</span><b>{interviews.toLocaleString()}</b><span>interviews landed</span></div>
+          <div><span className="pl-stat-live"><i />Live</span><b>{companies.toLocaleString()}</b><span>partner companies</span></div>
+          <div><span className="pl-stat-live"><i />Live</span><b>{jobs.toLocaleString()}</b><span>open jobs</span></div>
+          <div className="pl-stat-tagline"><b>{waitingRoles.toLocaleString()} more roles</b> are relevant for you right now. 70% of Iris users land an interview.</div>
+        </div>
+        <div className="pl-coffee"><Coffee size={16} />Less than a coffee for each shot at an interview: from <b>{region === 'IN' ? '₹4' : '$0.02'}</b> per application</div>
+      </section>
       <Hired />
       <section className="px-section" aria-label="Compare plans">
         <div className="t-overline muted">Compare</div>
