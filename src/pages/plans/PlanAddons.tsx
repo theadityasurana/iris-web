@@ -129,7 +129,7 @@ export function WhatsAppFab({ region, autoOpenMs = 5000 }: { region: WebPricingR
             <button className="wf-x" onClick={() => toggle(false)} aria-label="Close chat">×</button>
           </div>
           <div className="wf-body">
-            <div className="wf-msg bot">Price too high? Talk to our team 👋</div>
+            <div className="wf-msg bot">Price too high? Talk to our team 👋 We'll see what discount we can give you.</div>
             <div className="wf-msg bot">Which kind of plan are you looking for?</div>
             {!period ? (
               <div className="wf-chips">
@@ -170,7 +170,7 @@ export function WhatsAppFab({ region, autoOpenMs = 5000 }: { region: WebPricingR
       )}
       <button className={`wf-fab ${open ? 'on' : ''}`} onClick={() => toggle(!open)} aria-label={open ? 'Close chat' : 'Price too high? Chat with our team'}>
         {open ? <span className="wf-fab-x">×</span> : <WaIcon size={28} />}
-        {!open && <span className="wf-fab-tip">Price too high? Talk to us</span>}
+        {!open && <span className="wf-fab-tip">Price too high? Ask us for a discount</span>}
       </button>
     </>
   );

@@ -105,7 +105,7 @@ function LiveStats({ className }: { className: string }) {
   const companies = useLiveCount('companies');
   const jobs = useLiveCount('jobs');
   return (
-    <div className={`oc-live ${className}`} aria-label="Live platform stats">
+    <div className={`oc-ls ${className}`} aria-label="Live platform stats">
       <div className="oc-live-row">
         <div><span className="oc-live-tag"><i />Live</span><b>{interviews.toLocaleString()}</b><span>interviews landed</span></div>
         <div><span className="oc-live-tag"><i />Live</span><b>{companies.toLocaleString()}</b><span>partner companies</span></div>
@@ -131,9 +131,10 @@ export default function OutOfSwipes() {
   const goPlans = () => navigate('/app/plans');
   const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const cta = `Get started for ${price}`;
-  const notes = sequence(name, role);
-  const arrived = useArrivals(notes.length);
   const [narrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1040);
+  // Phones show three recruiter emails; desktop shows the full sequence.
+  const notes = sequence(name, role).slice(0, narrow ? 3 : undefined);
+  const arrived = useArrivals(notes.length);
   const { data: variant } = useExperimentVariant();
   const oneFree = usePaywallFreeApplications() === 1;
   // This page lives outside AppShell (which resets scroll on navigation), so the
