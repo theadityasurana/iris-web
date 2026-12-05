@@ -8,6 +8,11 @@ export const MONTHS = { monthly: 1, quarterly: 3 };
 /** Trial: its own recurring plan, 30 applications every 14 days. */
 export const TRIAL_CREDITS = 30;
 
+/** One-time purchases (no subscription). Lifetime: unlimited, website only. Top-up: India only, ₹7.50 a credit. */
+export const LIFETIME_CREDITS = 100000;
+export const TOPUP = { min: 10, max: 75, step: 5 };
+export const validTopup = n => Number.isInteger(n) && n >= TOPUP.min && n <= TOPUP.max && (n - TOPUP.min) % TOPUP.step === 0;
+
 /** Credits granted for one billing cycle, or 0 for an unknown plan/period pair. */
 export function creditsFor(plan, period) {
   if (plan === 'trial') return period === 'biweekly' ? TRIAL_CREDITS : 0;
@@ -54,3 +59,10 @@ export const regionOf = request => {
   if (request.cf?.continent === 'AF') return 'AF';
   return 'INTL';
 };
+
+/** Grants a one-time purchase (Lifetime or top-up). Idempotent per payment, so the webhook and /confirm can both call it. */
+export function grantOneTime(env, userId, once) {
+  return once.kind === 'lifetime'
+    ? db(env, 'rpc/grant_web_lifetime', { method: 'POST', body: JSON.stringify({ p_user_id: userId, p_payment_id: once.paymentId, p_region: once.region, p_source: 'dodo' }) })
+    : db(env, 'rpc/grant_web_period_credits', { method: 'POST', body: JSON.stringify({ p_user_id: userId, p_subscription_id: once.paymentId, p_period_end: '1970-01-01T00:00:00Z', p_amount: once.credits }) });
+}

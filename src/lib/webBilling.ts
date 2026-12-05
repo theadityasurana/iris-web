@@ -47,6 +47,27 @@ export function useWebPlan() {
   });
 }
 
+/** Website Lifetime plan (one-time Dodo payment, or granted by the team). Null when not a member. */
+export interface LifetimeMember { source: 'dodo' | 'granted'; granted_at: string }
+
+export function useLifetime() {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: ['web-lifetime', userId],
+    enabled: !!userId,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<LifetimeMember | null> => {
+      const { data, error } = await supabase.from('web_lifetime_members').select('source, granted_at').eq('user_id', userId!).maybeSingle();
+      return error ? null : (data as LifetimeMember | null);
+    },
+  });
+}
+
+/** Lifetime price: ₹15,000 in India, $299 everywhere else. Display only; Dodo holds the real price. */
+export const LIFETIME_PRICE = { IN: { currency: '₹', price: 15000 }, INTL: { currency: '$', price: 299 }, AF: { currency: '$', price: 299 } } as const;
+/** India-only top-up: ₹7.50 a credit, 10 to 75 in steps of 5. */
+export const TOPUP = { perCredit: 7.5, min: 10, max: 75, step: 5 } as const;
+
 export function useCredits() {
   const ent = useEntitlements();
   const { data: free } = useFreeSwipes();
@@ -73,7 +94,7 @@ export function useCredits() {
   return { left: base + webLeft, webLeft, freeLimit, noun: paid ? 'credits' : 'free applications' };
 }
 
-async function authedPost(path: string, body?: unknown): Promise<{ url: string }> {
+async function authedPost(path: string, body?: unknown): Promise<{ url: string; sessionId?: string | null }> {
   const { data } = await supabase.auth.getSession();
   const res = await fetch(path, {
     method: 'POST',
@@ -86,8 +107,20 @@ async function authedPost(path: string, body?: unknown): Promise<{ url: string }
 }
 
 // A saved partner code (from /?code=…) is sent along so Dodo pre-applies it.
-export const startCheckout = (plan: string, period: string) => authedPost('/api/dodo/checkout', { plan, period, promo: getPromoCode() });
+export const startCheckout = (plan: string, period: string, extra: Record<string, unknown> = {}) => authedPost('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
 export const openBillingPortal = () => authedPost('/api/dodo/portal');
+
+/** After a one-time checkout: ask the server to confirm the payment with Dodo and grant it. */
+export async function confirmOneTime(sessionId: string | null, paymentId: string | null): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch('/api/dodo/confirm', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
+    body: JSON.stringify({ sessionId, paymentId }),
+  });
+  const out = await res.json().catch(() => ({}));
+  return out.status || 'pending';
+}
 
 export async function fetchRegion(): Promise<WebPricingRegion> {
   try {

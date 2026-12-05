@@ -6,12 +6,14 @@ import { useIsFreeUser, useWaitingCount } from '@web/ui/QueueUpsell';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useSubscription } from '@web/lib/queries';
-import { useCredits, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
+import { confirmOneTime, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
-import { Hired, PlansFaq, Stages, TimeSaved, WhatsAppDiscount } from '@web/pages/plans/PlansExtras';
+import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
+import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppDiscount } from '@web/pages/plans/PlanAddons';
+import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
 import { getPromoCode } from '@web/lib/promo';
 
@@ -45,6 +47,7 @@ export default function Plans() {
   const companies = useLiveCount('companies');
   const jobs = useLiveCount('jobs');
   const { left: creditsLeft } = useCredits();
+  const { data: lifetime } = useLifetime();
   const isFree = useIsFreeUser();
   const queued = useWaitingCount();
 
@@ -52,16 +55,48 @@ export default function Plans() {
   useEffect(() => {
     if (!returned) return;
     // The webhook may land a moment after the redirect, so check a few times.
-    const timers = [0, 3000, 8000, 15000].map(ms => setTimeout(() => qc.invalidateQueries({ queryKey: ['web-plan', userId] }), ms));
+    const timers = [0, 3000, 8000, 15000].map(ms => setTimeout(() => {
+      qc.invalidateQueries({ queryKey: ['web-plan', userId] });
+      qc.invalidateQueries({ queryKey: ['web-lifetime', userId] });
+      qc.invalidateQueries({ queryKey: ['subscription-status', userId] });
+    }, ms));
     return () => timers.forEach(clearTimeout);
   }, [returned, qc, userId]);
+
+  // Lifetime / top-up: confirm with Dodo directly, then refresh. Safe to repeat: grants are once per payment.
+  const kind = params.get('kind');
+  useEffect(() => {
+    if (!returned || (kind !== 'lifetime' && kind !== 'topup')) return;
+    let stored: string | null = null;
+    try { stored = sessionStorage.getItem('iris-dodo-session'); } catch { /* private mode */ }
+    const paymentId = params.get('payment_id');
+    let stop = false;
+    (async () => {
+      for (const ms of [0, 2500, 5000, 10000, 20000]) {
+        await new Promise(r => setTimeout(r, ms));
+        if (stop) return;
+        const status = await confirmOneTime(stored, paymentId).catch(() => 'pending');
+        if (status === 'granted' || status === 'failed' || status === 'cancelled') {
+          try { sessionStorage.removeItem('iris-dodo-session'); } catch { /* ignore */ }
+          ['web-lifetime', 'subscription-status', 'web-plan'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+          return;
+        }
+      }
+    })();
+    return () => { stop = true; };
+  }, [returned, kind, params, qc, userId]);
 
   const active = webPlanUsable(webPlan) ? webPlan : null;
   const appPlan = sub?.subscription_plan && sub.subscription_plan !== 'free' ? sub.subscription_plan : null;
 
-  const checkout = async (planId: string, planPeriod: string = period) => {
+  const checkout = async (planId: string, planPeriod: string = period, extra: Record<string, unknown> = {}) => {
     setBusy(planId);
-    try { window.location.href = (await startCheckout(planId, planPeriod)).url; }
+    try {
+      const { url, sessionId } = await startCheckout(planId, planPeriod, extra);
+      // One-time purchases are confirmed on return (see the effect below), so remember the session.
+      if (sessionId && (planId === 'lifetime' || planId === 'topup')) { try { sessionStorage.setItem('iris-dodo-session', sessionId); } catch { /* private mode */ } }
+      window.location.href = url;
+    }
     catch (e: any) { toast(e.message, 'error'); setBusy(null); }
   };
   const manage = async () => {
@@ -89,7 +124,9 @@ export default function Plans() {
         <div className="pl-trust"><span><ShieldCheck size={14} />Secure checkout</span><span><Check size={14} />Cancel any time</span>{promo ? <span className="pl-applied"><Tag size={14} />Code <b>{promo}</b> applied automatically at checkout</span> : <span><Tag size={14} />Use <b>IRIS10</b> for 10% off</span>}</div>
       </header>
 
-      {returned && !active && (
+      {returned && params.get('kind') === 'topup' && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">Top-up received. Your credits are added within a few seconds: {creditsLeft.toLocaleString()} available now.</span></div>}
+      {returned && params.get('kind') === 'lifetime' && lifetime && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">Welcome to Lifetime. Unlimited applications, forever.</span></div>}
+      {returned && !active && !params.get('kind') && (
         <div className="banner" role="status" style={{ marginBottom: 20 }}>
           <span className="spinner" /><span className="grow">Confirming your payment. This usually takes a few seconds.</span>
           <button className="btn ghost sm" onClick={() => setParams({}, { replace: true })}>Dismiss</button>
@@ -97,7 +134,8 @@ export default function Plans() {
       )}
       {returned && active && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">You're on {webPlanName(active.plan)}. {creditsLeft.toLocaleString()} credits are ready to use, in the app and on the website.</span></div>}
 
-      {active && (
+      <LifetimeBadge />
+      {active && !lifetime && (
         <section className="card pad current-plan">
           <div>
             <div className="t-overline muted">Your website plan · {webPeriodName(active.period)}</div>
@@ -171,7 +209,9 @@ export default function Plans() {
         );
       })()}
 
-      <WhatsAppDiscount />
+      <LifetimeCard region={region} busy={busy === 'lifetime'} onBuy={() => checkout('lifetime', 'once')} />
+      {region === 'IN' && !lifetime && <TopUp busy={busy === 'topup'} onBuy={credits => checkout('topup', 'once', { credits })} />}
+      <WhatsAppDiscount region={region} />
       <Hired />
       <section className="px-section" aria-label="Compare plans">
         <div className="t-overline muted">Compare</div>

@@ -117,3 +117,21 @@ test('trial mirrors onto profiles as a plan the app knows', () => {
   assert.equal(out.billing_period, 'monthly');
   assert.equal(out.subscription_type, 'premium');
 });
+
+// ── One-time purchases: Lifetime and India credit top-ups ──
+import { oneTimeGrant } from '../../functions/api/dodo/webhook.js';
+import { validTopup } from '../../functions/_lib/dodo.js';
+
+test('validTopup: 10 to 75 in steps of 5 only', () => {
+  for (const n of [10, 15, 50, 75]) assert.equal(validTopup(n), true, String(n));
+  for (const n of [0, 5, 9, 12, 80, 7.5, NaN]) assert.equal(validTopup(n), false, String(n));
+});
+
+test('oneTimeGrant: lifetime and top-up payments grant, everything else does not', () => {
+  assert.deepEqual(oneTimeGrant('payment.succeeded', { payment_id: 'pay_1', metadata: { plan: 'lifetime', region: 'IN' } }), { kind: 'lifetime', paymentId: 'pay_1', region: 'IN' });
+  assert.deepEqual(oneTimeGrant('payment.succeeded', { payment_id: 'pay_2', metadata: { plan: 'topup', credits: '25' } }), { kind: 'topup', paymentId: 'pay_2', credits: 25 });
+  assert.equal(oneTimeGrant('payment.succeeded', { payment_id: 'pay_3', metadata: { plan: 'topup', credits: '1000' } }), null);
+  assert.equal(oneTimeGrant('payment.succeeded', { payment_id: 'pay_4', metadata: { plan: 'ultra', period: 'monthly' } }), null);
+  assert.equal(oneTimeGrant('payment.failed', { payment_id: 'pay_5', metadata: { plan: 'lifetime' } }), null);
+  assert.equal(oneTimeGrant('payment.succeeded', { metadata: { plan: 'lifetime' } }), null);
+});

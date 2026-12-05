@@ -12,6 +12,8 @@ import { useJobActions } from '@web/pages/jobs/useJobActions';
 import { TimeSaved } from '@web/ui/TimeSaved';
 import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { appliedMessage, FreeMeter, useIsFreeUser } from '@web/ui/QueueUpsell';
+import { LifetimeBadge } from '@web/pages/plans/PlanAddons';
+import '@web/styles/plans-addons.css';
 
 const NO_TAGS: string[] = [];
 const GOAL_LABEL: Record<string, string> = {
@@ -96,6 +98,7 @@ export default function Home() {
         </div>
       </section>
 
+      <LifetimeBadge />
       <FreeMeter />
 
       <div className="what-jobs">

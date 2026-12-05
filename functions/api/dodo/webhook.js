@@ -7,7 +7,7 @@
  * also mirrored onto `profiles` (subscription_type / plan / status / dates); the
  * mirror never overrides a live Google Play / Razorpay subscription.
  */
-import { creditsFor, db, json } from '../../_lib/dodo.js';
+import { creditsFor, db, grantOneTime, json, validTopup } from '../../_lib/dodo.js';
 
 const MAX_AGE_SECONDS = 300;
 const enc = new TextEncoder();
@@ -138,6 +138,18 @@ export function profileUpdate(type, data, profile, existing, now = Date.now()) {
   }
 }
 
+/** Pure: what a one-time payment grants, or null (subscription payments are handled by subscription.* events). */
+export function oneTimeGrant(type, data) {
+  if (type !== 'payment.succeeded' || !data.payment_id) return null;
+  const meta = data.metadata || {};
+  if (meta.plan === 'lifetime') return { kind: 'lifetime', paymentId: data.payment_id, region: meta.region || null };
+  if (meta.plan === 'topup') {
+    const credits = Number(meta.credits);
+    return validTopup(credits) ? { kind: 'topup', paymentId: data.payment_id, credits } : null;
+  }
+  return null;
+}
+
 export async function onRequestPost({ request, env }) {
   const raw = await request.text();
   const id = request.headers.get('webhook-id');
@@ -159,17 +171,29 @@ export async function onRequestPost({ request, env }) {
   if (!seen.ok) { console.error('event insert failed', seen.status); return json({ error: 'retry' }, 500); }
   if ((await seen.json()).length === 0) return json({ duplicate: true });
 
-  const rowRes = await db(env, `web_subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=*`);
-  const [existing] = rowRes.ok ? await rowRes.json() : [];
-  const next = nextState(event.type, data, existing);
-  if (!next) return json({ ignored: true });
-
   // Forget the delivery so Dodo's retry is processed rather than dropped.
   const retry = async (what, status) => {
     await db(env, `web_billing_events?webhook_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
     console.error(`${what} failed`, status);
     return json({ error: 'retry' }, 500);
   };
+
+  // One-time purchases: Lifetime and credit top-ups. Both grants are idempotent per payment.
+  const once = oneTimeGrant(event.type, data);
+  if (once) {
+    const r = await grantOneTime(env, userId, once);
+    if (!r.ok) return retry(`${once.kind} grant`, r.status);
+    return json({ ok: true });
+  }
+
+  const rowRes = await db(env, `web_subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=*`);
+  const [existing] = rowRes.ok ? await rowRes.json() : [];
+  const next = nextState(event.type, data, existing);
+  if (!next) return json({ ignored: true });
+
+  // Lifetime members keep their lifetime profile whatever an older subscription does.
+  const lifeRes = await db(env, `web_lifetime_members?user_id=eq.${encodeURIComponent(userId)}&select=user_id`);
+  const lifetime = lifeRes.ok ? (await lifeRes.json()).length > 0 : false;
 
   const profRes = await db(env, `profiles?id=eq.${encodeURIComponent(userId)}&select=subscription_type,subscription_status,subscription_start_date,subscription_end_date,google_play_purchase_token,razorpay_subscription_id`);
   if (!profRes.ok) return retry('profile read', profRes.status);
@@ -193,7 +217,7 @@ export async function onRequestPost({ request, env }) {
   });
   if (!write.ok) return retry('subscription write', write.status);
 
-  const prof = profileUpdate(event.type, data, profile, existing);
+  const prof = lifetime ? null : profileUpdate(event.type, data, profile, existing);
   if (prof) {
     const pw = await db(env, `profiles?id=eq.${encodeURIComponent(userId)}`, {
       method: 'PATCH',
