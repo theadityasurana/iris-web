@@ -151,3 +151,70 @@ export function WhatsAppDiscount({ region }: { region: WebPricingRegion }) {
     </>
   );
 }
+
+/** Bottom-right WhatsApp button that opens a small chat: pick a plan, then hand off to WhatsApp. */
+export function WhatsAppFab({ region }: { region: WebPricingRegion }) {
+  const [open, setOpen] = useState(false);
+  const [period, setPeriod] = useState<'monthly' | 'quarterly' | null>(null);
+  const [plan, setPlan] = useState<string | null>(null);
+  const chosen = plan ? PLAN_CONFIGS.find(p => p.id === plan)! : null;
+  const price = chosen && period ? money(chosen.pricing[region].currency, chosen.pricing[region][period]) : '';
+  const message = chosen && period ? whatsappMessage(chosen.label, period, price) : '';
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const reset = () => { setPeriod(null); setPlan(null); };
+  return (
+    <>
+      {open && (
+        <div className="wf-panel" role="dialog" aria-label="Chat with the Iris team">
+          <div className="wf-head">
+            <span className="wf-av"><WaIcon size={18} /></span>
+            <div><b>Iris team</b><span>Replies on WhatsApp</span></div>
+            <button className="wf-x" onClick={() => setOpen(false)} aria-label="Close chat">×</button>
+          </div>
+          <div className="wf-body">
+            <div className="wf-msg bot">Price too high? Talk to our team 👋</div>
+            <div className="wf-msg bot">Which kind of plan are you looking for?</div>
+            {!period ? (
+              <div className="wf-chips">
+                <button onClick={() => setPeriod('monthly')}>Monthly</button>
+                <button onClick={() => setPeriod('quarterly')}>Quarterly</button>
+              </div>
+            ) : (
+              <>
+                <div className="wf-msg me">{period === 'monthly' ? 'Monthly' : 'Quarterly'}</div>
+                <div className="wf-msg bot">Got it. Which plan?</div>
+                {!chosen ? (
+                  <div className="wf-chips col">
+                    {PLAN_CONFIGS.map(p => (
+                      <button key={p.id} onClick={() => setPlan(p.id)}>
+                        <span>{p.label}</span><b>{money(p.pricing[region].currency, p.pricing[region][period])}</b>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <div className="wf-msg me">{chosen.label} · {price}</div>
+                    <div className="wf-msg bot">Perfect. Tap below and we'll pick it up on WhatsApp with this message:</div>
+                    <div className="wf-quote">{message}</div>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+          <div className="wf-foot">
+            {chosen && period ? (
+              <>
+                <a className="wa2-btn wf-go" href={url} target="_blank" rel="noopener noreferrer"><WaIcon />Continue on WhatsApp</a>
+                <button className="wf-reset" onClick={reset}>Start over</button>
+              </>
+            ) : <span className="wf-hint">Pick an option above</span>}
+          </div>
+        </div>
+      )}
+      <button className={`wf-fab ${open ? 'on' : ''}`} onClick={() => setOpen(o => !o)} aria-label={open ? 'Close chat' : 'Price too high? Chat with our team'}>
+        {open ? <span className="wf-fab-x">×</span> : <WaIcon size={28} />}
+        {!open && <span className="wf-fab-tip">Price too high? Talk to us</span>}
+      </button>
+    </>
+  );
+}

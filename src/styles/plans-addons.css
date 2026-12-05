@@ -86,3 +86,33 @@
 .lt-badge p { margin-top: 3px; font-size: 14px; color: #cfc4ad; }
 .lt-badge-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: linear-gradient(135deg, #f6dc9a, #d9a54a); color: #241a08; font-weight: 700; font-size: 14.5px; text-decoration: none; }
 @media (max-width: 700px) { .lt-badge { flex-direction: column; align-items: flex-start; padding: 20px 16px; } .lt-badge-btn { width: 100%; justify-content: center; } }
+
+/* ── WhatsApp FAB + chat panel ── */
+.wf-fab { position: fixed; right: 22px; bottom: 22px; z-index: 60; width: 60px; height: 60px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #25d366; color: #fff; cursor: pointer; box-shadow: 0 14px 30px -10px rgba(37,211,102,.75), 0 4px 10px rgba(0,0,0,.12); transition: transform .15s var(--ease); }
+.wf-fab:hover { transform: scale(1.06); }
+.wf-fab.on { background: #1d1a16; }
+.wf-fab-x { font-size: 30px; line-height: 1; }
+.wf-fab-tip { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 8px 12px; border-radius: 12px; background: #fff; color: #1d1a16; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 24px -10px rgba(0,0,0,.35); animation: wf-tip 6s ease-in-out 1.2s both; pointer-events: none; }
+@keyframes wf-tip { 0% { opacity: 0; transform: translate(8px, -50%); } 8%, 85% { opacity: 1; transform: translate(0, -50%); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wf-fab-tip { animation: none; opacity: 0; } }
+.wf-panel { position: fixed; right: 22px; bottom: 94px; z-index: 60; width: min(360px, calc(100vw - 32px)); max-height: min(560px, calc(100dvh - 120px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #efeae2; box-shadow: 0 30px 70px -20px rgba(0,0,0,.45); animation: wf-in .18s var(--ease); }
+@keyframes wf-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.wf-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 16px; background: #075e54; color: #fff; }
+.wf-head b { display: block; font-size: 15px; } .wf-head span { font-size: 12px; opacity: .8; }
+.wf-av { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #25d366; flex-shrink: 0; }
+.wf-x { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+.wf-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.wf-msg { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 14px; line-height: 1.4; color: #111b21; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.wf-msg.bot { align-self: flex-start; background: #fff; border-top-left-radius: 4px; }
+.wf-msg.me { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 4px; }
+.wf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+.wf-chips.col { flex-direction: column; }
+.wf-chips button { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border: 1px solid #25d366; border-radius: 999px; background: #fff; color: #075e54; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.wf-chips.col button { border-radius: 12px; }
+.wf-chips button:hover { background: #e7fbe9; }
+.wf-quote { align-self: flex-end; max-width: 90%; padding: 9px 11px; border-radius: 12px; border-top-right-radius: 4px; background: #d9fdd3; font-size: 13.5px; line-height: 1.4; color: #111b21; font-style: italic; }
+.wf-foot { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #f7f5f2; border-top: 1px solid rgba(0,0,0,.06); }
+.wf-go { flex: 1; min-height: 44px; font-size: 14.5px; }
+.wf-reset { border: 0; background: none; color: #54656f; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.wf-hint { font-size: 13px; color: #667781; }
+@media (max-width: 600px) { .wf-fab { right: 16px; bottom: 16px; } .wf-panel { right: 16px; bottom: 86px; } .wf-fab-tip { display: none; } }

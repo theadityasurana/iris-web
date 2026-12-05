@@ -112,7 +112,8 @@
 
 @media (min-width: 1040px) {
   .oc-sticky { display: none; }
-  .oc { padding-bottom: 0; height: 100svh; min-height: 760px; overflow: hidden; }
+  .oc { padding-bottom: 0; }
+  .oc-first { height: 100svh; min-height: 760px; overflow: hidden; }
   .oc-back { top: 24px; left: 32px; }
   .oc-grid { max-width: 1300px; height: 100%; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) 730px; gap: 24px; align-items: center; }
   .oc-pitch { display: block; background: rgba(255,253,249,.74); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.6); border-radius: 28px; padding: 36px 38px; }
@@ -147,3 +148,10 @@
 }
 @media (min-width: 1040px) and (max-height: 860px) { .oc-phones { transform: scale(.88); } }
 @media (min-width: 1040px) and (max-height: 760px) { .oc-phones { transform: scale(.78); } }
+
+/* The Plans page header (live stats, trust), moved here below the first screen. */
+.oc-hero2 { max-width: 1100px; margin: 24px auto 0; padding: 0 14px 28px; }
+.oc-hero2 .pl-hero { margin-bottom: 0; }
+.oc-hero2-cta { display: flex; justify-content: center; margin-top: 18px; }
+@media (min-width: 1040px) { .oc-hero2 { padding: 0 40px 56px; } }
+.oc-hero2-btn { display: inline-flex; align-items: center; gap: 8px; background: #23201b; color: #fff; font: inherit; font-weight: 600; font-size: 16px; padding: 15px 26px; border: 0; border-radius: 999px; cursor: pointer; }

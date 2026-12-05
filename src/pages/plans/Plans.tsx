@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCircle2, Coffee, Hourglass, ShieldCheck, Tag } from 'lucide-react';
-import { useIsFreeUser, useWaitingCount } from '@web/ui/QueueUpsell';
-import { useLiveCount } from '@web/lib/liveStats';
+import { Check, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useSubscription } from '@web/lib/queries';
 import { confirmOneTime, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
@@ -12,10 +10,9 @@ import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
-import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppDiscount } from '@web/pages/plans/PlanAddons';
+import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppDiscount, WhatsAppFab } from '@web/pages/plans/PlanAddons';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
-import { getPromoCode } from '@web/lib/promo';
 
 /** Plans that carry the interview guarantee. */
 const GUARANTEE_PLANS = new Set(['pro', 'ultra']);
@@ -41,15 +38,8 @@ export default function Plans() {
   const [period, setPeriod] = useState<'monthly' | 'quarterly'>('monthly');
   const [busy, setBusy] = useState<string | null>(null);
   const { data: region = 'INTL' } = useRegion();
-  const [promo] = useState(getPromoCode);
-  const waitingRoles = useMemo(() => Math.floor(Math.random() * 401) + 800, []);
-  const interviews = useLiveCount('interviews');
-  const companies = useLiveCount('companies');
-  const jobs = useLiveCount('jobs');
   const { left: creditsLeft } = useCredits();
   const { data: lifetime } = useLifetime();
-  const isFree = useIsFreeUser();
-  const queued = useWaitingCount();
 
   const returned = params.get('checkout') === 'done';
   useEffect(() => {
@@ -107,22 +97,6 @@ export default function Plans() {
 
   return (
     <div className="page">
-      <header className="pl-hero">
-        <div className="pl-hero-art" aria-hidden="true" />
-        <div className="pl-pill"><span className="pl-blink" />Every minute, someone on Iris lands an interview</div>
-        <h1 className="pl-title">Get to your next interview <em>faster.</em></h1>
-        <p className="pl-sub">Every plan is a stack of applications Iris sends for you, tailored to each role. Pick how many shots you want this month.</p>
-        <p className="pl-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are relevant for you right now</p>
-        {isFree && queued > 0 && <p className="pl-waiting pl-queued"><Hourglass size={15} /><span>Your <b>{queued} waiting {queued === 1 ? 'application moves' : 'applications move'} to the front</b> the moment you upgrade.</span></p>}
-        <div className="pl-stats" aria-label="Live platform stats">
-          <div><span className="pl-stat-live"><i />Live</span><b>{interviews.toLocaleString()}</b><span>interviews landed</span></div>
-          <div><span className="pl-stat-live"><i />Live</span><b>{companies.toLocaleString()}</b><span>partner companies</span></div>
-          <div><span className="pl-stat-live"><i />Live</span><b>{jobs.toLocaleString()}</b><span>open jobs</span></div>
-          <div className="pl-stat-tagline">Every minute, someone on Iris lands an interview. <b>70% of users do.</b></div>
-        </div>
-        <div className="pl-coffee"><Coffee size={16} />Less than a coffee for each shot at an interview: from <b>{region === 'IN' ? '₹4' : '$0.02'}</b> per application</div>
-        <div className="pl-trust"><span><ShieldCheck size={14} />Secure checkout</span><span><Check size={14} />Cancel any time</span>{promo ? <span className="pl-applied"><Tag size={14} />Code <b>{promo}</b> applied automatically at checkout</span> : <span><Tag size={14} />Use <b>IRIS10</b> for 10% off</span>}</div>
-      </header>
 
       {returned && params.get('kind') === 'topup' && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">Top-up received. Your credits are added within a few seconds: {creditsLeft.toLocaleString()} available now.</span></div>}
       {returned && params.get('kind') === 'lifetime' && lifetime && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">Welcome to Lifetime. Unlimited applications, forever.</span></div>}
@@ -151,6 +125,8 @@ export default function Plans() {
       {appPlan && !active && (
         <div className="banner" style={{ marginBottom: 20 }}><span className="grow">Your {getPlanDisplayName(appPlan)} plan from the mobile app also works here. It is managed through the App Store or Google Play and is separate from website plans.</span></div>
       )}
+
+      <WhatsAppDiscount region={region} />
 
       <div className="segmented pl-seg" role="group" aria-label="Billing period">
         <button className={period === 'monthly' ? 'on' : ''} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>Monthly</button>
@@ -190,6 +166,7 @@ export default function Plans() {
       </div>
       <p className="pl-foot">*Estimate, based on about 1 interview for every {Math.round(1 / INTERVIEWS_PER_APPLICATION)} applications. Results vary by role and profile.</p>
 
+      <LifetimeCard region={region} busy={busy === 'lifetime'} onBuy={() => checkout('lifetime', 'once')} />
       {(() => {
         const t = TRIAL_PLAN.pricing[region];
         const isCurrent = active?.plan === 'trial';
@@ -209,9 +186,7 @@ export default function Plans() {
         );
       })()}
 
-      <LifetimeCard region={region} busy={busy === 'lifetime'} onBuy={() => checkout('lifetime', 'once')} />
       {region === 'IN' && !lifetime && <TopUp busy={busy === 'topup'} onBuy={credits => checkout('topup', 'once', { credits })} />}
-      <WhatsAppDiscount region={region} />
       <Hired />
       <section className="px-section" aria-label="Compare plans">
         <div className="t-overline muted">Compare</div>
@@ -234,6 +209,7 @@ export default function Plans() {
       <p className="t-caption muted" style={{ textAlign: 'center', marginTop: 28 }}>
         Payments are processed securely by Dodo Payments. Have a coupon? Enter it at checkout. Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.
       </p>
+      <WhatsAppFab region={region} />
     </div>
   );
 }

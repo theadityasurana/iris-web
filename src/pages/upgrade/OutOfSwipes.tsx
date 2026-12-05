@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock, Video } from 'lucide-react'
 import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
+import { PlansHero } from '@web/pages/plans/PlansHero';
 import { getPromoCode } from '@web/lib/promo';
 import { markPaywallSeen, useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -158,6 +159,7 @@ export default function OutOfSwipes() {
       <div className="oc-bg" aria-hidden="true" />
       <button type="button" className="oc-back" onClick={() => navigate('/app/jobs')}><ArrowLeft size={16} />Back to jobs</button>
 
+      <div className="oc-first">
       <div className="oc-grid">
         <section className="oc-pitch">
           <div className="oc-pill"><span className="oc-blink" />Every minute, someone on Iris lands an interview</div>
@@ -196,6 +198,12 @@ export default function OutOfSwipes() {
           </div>
         </div>
       </div>
+      </div>
+
+      <section className="oc-hero2" aria-label="Why Iris">
+        <PlansHero />
+        <div className="oc-hero2-cta"><button type="button" className="oc-hero2-btn" onClick={goPlans}>See plans<ArrowRight size={18} /></button></div>
+      </section>
 
       <div className="oc-sticky">
         <div><b>This could be your inbox.</b><span>{codeNote}</span></div>
