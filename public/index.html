@@ -776,8 +776,8 @@
           </svg>
           <div class="hero-copy">
             <div class="overline hero-kicker">The <strong class="tj">Tinder for jobs</strong> with an AI that applies</div>
-            <h1 class="headline" id="page-title">Swipe tonight.<br>Wake up to <em>interviews.</em></h1>
-            <p class="sub" id="page-bio">Swipe right on jobs you like, and our AI applies for you in seconds. Wake up to recruiters from the companies you've always wanted to work for.</p>
+            <h1 class="headline" id="page-title">Be the first to apply to every job that fits you. <em>Hands off.</em></h1>
+            <p class="sub" id="page-bio">Iris watches <span class="live-inline" data-base="14500">14,500</span> companies' career pages and sends a tailored résumé the moment a role that fits you goes up.</p>
             <div id="job-slot"></div>
             <div class="actions-col">
               <div class="ctas-row">
@@ -1719,7 +1719,7 @@
     // Live hero numbers: shared start time, +1 every minute, same for every visitor.
     (function () {
       var START = Date.UTC(2026, 10, 26, 13, 2, 0); // launch moment: counters read exactly their base here
-      var els = Array.prototype.slice.call(document.querySelectorAll('.lc-num[data-base]'));
+      var els = Array.prototype.slice.call(document.querySelectorAll('.lc-num[data-base], .live-inline[data-base]'));
       var last = [];
       function tick() {
         var m = Math.max(0, Math.floor((Date.now() - START) / 60000));
