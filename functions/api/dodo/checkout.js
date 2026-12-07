@@ -5,7 +5,7 @@ export async function onRequestGet({ request }) {
   return json({ region: regionOf(request) });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const user = await requireUser(request, env);
   if (!user) return json({ error: 'Please sign in again.' }, 401);
 
@@ -62,5 +62,17 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'Could not start checkout. Please try again.' }, 502);
   }
   const { checkout_url: url, session_id: sessionId } = await res.json();
+  // Funnel: they're being sent to the Dodo payment page (dashboard Marketing → Website funnels,
+  // Sales & Outreach → Checkout). Recorded without holding up the redirect.
+  if (url) {
+    const track = db(env, 'web_funnel_events', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        event: 'checkout_start', user_id: user.id, path: '/app/plans', country: request.cf?.country || null,
+        source: plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${extraMeta.credits}` : `${plan}/${period}`,
+      }),
+    }).catch(() => {});
+    if (waitUntil) waitUntil(track);
+  }
   return url ? json({ url, sessionId: sessionId || null }) : json({ error: 'Could not start checkout. Please try again.' }, 502);
 }
