@@ -1,6 +1,7 @@
 /* Exit offer: when someone is about to leave (cursor heads for the tab bar, the back button,
    or they come back to the tab after switching away on a phone), show one popup that sends
    them to the free job sheets at /job-lists/. Shown at most once every 3 days per spot.
+   Also asks the browser's own "Leave site?" dialog on tab close.
    Used by the landing page (index.html) and the web app's upgrade and plans pages
    (src/ui/ExitOffer.tsx). window.IrisExitOffer.arm(opts) returns a disarm function. */
 (function () {
@@ -34,8 +35,8 @@
     var path = location.pathname, armedAt = Date.now(), live = true, shown = false, trapped = false, hiddenAt = 0;
     var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
 
-    function show() {
-      if (!live || shown || Date.now() - armedAt < (o.minMs != null ? o.minMs : 1500)) return;
+    function show(now) {
+      if (!live || shown || (!now && Date.now() - armedAt < (o.minMs != null ? o.minMs : 1500))) return;
       shown = true;
       try { localStorage.setItem(key, String(Date.now())); } catch (_) {}
       if (!document.getElementById('xo-css')) { var s = el('style'); s.id = 'xo-css'; s.textContent = css; document.head.appendChild(s); }
@@ -82,8 +83,25 @@
       if (document.visibilityState === 'hidden') hiddenAt = Date.now();
       else if (touch && hiddenAt && Date.now() - hiddenAt > 2500) show();
     }
+    // Closing the tab or window: pages can't draw their own popup then, but they can ask the
+    // browser for its "Leave site? Changes you made may not be saved" dialog. If they pick
+    // Stay, the timer below runs and our popup appears. Browsers only show that dialog once
+    // the visitor has clicked, tapped or typed on the page, and most phone browsers never do.
+    // Skipped right after a click on a link or button, so following a link or starting
+    // checkout never asks (keys don't count: Cmd/Ctrl+W is a key press).
+    var lastClick = 0;
+    function onDown(e) { if (e.target.closest && e.target.closest('a,button,[role="button"],input[type="submit"]')) lastClick = Date.now(); }
+    function onLeave(e) {
+      if (!live || shown || Date.now() - lastClick < 10000) return;
+      e.preventDefault();
+      e.returnValue = '';
+      setTimeout(function () { show(true); }, 50);
+      return '';
+    }
 
     trap();
+    document.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('beforeunload', onLeave);
     if (!touch) document.addEventListener('mouseout', onOut);
     window.addEventListener('popstate', onPop);
     document.addEventListener('visibilitychange', onVis);
@@ -93,6 +111,8 @@
       document.removeEventListener('mouseout', onOut);
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('beforeunload', onLeave);
     };
   }
 
