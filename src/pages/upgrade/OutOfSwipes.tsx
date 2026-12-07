@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock, Video } from 'lucide-react'
 import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
+import { ExitOffer } from '@web/ui/ExitOffer';
 import { useLiveCount } from '@web/lib/liveStats';
 import { getPromoCode } from '@web/lib/promo';
 import { markPaywallSeen, useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
@@ -173,6 +174,7 @@ export default function OutOfSwipes() {
 
   return (
     <div className="oc">
+      <ExitOffer source="upgrade" />
       <Logos />
       <div className="oc-bg" aria-hidden="true" />
       <button type="button" className="oc-back" onClick={() => navigate('/app/jobs')}><ArrowLeft size={16} />Back to jobs</button>

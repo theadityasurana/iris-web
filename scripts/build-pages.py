@@ -352,6 +352,138 @@ def legal(path, title, heading, desc, updated):
 </div></main>""", ask=False)
 
 
+# Free job lists: every public Google Sheet, with live-from-CSV counts and a peek at each.
+# The landing page's exit popup (public/media/exit-offer.js) sends people here.
+import csv
+SHEETS_DIR = PUB / "sheets"
+SHEETS = [
+    ("Bengaluru", "India", "182mCYN2zibLJToZ3fDRYc-Ki0dFesZ0jD0EBHlsFzpk", ["bengaluru-jobs.csv"]),
+    ("USA · 12 cities", "United States", "1TZVj-_XbhVBPRf-K3PF8TkK-GLYFJt-cETfVZXqqFac", sorted(f"us/{p.name}" for p in (SHEETS_DIR / "us").glob("*.csv"))),
+    ("Gurgaon & Delhi", "India", "1pziJXeEGhX6yQL3gSaWhfBn21PP2MlZxelj7UimFAYI", ["delhi-ncr-jobs.csv"]),
+    ("Mumbai & Pune", "India", "1-vMRzU1ZTNQrJyV6GsJr9GVWFMtXSzws5FrZ3I_ONs0", ["mumbai-pune-jobs.csv"]),
+    ("Hyderabad", "India", "1GdRo_4SA-61HA4hZbnZm7-bzDj0NL2hD0wP_R5opZ4k", ["hyderabad-jobs.csv"]),
+]
+US_CITIES = sorted({t["city"] for t in json.loads((SHEETS_DIR / "us" / "tabs.json").read_text())})
+
+
+def sheet_stats(files):
+    jobs, companies, domains, peek = 0, set(), {}, []
+    for f in files:
+        with open(SHEETS_DIR / f, newline="") as fh:
+            for r in csv.reader(fh):
+                if len(r) < 5 or not r[4].startswith("http"):
+                    continue
+                jobs += 1
+                companies.add(r[0].strip().lower())
+                domains[r[2]] = domains.get(r[2], 0) + 1
+                # One row per domain for the preview, so it shows the spread.
+                if len(peek) < 5 and all(p[2] != r[2] for p in peek):
+                    peek.append(r)
+    top = [d for d, _ in sorted(domains.items(), key=lambda x: -x[1]) if d != "Other roles"][:4]
+    return jobs, companies, top, peek
+
+
+def nice(n):
+    return f"{n:,}"
+
+
+cards, all_companies, all_jobs = [], set(), 0
+for name, region, sid, files in SHEETS:
+    jobs, comps, top, peek = sheet_stats(files)
+    all_jobs += jobs
+    all_companies |= comps
+    rows = "".join(
+        f'<tr><td>{e(r[0])}</td><td>{e(r[1])}</td><td class="lk">Apply ↗</td></tr>' for r in peek
+    )
+    extra = f'<p class="cities">{" · ".join(e(c) for c in US_CITIES)}</p>' if region == "United States" else ""
+    cards.append(f"""<article class="sh">
+    <div class="sh-top"><span class="sh-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><h3>{e(name)}</h3><span class="sh-reg">{e(region)} · Google Sheet</span></div></div>
+    <div class="sh-num"><div><b>{nice(jobs)}</b><span>open jobs</span></div><div><b>{nice(len(comps))}</b><span>companies</span></div></div>
+    {extra}
+    <div class="sh-dom">{"".join(f"<span>{e(d)}</span>" for d in top)}</div>
+    <div class="sh-peek" aria-label="Preview of the {e(name)} sheet"><table><thead><tr><th>Company</th><th>Role</th><th></th></tr></thead><tbody>{rows}</tbody></table><div class="fade"></div></div>
+    <a class="pill sh-go" href="https://docs.google.com/spreadsheets/d/{sid}/" target="_blank" rel="noopener" data-sheet="{e(name)}">Open the {e(name.split(' ·')[0])} sheet →</a>
+  </article>""")
+
+JL_CSS = """
+html { background: #f6ecdf; }
+body { background: radial-gradient(70% 50% at 8% 0%, #fbe2c4 0%, transparent 70%), radial-gradient(60% 50% at 100% 6%, #e6dcf6 0%, transparent 70%), #f6ecdf; }
+.jl-hero { padding-top: 56px; padding-bottom: 28px; text-align: center; }
+.alarm { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 99px; background: #fff1ee; color: #a8321f; box-shadow: inset 0 0 0 1px #f4c9bf; font-size: .88rem; font-weight: 500; }
+.alarm i { width: 8px; height: 8px; border-radius: 50%; background: #e0492f; box-shadow: 0 0 0 0 rgba(224,73,47,.55); animation: ping 1.6s ease-out infinite; }
+@keyframes ping { to { box-shadow: 0 0 0 10px rgba(224,73,47,0); } }
+.jl-hero h1 { margin: 22px auto 0; max-width: 13em; font-size: clamp(2.6rem, 7vw, 5.2rem); }
+.jl-hero p.lede { margin: 20px auto 0; max-width: 36em; font-size: clamp(1.05rem, 2vw, 1.22rem); color: var(--ink-2); }
+.tot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+.tot div { min-width: 150px; padding: 14px 20px; border-radius: 18px; background: rgba(255,253,249,.85); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.tot b { display: block; font-family: var(--serif); font-weight: 500; font-size: 2rem; line-height: 1.1; }
+.tot span { font-size: .84rem; color: var(--muted); }
+.behind { max-width: 760px; margin: 40px auto 0; padding: 26px 28px; border-radius: 24px; background: #23201b; color: #f4efe6; text-align: left; box-shadow: var(--shadow-lg); }
+.behind h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.6rem, 3.4vw, 2.2rem); line-height: 1.12; }
+.behind h2 em { color: #f3b25b; }
+.behind ul { margin-top: 16px; display: grid; gap: 10px; list-style: none; color: #cfc8bb; }
+.behind li { display: flex; gap: 10px; }
+.behind li::before { content: "→"; color: #f3b25b; }
+.grid { display: grid; gap: 18px; padding-top: 34px; padding-bottom: 40px; }
+.sh { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 26px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.sh-top { display: flex; align-items: center; gap: 12px; }
+.sh-ic { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 38px; height: 38px; padding: 7px; border-radius: 10px; background: #1e8e3e; }
+.sh-ic i { background: rgba(255,255,255,.92); border-radius: 1px; }
+.sh h3 { font-family: var(--serif); font-weight: 500; font-size: 1.55rem; line-height: 1.1; }
+.sh-reg { font-size: .8rem; color: var(--muted); }
+.sh-num { display: flex; gap: 10px; }
+.sh-num div { flex: 1; padding: 10px 14px; border-radius: 14px; background: var(--sunken); }
+.sh-num b { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1.1; }
+.sh-num span { font-size: .8rem; color: var(--muted); }
+.cities { font-size: .84rem; color: var(--ink-2); }
+.sh-dom { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh-dom span { padding: 4px 10px; border-radius: 99px; background: #eef5ef; color: #1d6b34; font-size: .78rem; font-weight: 500; }
+.sh-peek { position: relative; overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2); background: #fff; }
+.sh-peek table { width: 100%; border-collapse: collapse; font-size: .78rem; table-layout: fixed; }
+.sh-peek th { background: #f3f3f3; color: #5f6368; font-weight: 600; text-align: left; }
+.sh-peek th, .sh-peek td { padding: 7px 9px; border-right: 1px solid #e3e3e3; border-bottom: 1px solid #e3e3e3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-peek th:nth-child(1), .sh-peek td:nth-child(1) { width: 32%; }
+.sh-peek th:nth-child(3), .sh-peek td:nth-child(3) { width: 66px; border-right: 0; }
+.sh-peek td.lk { color: #1a73e8; }
+.sh-peek .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(transparent, #fff); }
+.sh-go { margin-top: auto; align-self: stretch; }
+.final { margin-bottom: 70px; padding: 40px 26px; border-radius: 30px; text-align: center; background: linear-gradient(160deg, #5536c4, #2c1c74); color: #fff; box-shadow: var(--shadow-lg); }
+.final h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.08; max-width: 15em; margin: 0 auto; }
+.final p { margin: 14px auto 0; max-width: 34em; color: #ddd5fb; }
+.final .pill { margin-top: 24px; background: #fff; color: #23201b; box-shadow: 0 14px 30px rgba(0,0,0,.25); }
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .alarm i { animation: none; } }
+"""
+
+page("job-lists", f"Free Job Lists: {nice(all_jobs)} Open Jobs in Google Sheets | Iris",
+     f"{nice(all_jobs)} open jobs at {nice(len(all_companies))} companies in Bengaluru, Delhi NCR, Mumbai, Pune, Hyderabad and 12 US cities. Free Google Sheets with a direct apply link for every role.", JL_CSS, f"""
+<main>
+<section class="wrap jl-hero">
+  <div class="alarm"><i></i>Your competition already has these</div>
+  <h1 class="big">Start applying before your <em>competition does.</em></h1>
+  <p class="lede">Free Google Sheets of fresh openings, sorted by city and domain, with a direct apply link on every row. No sign-up needed. Just open one and start applying.</p>
+  <div class="tot"><div><b>{nice(all_jobs)}</b><span>open jobs in these sheets</span></div><div><b>{nice(len(all_companies))}</b><span>companies hiring</span></div><div><b>{6 + len(US_CITIES)}</b><span>cities</span></div></div>
+  <div class="behind">
+    <h2>Other job seekers are already applying from these sheets. <em>Every day you wait, you fall further behind.</em></h2>
+    <ul>
+      <li>The first applicants get read first. A role that went up this morning can have hundreds of applications by tonight.</li>
+      <li>While you scroll job boards, someone with the same skills is sending their résumé to every row here, and getting the interview calls.</li>
+      <li>Open your city's sheet now and apply to five roles before you close this tab.</li>
+    </ul>
+  </div>
+</section>
+<section class="wrap grid" aria-label="Job sheets">
+  {"".join(cards)}
+</section>
+<section class="wrap"><div class="final">
+  <h2>Too many rows to apply to by hand?</h2>
+  <p>Iris applies for you. It watches thousands of career pages and sends a tailored résumé the moment a role that fits you goes up, so you're first in line every time.</p>
+  <a class="pill" href="https://irisjobs.live/app/sign-up?utm_source=job-lists">Let Iris apply for me, free →</a>
+</div></section>
+</main>""", ld={"@context": "https://schema.org", "@type": "CollectionPage", "name": "Free job lists by city", "url": f"{SITE}/job-lists/"})
+
+
 # Copied from nextquark.framer.website/privacy and /terms (content/legal/*.html).
 legal("privacy", "Privacy Policy | Iris", "Privacy <em>policy.</em>", "How Iris by NextQuark collects, uses, stores and protects your information across the Iris app and website.", "April 11th, 2026")
 legal("terms", "Terms and Conditions | Iris", "Terms &amp; <em>conditions.</em>", "The terms that govern your use of Iris by NextQuark, the job discovery and application app.", "February 21st, 2026")

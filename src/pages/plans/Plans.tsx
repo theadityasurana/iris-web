@@ -11,6 +11,7 @@ import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
 import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
+import { ExitOffer } from '@web/ui/ExitOffer';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
 
@@ -208,6 +209,8 @@ export default function Plans() {
         Payments are processed securely by Dodo Payments. Have a coupon? Enter it at checkout. Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.
       </p>
       <WhatsAppFab region={region} />
+      {/* Only for people not paying yet, and not on the way back from checkout. */}
+      <ExitOffer source="plans" enabled={!returned && !webLoading && !active && !appPlan && !lifetime} />
     </div>
   );
 }
