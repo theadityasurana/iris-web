@@ -481,7 +481,19 @@ page("job-lists", f"Free Job Lists: {nice(all_jobs)} Open Jobs in Google Sheets 
   <p>Iris applies for you. It watches thousands of career pages and sends a tailored résumé the moment a role that fits you goes up, so you're first in line every time.</p>
   <a class="pill" href="https://irisjobs.live/app/sign-up?utm_source=job-lists">Let Iris apply for me, free →</a>
 </div></section>
-</main>""", ld={"@context": "https://schema.org", "@type": "CollectionPage", "name": "Free job lists by city", "url": f"{SITE}/job-lists/"})
+</main>
+<script src="/media/exit-offer.js?v=4"></script>
+<script>
+// Funnel events for the dashboard: page view (and whether it came from the exit popup) and sheet opens.
+(function () {{
+  var t = window.IrisExitOffer && window.IrisExitOffer.track; if (!t) return;
+  var q = new URLSearchParams(location.search);
+  t('job_lists_view', q.get('utm_source') === 'exit-popup' ? 'popup-' + (q.get('utm_campaign') || 'site') : (q.get('utm_source') || 'direct'));
+  document.querySelectorAll('a[data-sheet]').forEach(function (a) {{
+    a.addEventListener('click', function () {{ t('job_sheet_open', a.getAttribute('data-sheet')); }});
+  }});
+}})();
+</script>""", ld={"@context": "https://schema.org", "@type": "CollectionPage", "name": "Free job lists by city", "url": f"{SITE}/job-lists/"})
 
 
 # Copied from nextquark.framer.website/privacy and /terms (content/legal/*.html).

@@ -9,6 +9,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
 import { ExitOffer } from '@web/ui/ExitOffer';
+import { trackFunnel } from '@web/lib/funnel';
 import { useLiveCount } from '@web/lib/liveStats';
 import { getPromoCode } from '@web/lib/promo';
 import { markPaywallSeen, useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
@@ -123,13 +124,13 @@ function Status() {
 
 export default function OutOfSwipes() {
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile, userId } = useAuth();
   const { data: region = 'INTL' } = useRegion();
   const p = profile as { first_name?: string; name?: string; desiredRoles?: string[] } | null;
   const name = (p?.first_name || (p?.name || '').split(' ')[0] || '').trim();
   const role = (p?.desiredRoles?.[0] || 'Software Engineer').trim();
   const price = region === 'IN' ? '₹4' : '$0.02';
-  const goPlans = () => navigate('/app/plans');
+  const goPlans = () => { trackFunnel('upgrade_cta_click', 'upgrade', userId); navigate('/app/plans', { state: { from: 'upgrade' } }); };
   const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const cta = `Get started for ${price}`;
   const [narrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1040);
@@ -142,6 +143,7 @@ export default function OutOfSwipes() {
   // jobs page's scroll position would carry over and open it at the bottom on phones.
   useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => { markPaywallSeen(); }, []);
+  useEffect(() => { trackFunnel('upgrade_view', null, userId); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const outTitle = variant === 'paywall' ? (oneFree ? "You've used your free application" : "You've used your free applications") : "You've used all your free swipes";
   const waitingRoles = useMemo(() => Math.floor(Math.random() * 401) + 800, []);
   // A partner code (from /?code=…) is applied for them at checkout; otherwise suggest IRIS10.
@@ -174,7 +176,7 @@ export default function OutOfSwipes() {
 
   return (
     <div className="oc">
-      <ExitOffer source="upgrade" />
+      <ExitOffer source="upgrade" userId={userId} />
       <Logos />
       <div className="oc-bg" aria-hidden="true" />
       <button type="button" className="oc-back" onClick={() => navigate('/app/jobs')}><ArrowLeft size={16} />Back to jobs</button>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
@@ -12,6 +12,7 @@ import { getPlanDisplayName } from '@/lib/subscription';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
 import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
 import { ExitOffer } from '@web/ui/ExitOffer';
+import { trackFunnel } from '@web/lib/funnel';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
 
@@ -31,6 +32,9 @@ const money = (currency: string, n: number) => `${currency}${Number.isInteger(n)
 
 export default function Plans() {
   const { userId } = useAuth();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? null;
+  // Once per visit to the page (from: 'upgrade' when they came from the 'Get started' button).
+  useEffect(() => { trackFunnel('plans_view', from || 'direct', userId); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toast = useToast();
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -210,7 +214,7 @@ export default function Plans() {
       </p>
       <WhatsAppFab region={region} />
       {/* Only for people not paying yet, and not on the way back from checkout. */}
-      <ExitOffer source="plans" enabled={!returned && !webLoading && !active && !appPlan && !lifetime} />
+      <ExitOffer source="plans" userId={userId} enabled={!returned && !webLoading && !active && !appPlan && !lifetime} />
     </div>
   );
 }

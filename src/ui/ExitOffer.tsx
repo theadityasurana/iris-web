@@ -13,7 +13,7 @@ function load(): Promise<void> {
   if ((window as Win).IrisExitOffer) return Promise.resolve();
   loading ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = '/media/exit-offer.js?v=3';
+    s.src = '/media/exit-offer.js?v=4';
     s.async = true;
     s.onload = () => resolve();
     s.onerror = () => { loading = null; reject(new Error('exit-offer failed to load')); };
@@ -22,7 +22,7 @@ function load(): Promise<void> {
   return loading;
 }
 
-export function ExitOffer({ source, enabled = true }: { source: string; enabled?: boolean }) {
+export function ExitOffer({ source, userId, enabled = true }: { source: string; userId?: string | null; enabled?: boolean }) {
   useEffect(() => {
     if (!enabled) return;
     let disarm: (() => void) | null = null;
@@ -31,6 +31,7 @@ export function ExitOffer({ source, enabled = true }: { source: string; enabled?
       if (gone) return;
       disarm = (window as Win).IrisExitOffer!.arm({
         source,
+        userId,
         tag: 'Not ready to upgrade?',
         title: 'Take our <em>free job lists</em> before you go.',
         body: '84,000+ fresh openings at 5,000+ companies in Google Sheets, sorted by city and domain, with a direct apply link on every row. Free, no catch.',
@@ -39,6 +40,6 @@ export function ExitOffer({ source, enabled = true }: { source: string; enabled?
       });
     }).catch(() => { /* offline or blocked: no popup */ });
     return () => { gone = true; disarm?.(); };
-  }, [source, enabled]);
+  }, [source, userId, enabled]);
   return null;
 }

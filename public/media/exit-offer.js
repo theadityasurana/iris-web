@@ -1,11 +1,22 @@
 /* Exit offer: when someone is about to leave (cursor heads for the tab bar, the back button,
    or they come back to the tab after switching away on a phone), show one popup that sends
-   them to the free job sheets at /job-lists/. Shown at most once every 3 days per spot.
+   them to the free job sheets at /job-lists/. Shown once per page visit, every visit.
    Used by the landing page (index.html) and the web app's upgrade and plans pages
    (src/ui/ExitOffer.tsx). window.IrisExitOffer.arm(opts) returns a disarm function. */
 (function () {
   if (window.IrisExitOffer) return;
-  var GAP = 3 * 864e5;
+  // Funnel events for the dashboard (POST /api/event). visitor_id is a random id kept in the
+  // browser so people, not page loads, can be counted.
+  function track(event, source, extra) {
+    try {
+      var vid = localStorage.getItem('iris_vid');
+      if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('iris_vid', vid); }
+      var body = { event: event, source: source || null, visitor_id: vid, path: location.pathname,
+        device_type: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mobile' : 'desktop' };
+      if (extra) for (var k in extra) body[k] = extra[k];
+      fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {});
+    } catch (_) {}
+  }
   var css = '' +
     '.xo-bg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(28,24,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}' +
     '.xo-bg.on{opacity:1}' +
@@ -29,17 +40,16 @@
 
   function arm(o) {
     o = o || {};
-    var key = 'iris_exit_offer_' + (o.source || 'site');
-    try { if (Date.now() - (+localStorage.getItem(key) || 0) < GAP) return function () {}; } catch (_) {}
+    var src = o.source || 'site', extra = o.userId ? { user_id: o.userId } : null;
     var path = location.pathname, armedAt = Date.now(), live = true, shown = false, trapped = false, hiddenAt = 0;
     var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
 
     function show(now) {
       if (!live || shown || (!now && Date.now() - armedAt < (o.minMs != null ? o.minMs : 1500))) return;
       shown = true;
-      try { localStorage.setItem(key, String(Date.now())); } catch (_) {}
+      track('exit_popup_shown', src, extra);
       if (!document.getElementById('xo-css')) { var s = el('style'); s.id = 'xo-css'; s.textContent = css; document.head.appendChild(s); }
-      var href = (o.href || '/job-lists/') + '?utm_source=exit-popup&utm_campaign=' + encodeURIComponent(o.source || 'site');
+      var href = (o.href || '/job-lists/') + '?utm_source=exit-popup&utm_campaign=' + encodeURIComponent(src);
       var bg = el('div', 'xo-bg');
       bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-labelledby', 'xo-h');
       bg.innerHTML = '<div class="xo"><button class="xo-x" type="button" aria-label="Close">\u00d7</button>' +
@@ -54,6 +64,7 @@
       bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
       bg.querySelector('.xo-x').addEventListener('click', close);
       bg.querySelector('.xo-no').addEventListener('click', close);
+      bg.querySelector('.xo-go').addEventListener('click', function () { track('exit_popup_click', src, extra); });
       document.addEventListener('keydown', esc);
       document.body.appendChild(bg);
       requestAnimationFrame(function () { bg.classList.add("on"); });
@@ -110,5 +121,5 @@
     };
   }
 
-  window.IrisExitOffer = { arm: arm };
+  window.IrisExitOffer = { arm: arm, track: track };
 })();
