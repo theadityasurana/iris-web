@@ -1,7 +1,6 @@
 /* Exit offer: when someone is about to leave (cursor heads for the tab bar, the back button,
    or they come back to the tab after switching away on a phone), show one popup that sends
    them to the free job sheets at /job-lists/. Shown at most once every 3 days per spot.
-   Also asks the browser's own "Leave site?" dialog on tab close.
    Used by the landing page (index.html) and the web app's upgrade and plans pages
    (src/ui/ExitOffer.tsx). window.IrisExitOffer.arm(opts) returns a disarm function. */
 (function () {
@@ -78,30 +77,26 @@
       if (e.state && e.state.irisExit) return;
       show();
     }
-    function onOut(e) { if (!e.relatedTarget && e.clientY <= 0) show(); }
+    // Desktop: the cursor leaving through the top edge, on its way to the tab bar or the
+    // tab's close button. Fast flicks report their last spot a little below the edge.
+    function onOut(e) { if (!e.relatedTarget && e.clientY < 40) show(); }
     function onVis() {
       if (document.visibilityState === 'hidden') hiddenAt = Date.now();
       else if (touch && hiddenAt && Date.now() - hiddenAt > 2500) show();
     }
-    // Closing the tab or window: pages can't draw their own popup then, but they can ask the
-    // browser for its "Leave site? Changes you made may not be saved" dialog. If they pick
-    // Stay, the timer below runs and our popup appears. Browsers only show that dialog once
-    // the visitor has clicked, tapped or typed on the page, and most phone browsers never do.
-    // Skipped right after a click on a link or button, so following a link or starting
-    // checkout never asks (keys don't count: Cmd/Ctrl+W is a key press).
-    var lastClick = 0;
-    function onDown(e) { if (e.target.closest && e.target.closest('a,button,[role="button"],input[type="submit"]')) lastClick = Date.now(); }
-    function onLeave(e) {
-      if (!live || shown || Date.now() - lastClick < 10000) return;
-      e.preventDefault();
-      e.returnValue = '';
-      setTimeout(function () { show(true); }, 50);
-      return '';
+    // Phones: a fast swipe back up toward the address bar after reading down the page is
+    // the usual first move before leaving.
+    var lastY = window.scrollY, lastT = Date.now(), maxY = 0;
+    function onScroll() {
+      var y = window.scrollY, t = Date.now();
+      maxY = Math.max(maxY, y);
+      var v = (lastY - y) / Math.max(1, t - lastT); // px per ms, upward
+      if (maxY > 600 && y < 250 && v > 2.5) show();
+      lastY = y; lastT = t;
     }
 
     trap();
-    document.addEventListener('pointerdown', onDown, true);
-    window.addEventListener('beforeunload', onLeave);
+    if (touch) window.addEventListener('scroll', onScroll, { passive: true });
     if (!touch) document.addEventListener('mouseout', onOut);
     window.addEventListener('popstate', onPop);
     document.addEventListener('visibilitychange', onVis);
@@ -111,8 +106,7 @@
       document.removeEventListener('mouseout', onOut);
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('visibilitychange', onVis);
-      document.removeEventListener('pointerdown', onDown, true);
-      window.removeEventListener('beforeunload', onLeave);
+      window.removeEventListener('scroll', onScroll);
     };
   }
 

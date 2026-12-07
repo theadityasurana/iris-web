@@ -13,7 +13,7 @@ function load(): Promise<void> {
   if ((window as Win).IrisExitOffer) return Promise.resolve();
   loading ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = '/media/exit-offer.js?v=2';
+    s.src = '/media/exit-offer.js?v=3';
     s.async = true;
     s.onload = () => resolve();
     s.onerror = () => { loading = null; reject(new Error('exit-offer failed to load')); };
