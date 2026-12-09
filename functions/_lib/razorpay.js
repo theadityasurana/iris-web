@@ -134,7 +134,7 @@ export async function promoPercent(env, code, opts) {
 export const discounted = (paise, pct) => (pct ? Math.round((paise * (100 - pct)) / 100 / 100) * 100 : paise);
 
 /** The Razorpay plan for (plan, period, price), created the first time it's needed. */
-export async function ensurePlan(env, plan, period, amount) {
+export async function ensurePlan(env, plan, period, amount, nameOverride = null) {
   const mode = razorpayMode(env);
   const key = `${plan}_${period}_${amount}`;
   const hit = await db(env, `web_razorpay_plans?mode=eq.${mode}&key=eq.${key}&select=plan_id&limit=1`).then(r => (r.ok ? r.json() : [])).catch(() => []);
@@ -147,10 +147,10 @@ export async function ensurePlan(env, plan, period, amount) {
       period: p.period,
       interval: p.interval,
       item: {
-        name: `Iris ${PLAN_NAMES[plan]} (${PERIOD_NAMES[period]})${amount !== list ? ` · ${Math.round(100 - (amount / list) * 100)}% off` : ''}`,
+        name: nameOverride || `Iris ${PLAN_NAMES[plan]} (${PERIOD_NAMES[period]})${amount !== list ? ` · ${Math.round(100 - (amount / list) * 100)}% off` : ''}`,
         amount,
         currency: 'INR',
-        description: `${creditsFor(plan, period)} applications ${PERIOD_NAMES[period] === 'every 14 days' ? 'every 14 days' : `per ${period === 'quarterly' ? 'quarter' : 'month'}`}`,
+        description: nameOverride ? `${TEST_CREDITS} applications (test)` : `${creditsFor(plan, period)} applications ${PERIOD_NAMES[period] === 'every 14 days' ? 'every 14 days' : `per ${period === 'quarterly' ? 'quarter' : 'month'}`}`,
       },
       notes: { source: 'iris-web', plan, period },
     }),
@@ -163,27 +163,39 @@ export async function ensurePlan(env, plan, period, amount) {
   return created.id;
 }
 
+/** TEMPORARY test plan (Dec 2026): the Trial at ₹10 for anyone, granting TEST_CREDITS. Remove when done testing. */
+export const TEST_PRICE_PAISE = 1000;
+export const TEST_CREDITS = 5;
+export const HOSTED_CHECKOUT_URL = 'https://api.razorpay.com/v1/checkout/embedded';
+
+/** Pure: "+919876543210"-style contact from a profile, or null. */
+export function contactOf(profile) {
+  const digits = String(profile?.phone || '').replace(/\D/g, '');
+  if (digits.length < 8) return null;
+  const cc = String(profile?.country_code || '+91').replace(/\D/g, '') || '91';
+  return digits.startsWith(cc) && digits.length > 10 ? `+${digits}` : `+${cc}${digits.slice(-10)}`;
+}
+
 /**
- * Starts a Razorpay purchase and returns the options for Razorpay Checkout in the browser.
- * plan: starter/pro/ultra/trial (with period), 'lifetime' or 'topup' (with credits).
+ * Starts a Razorpay purchase on Razorpay's own pages.
+ * Plans: a Razorpay subscription; the buyer goes to its hosted subscription page (short_url).
+ * Lifetime / top-up: a Razorpay order; the buyer is POSTed to Razorpay's hosted checkout, which
+ * returns them to /api/razorpay/callback.
  */
-export async function createRazorpayCheckout(env, { user, plan, period, credits, promo, exp }) {
+export async function createRazorpayCheckout(env, { user, plan, period, credits, promo, exp, origin, test = false }) {
   const once = plan === 'lifetime' || plan === 'topup';
-  const pct = promo ? await promoPercent(env, promo, { subscription: !once }) : null;
+  const pct = promo && !test ? await promoPercent(env, promo, { subscription: !once }) : null;
   const code = pct ? promo : null;
   const notes = {
     user_id: user.id, plan, period: once ? 'once' : period, region: 'IN', source: 'iris-web',
     ...(code ? { promo_code: code, discount_percent: String(pct) } : {}),
     ...(exp ? { exp_paywall: `${exp.run}:${exp.variant}` } : {}),
+    ...(test ? { test: '1' } : {}),
   };
-  const name = user.user_metadata?.full_name || '';
-  const base = {
-    key: env.RAZORPAY_KEY_ID,
-    name: 'Iris',
-    prefill: { email: user.email || '', ...(name ? { name } : {}) },
-    notes: { user_id: user.id, plan, period: once ? 'once' : period, source: 'iris-web' },
-    theme: { color: '#111111' },
-  };
+  const profile = await db(env, `profiles?id=eq.${user.id}&select=phone,country_code,full_name&limit=1`)
+    .then(r => (r.ok ? r.json() : [])).then(rows => rows[0] || null).catch(() => null);
+  const name = user.user_metadata?.full_name || profile?.full_name || '';
+  const contact = contactOf(profile);
 
   if (once) {
     const list = plan === 'lifetime' ? LIFETIME_IN_PAISE : credits * TOPUP_PAISE_PER_CREDIT;
@@ -195,27 +207,41 @@ export async function createRazorpayCheckout(env, { user, plan, period, credits,
         notes: { ...notes, ...(plan === 'topup' ? { credits: String(credits) } : {}), list_amount: String(list) },
       }),
     });
-    return {
-      purchase: plan, promo: code, percent: pct,
-      checkout: { ...base, order_id: order.id, amount, currency: 'INR', description: plan === 'lifetime' ? 'Lifetime: unlimited applications' : `${credits} application credits` },
+    const fields = {
+      key_id: env.RAZORPAY_KEY_ID,
+      order_id: order.id,
+      amount: String(amount),
+      currency: 'INR',
+      name: 'Iris',
+      description: plan === 'lifetime' ? 'Lifetime: unlimited applications' : `${credits} application credits`,
+      image: `${origin}/icon-192.png`,
+      'prefill[email]': user.email || '',
+      ...(contact ? { 'prefill[contact]': contact } : {}),
+      ...(name ? { 'prefill[name]': name } : {}),
+      'notes[user_id]': user.id,
+      'notes[plan]': plan,
+      'notes[source]': 'iris-web',
+      callback_url: `${origin}/api/razorpay/callback`,
+      cancel_url: `${origin}/app/plans?checkout=cancelled`,
     };
+    return { purchase: plan, promo: code, percent: pct, form: { action: HOSTED_CHECKOUT_URL, fields } };
   }
 
   const list = IN_PRICES[plan]?.[period];
   if (!list) throw new Error(`no India price for ${plan}/${period}`);
-  const amount = discounted(list, pct);
-  const planId = await ensurePlan(env, plan, period, amount);
+  const amount = test ? TEST_PRICE_PAISE : discounted(list, pct);
+  const planId = await ensurePlan(env, plan, period, amount, test ? 'Iris Test plan (₹10, every 14 days)' : null);
   const sub = await rzpJson(env, '/subscriptions', {
     method: 'POST',
     body: JSON.stringify({
       plan_id: planId, total_count: PERIODS[period].total_count, quantity: 1, customer_notify: 1,
+      // The link is for this checkout only: an old link can't be paid days later.
+      expire_by: Math.floor(Date.now() / 1000) + 2 * 24 * 60 * 60,
       notes: { ...notes, amount: String(amount) },
     }),
   });
-  return {
-    purchase: 'subscription', promo: code, percent: pct,
-    checkout: { ...base, subscription_id: sub.id, description: `${PLAN_NAMES[plan]} · ${creditsFor(plan, period)} applications ${PERIOD_NAMES[period]}` },
-  };
+  if (!sub.short_url) throw new Error(`subscription ${sub.id} has no short_url`);
+  return { purchase: 'subscription', promo: code, percent: pct, url: sub.short_url, subscriptionId: sub.id };
 }
 
 const iso = unix => (unix ? new Date(unix * 1000).toISOString() : null);
@@ -285,7 +311,7 @@ export async function applySubscription(env, sub, payment = null) {
   const n = sub.notes || {};
   if (!ours(n)) return { ignored: true };
   const userId = n.user_id;
-  const credits = creditsFor(n.plan, n.period);
+  const credits = n.test === '1' ? TEST_CREDITS : creditsFor(n.plan, n.period);
   if (!credits) return { ignored: true };
 
   const rowRes = await db(env, `web_subscriptions?user_id=eq.${userId}&select=*`);

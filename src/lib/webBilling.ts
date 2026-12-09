@@ -109,55 +109,41 @@ async function authedPost<T = any>(path: string, body?: unknown): Promise<T> {
 
 type CheckoutStart =
   | { provider: 'dodo'; url: string; sessionId?: string | null }
-  | { provider: 'razorpay'; purchase: 'subscription' | 'lifetime' | 'topup'; checkout: Record<string, unknown> };
+  | { provider: 'razorpay'; purchase: 'subscription'; url: string }
+  | { provider: 'razorpay'; purchase: 'lifetime' | 'topup'; form: { action: string; fields: Record<string, string> } };
 
-/** What happened: sent to Dodo, paid in the Razorpay pop-up (granted or still confirming), or closed. */
-export type CheckoutResult =
-  | { done: 'redirect' }
-  | { done: 'paid'; purchase: 'subscription' | 'lifetime' | 'topup'; granted: boolean }
-  | { done: 'dismissed' };
+/** Checkout always leaves the site: to Dodo's page or to Razorpay's own pages. */
+export type CheckoutResult = { done: 'redirect' };
 
-let razorpayScript: Promise<void> | null = null;
-/** Razorpay buyers only: fetch the checkout script ahead of the click. */
-export const preloadRazorpay = () => { void loadRazorpay().catch(() => {}); };
-function loadRazorpay(): Promise<void> {
-  if ((window as any).Razorpay) return Promise.resolve();
-  razorpayScript ??= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => { razorpayScript = null; reject(new Error('Could not load the payment window. Check your connection and try again.')); };
-    document.head.appendChild(s);
-  });
-  return razorpayScript;
-}
+/** Set when a buyer leaves for Razorpay's subscription page, which doesn't send them back by itself. */
+export const RZP_PENDING_KEY = 'iris-rzp-pending';
 
-function openRazorpay(start: Extract<CheckoutStart, { provider: 'razorpay' }>): Promise<CheckoutResult> {
-  return new Promise((resolve, reject) => {
-    const rzp = new (window as any).Razorpay({
-      ...start.checkout,
-      handler: async (resp: Record<string, string>) => {
-        // Paid: have the server verify and grant it now (the webhook is the backup).
-        const out = await authedPost<{ status: string }>('/api/razorpay/verify', resp).catch(() => ({ status: 'pending' }));
-        resolve({ done: 'paid', purchase: start.purchase, granted: out.status === 'granted' });
-      },
-      modal: { ondismiss: () => resolve({ done: 'dismissed' }), confirm_close: true },
-    });
-    rzp.on('payment.failed', () => { /* Razorpay shows the error and lets them retry in the same window. */ });
-    try { rzp.open(); } catch (e) { reject(e); }
-  });
+/** Razorpay's hosted checkout takes a form POST, so build one and submit it. */
+function postForm(action: string, fields: Record<string, string>) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = action;
+  for (const [name, value] of Object.entries(fields)) {
+    const input = document.createElement('input');
+    input.type = 'hidden'; input.name = name; input.value = value;
+    form.appendChild(input);
+  }
+  document.body.appendChild(form);
+  form.submit();
 }
 
 /**
- * Starts a purchase. Dodo: redirects to its payment page. Razorpay: opens its pop-up here and
- * resolves once they've paid or closed it. A saved partner code (from /?code=…) goes along.
+ * Starts a purchase and leaves for the payment page: Dodo's, or Razorpay's own pages for new
+ * buyers in India. A saved partner code (from /?code=…) goes along. `extra.test` = ₹10 test plan.
  */
 export async function startCheckout(plan: string, period: string, extra: Record<string, unknown> = {}): Promise<CheckoutResult> {
   const start = await authedPost<CheckoutStart>('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
   if (start.provider === 'razorpay') {
-    await loadRazorpay();
-    return openRazorpay(start);
+    if ('form' in start) { postForm(start.form.action, start.form.fields); return { done: 'redirect' }; }
+    // Razorpay's subscription page doesn't return here: remember it so Plans can watch for the plan.
+    try { sessionStorage.setItem(RZP_PENDING_KEY, String(Date.now())); } catch { /* private mode */ }
+    window.location.href = start.url;
+    return { done: 'redirect' };
   }
   if (!start.url) throw new Error('Could not start checkout. Please try again.');
   // One-time purchases are confirmed on return (Plans page), so remember the session.
@@ -170,14 +156,14 @@ export const openBillingPortal = () => authedPost<{ url: string }>('/api/dodo/po
 /** Razorpay plans: cancel at the end of the paid cycle (there is no Razorpay portal). */
 export const cancelRazorpayPlan = () => authedPost<{ status: string; endsAt?: string | null }>('/api/razorpay/cancel');
 
-/** Who this buyer pays through, and whether `code` gives a discount there. */
+/** Who this buyer pays through, whether `code` gives a discount there, and whether the ₹10 test plan is on. */
 export function useBillingProvider(code: string | null = null) {
   const { userId } = useAuth();
   return useQuery({
     queryKey: ['billing-provider', userId, code],
     enabled: !!userId,
     staleTime: 10 * 60_000,
-    queryFn: async (): Promise<{ provider: 'dodo' | 'razorpay'; promo: { code: string; percent: number } | null }> => {
+    queryFn: async (): Promise<{ provider: 'dodo' | 'razorpay'; promo: { code: string; percent: number } | null; testPlan?: boolean }> => {
       try {
         const res = await fetch(`/api/razorpay/provider${code ? `?code=${encodeURIComponent(code)}` : ''}`, { headers: await authHeader() });
         if (res.ok) return await res.json();

@@ -119,3 +119,12 @@ test('Razorpay purchases with a partner code count for that partner', () => {
   assert.equal(s.earnedCents, Math.round(rzp[0].netUsd * 0.2));
   assert.equal(s.revenue.INR, 179800);
 });
+
+test('phone pre-fill for Razorpay pages', async () => {
+  const { contactOf } = await import('../../functions/_lib/razorpay.js');
+  assert.equal(contactOf({ phone: '98765 43210', country_code: '+91' }), '+919876543210');
+  assert.equal(contactOf({ phone: '+91 98765-43210' }), '+919876543210');
+  assert.equal(contactOf({ phone: '2025550123', country_code: '+1' }), '+12025550123');
+  assert.equal(contactOf({ phone: '' }), null);
+  assert.equal(contactOf(null), null);
+});

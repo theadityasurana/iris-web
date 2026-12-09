@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Check, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useSubscription } from '@web/lib/queries';
-import { cancelRazorpayPlan, confirmOneTime, preloadRazorpay, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
+import { cancelRazorpayPlan, confirmOneTime, RZP_PENDING_KEY, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { getPromoCode, normPromo, setPromoCode } from '@web/lib/promo';
 import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
@@ -49,14 +49,22 @@ export default function Plans() {
   const [promo, setPromo] = useState<string | null>(() => getPromoCode());
   const { data: billing } = useBillingProvider(promo);
   const viaRazorpay = billing?.provider === 'razorpay';
-  useEffect(() => { if (viaRazorpay) preloadRazorpay(); }, [viaRazorpay]);
+  // Back from Razorpay's subscription page (it doesn't redirect here): watch for the plan to land.
+  useEffect(() => {
+    let at = 0;
+    try { at = Number(sessionStorage.getItem(RZP_PENDING_KEY)) || 0; sessionStorage.removeItem(RZP_PENDING_KEY); } catch { /* private mode */ }
+    if (at && Date.now() - at < 60 * 60_000 && !params.get('checkout')) setParams({ checkout: 'done', via: 'razorpay' }, { replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const failed = params.get('checkout') === 'failed';
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   const returned = params.get('checkout') === 'done';
   useEffect(() => {
     if (!returned) return;
     // The webhook may land a moment after the redirect, so check a few times.
-    const timers = [0, 3000, 8000, 15000].map(ms => setTimeout(() => {
+    // Razorpay subscriptions are confirmed by webhook, so keep checking for longer.
+    const steps = params.get('via') === 'razorpay' ? [0, 3000, 8000, 15000, 25000, 40000, 60000, 90000] : [0, 3000, 8000, 15000];
+    const timers = steps.map(ms => setTimeout(() => {
       qc.invalidateQueries({ queryKey: ['web-plan', userId] });
       qc.invalidateQueries({ queryKey: ['web-lifetime', userId] });
       qc.invalidateQueries({ queryKey: ['subscription-status', userId] });
@@ -93,16 +101,8 @@ export default function Plans() {
 
   const checkout = async (planId: string, planPeriod: string = period, extra: Record<string, unknown> = {}) => {
     setBusy(planId);
-    try {
-      const r = await startCheckout(planId, planPeriod, extra);
-      if (r.done === 'redirect') return; // on the way to Dodo
-      setBusy(null);
-      if (r.done === 'paid') {
-        // Paid in the Razorpay pop-up: show the same "done" state as a Dodo return.
-        setParams({ checkout: 'done', via: 'razorpay', ...(r.purchase !== 'subscription' ? { kind: r.purchase } : {}) }, { replace: true });
-        ['web-plan', 'web-lifetime', 'subscription-status', 'billing-provider'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
-      }
-    }
+    // Leaves for the payment page (Dodo, or Razorpay's own pages); the button keeps spinning until then.
+    try { await startCheckout(planId, planPeriod, extra); }
     catch (e: any) { toast(e.message, 'error'); setBusy(null); }
   };
   const cancelPlan = async () => {
@@ -130,12 +130,30 @@ export default function Plans() {
       {returned && params.get('kind') === 'lifetime' && lifetime && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">Welcome to Lifetime. Unlimited applications, forever.</span></div>}
       {returned && !active && !params.get('kind') && (
         <div className="banner" role="status" style={{ marginBottom: 20 }}>
-          <span className="spinner" /><span className="grow">Confirming your payment. This usually takes a few seconds.</span>
+          <span className="spinner" /><span className="grow">{params.get('via') === 'razorpay' && !params.get('kind') ? 'Paid on Razorpay? Confirming your payment. Your plan shows up here within a minute.' : 'Confirming your payment. This usually takes a few seconds.'}</span>
           <button className="btn ghost sm" onClick={() => setParams({}, { replace: true })}>Dismiss</button>
         </div>
       )}
       {returned && active && <div className="banner green" role="status" style={{ marginBottom: 20 }}><CheckCircle2 /><span className="grow">You're on {webPlanName(active.plan)}. {creditsLeft.toLocaleString()} credits are ready to use, in the app and on the website.</span></div>}
 
+      {failed && (
+        <div className="banner" role="alert" style={{ marginBottom: 20 }}>
+          <span className="grow">The payment didn't go through. Please try again, or message us on WhatsApp if you were charged.</span>
+          <button className="btn ghost sm" onClick={() => setParams({}, { replace: true })}>Dismiss</button>
+        </div>
+      )}
+      {billing?.testPlan && !active && (
+        <section className="trial-strip pl-trial" aria-label="Test plan" style={{ marginBottom: 20, borderStyle: 'dashed' }}>
+          <div>
+            <div className="t-overline muted">Test plan · temporary</div>
+            <h2 className="t-heading" style={{ marginTop: 4 }}>Try paying with Razorpay for ₹10.</h2>
+            <p className="t-callout soft" style={{ marginTop: 4 }}>5 applications, renews every 14 days at ₹10. Cancel any time from this page.</p>
+          </div>
+          <button className="btn outline lg" disabled={!!busy || webLoading} onClick={() => checkout('trial', 'biweekly', { test: true })}>
+            {busy === 'trial' ? <span className="spinner" /> : 'Pay ₹10'}
+          </button>
+        </section>
+      )}
       <LifetimeBadge />
       {active && !lifetime && (
         <section className="card pad current-plan">

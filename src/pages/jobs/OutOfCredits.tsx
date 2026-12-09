@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Modal } from '@web/ui/Modal';
 import { useToast } from '@web/ui/Toast';
 import { startCheckout, useRegion, useWebPlan, webPlanName, webPlanUsable } from '@web/lib/webBilling';
@@ -24,7 +24,6 @@ export function OutOfCredits({ open, onClose, entitlements, resetAt }: { open: b
   const left = countdown(resetAt);
   const paid = entitlements.paid;
   const toast = useToast();
-  const navigate = useNavigate();
   const [busy, setBusy] = useState<string | false>(false);
   const { data: webPlan } = useWebPlan();
   const { data: region = 'INTL' } = useRegion();
@@ -36,13 +35,8 @@ export function OutOfCredits({ open, onClose, entitlements, resetAt }: { open: b
   const trialPrice = `${t.currency}${Number.isInteger(t.price) ? t.price : t.price.toFixed(2)}`;
   const pay = async (plan: string, period: string) => {
     setBusy(plan);
-    try {
-      const r = await startCheckout(plan, period);
-      if (r.done === 'redirect') return;
-      setBusy(false);
-      // Paid in the Razorpay pop-up: the Plans page shows the confirmation and fresh credits.
-      if (r.done === 'paid') { onClose(); navigate('/app/plans?checkout=done&via=razorpay'); }
-    }
+    // Leaves for the payment page (Dodo, or Razorpay's own pages).
+    try { await startCheckout(plan, period); }
     catch (e: any) { toast(e.message, 'error'); setBusy(false); }
   };
   const startTrial = () => pay(TRIAL_PLAN.id, 'biweekly');
