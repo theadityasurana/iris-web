@@ -11,6 +11,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { LIFETIME_PRICE, loadRazorpay, payWithRazorpay, useBillingProvider } from '@web/lib/webBilling';
 import { getPromoCode, normPromo, setPromoCode } from '@web/lib/promo';
 import { useToast } from '@web/ui/Toast';
+import { trackFunnel } from '@web/lib/funnel';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import '@web/styles/checkout.css';
@@ -59,6 +60,11 @@ export default function Checkout() {
   const { data: billing, isFetching: checking } = useBillingProvider(code, item?.once);
 
   useEffect(() => { loadRazorpay().catch(() => {}); }, []);
+  // Funnel: reached the payment step (dashboard Marketing → Website funnels, Sales & Outreach → Checkout).
+  useEffect(() => {
+    if (!item || !userId) return;
+    trackFunnel('checkout_start', test ? 'test10' : plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${credits}` : `${plan}/${period}`, userId);
+  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
   // A Dodo buyer who lands here (old link) goes back to Plans, where checkout sends them to Dodo.
   useEffect(() => { if (billing && billing.provider !== 'razorpay' && !test) navigate('/app/plans', { replace: true }); }, [billing, test, navigate]);
 

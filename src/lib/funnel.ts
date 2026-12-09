@@ -3,7 +3,7 @@
  * POST /api/event. Same visitor id as /media/exit-offer.js, so a visitor is one person
  * across the landing page, the job lists page and the app. Never throws.
  */
-export type FunnelEvent = 'upgrade_view' | 'upgrade_cta_click' | 'plans_view' | 'earn_nav_click' | 'earn_view' | 'earn_share' | 'earn_intro_shown';
+export type FunnelEvent = 'upgrade_view' | 'upgrade_cta_click' | 'plans_view' | 'checkout_start' | 'earn_nav_click' | 'earn_view' | 'earn_share' | 'earn_intro_shown';
 
 export function trackFunnel(event: FunnelEvent, source: string | null, userId?: string | null, refCode?: string | null) {
   try {

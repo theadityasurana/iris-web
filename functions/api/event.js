@@ -10,6 +10,9 @@ const EVENTS = new Set([
   'exit_popup_shown', 'exit_popup_click',
   'job_lists_view', 'job_sheet_open',
   'upgrade_view', 'upgrade_cta_click', 'plans_view',
+  // Razorpay buyers reaching the Iris checkout page (/app/checkout): the same step as reaching
+  // Dodo's page, which the server logs itself in /api/dodo/checkout. source = plan/period.
+  'checkout_start',
   // Earn page (/app/earn): entry clicks (source = sidebar / more-sheet / topbar), page views,
   // shares (source = whatsapp-invite / whatsapp-sheet:<sheet> / copy-link / copy-message / share-sheet),
   // and invite link opens on the landing page (ref_code = the code in /invite/CODE).

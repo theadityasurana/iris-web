@@ -66,7 +66,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     try {
       const origin = new URL(request.url).origin;
       const out = await createRazorpayCheckout(env, { user, plan, period, credits: Number(body?.credits), promo, exp, origin, test });
-      trackStart();
+      // No trackStart here: the Iris checkout page logged checkout_start when it opened.
       return json({ provider: 'razorpay', ...out });
     } catch (e) {
       console.error('razorpay checkout failed', e?.message || e);
