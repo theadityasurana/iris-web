@@ -217,3 +217,7 @@
   .btn.earn-intro-cta { margin-top: 6px; }
 }
 .earn-strip.on-dark .earn-flag { background: #2a251d; box-shadow: 0 0 0 2px #15120e, 0 0 0 3px rgba(232,196,120,.3); }
+
+/* First visit, before the data arrives: a clear loading card, not an empty box. */
+.earn-loading { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 160px; flex-wrap: wrap; text-align: center; color: var(--text-soft, #555); }
+.earn-loading .spinner { width: 22px; height: 22px; }

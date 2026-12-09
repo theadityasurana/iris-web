@@ -92,20 +92,46 @@ async function paymentsOf(env, userIds) {
 const firstName = p => String(p?.first_name || p?.full_name || '').trim().split(/\s+/)[0] || '';
 const share = minor => Math.round((minor * SHARE_PERCENT) / 100);
 
-async function load(env, user) {
-  const [profile] = await rows(env, `profiles?id=eq.${user.id}&select=referral_code,first_name,full_name&limit=1`);
-  const code = profile?.referral_code ? String(profile.referral_code).toUpperCase() : null;
-  const [earn] = await rows(env, `web_earn_profiles?user_id=eq.${user.id}&select=*&limit=1`);
-
-  const [clicks, mine, allRefs] = await Promise.all([
-    code ? rows(env, `web_funnel_events?ref_code=eq.${code}&event=in.(ref_link_click,sheet_link_click)&select=event,visitor_id,source&limit=20000`) : [],
-    rows(env, `referrals?referrer_id=eq.${user.id}&select=referee_id,created_at&order=created_at.desc&limit=1000`),
+// The payouts feed is the same for everyone: build it at most once a minute per worker.
+let feedCache = { at: 0, feed: null };
+async function payoutFeed(env) {
+  if (feedCache.feed && Date.now() - feedCache.at < 60_000) return feedCache.feed;
+  // Anonymised feed of real payouts across Iris: who earned (first initial), the friend's country, how much.
+  const [allRefs, latest] = await Promise.all([
     rows(env, 'referrals?select=referrer_id,referee_id&limit=5000'),
+    rows(env, 'web_billing_events?event_type=eq.payment.succeeded&user_id=not.is.null'
+      + '&select=user_id,received_at,amount:payload->data->>total_amount,currency:payload->data->>currency,country:payload->data->billing->>country&order=received_at.desc&limit=500').catch(() => []),
   ]);
+  const refOf = Object.fromEntries(allRefs.map(r => [r.referee_id, r.referrer_id]));
+  const recent = latest.filter(p => refOf[p.user_id]).slice(0, 20)
+    .map(p => ({ user_id: p.user_id, at: p.received_at, amount: Number(p.amount) || 0, currency: String(p.currency || 'USD').toUpperCase(), country: p.country || null }));
+  const earners = [...new Set(recent.map(p => refOf[p.user_id]).filter(Boolean))];
+  const earnerProfiles = earners.length ? await rows(env, `profiles?id=in.${inList(earners)}&select=id,first_name,full_name`).catch(() => []) : [];
+  const earnerName = Object.fromEntries(earnerProfiles.map(p => [p.id, firstName(p)]));
+  const feed = recent.map(p => {
+    const n = earnerName[refOf[p.user_id]] || '';
+    return { who: n ? `${n[0].toUpperCase()}.` : 'Someone', country: p.country || (p.currency === 'INR' ? 'IN' : null), currency: p.currency, earned: share(p.amount), at: p.at };
+  });
+  feedCache = { at: Date.now(), feed };
+  return feed;
+}
 
-  // Your friends and what they paid.
+async function load(env, user) {
+  // Everything that only needs the user id goes out at once.
+  const [[profile], [earn], mine, payouts, feed] = await Promise.all([
+    rows(env, `profiles?id=eq.${user.id}&select=referral_code,first_name,full_name&limit=1`),
+    rows(env, `web_earn_profiles?user_id=eq.${user.id}&select=*&limit=1`),
+    rows(env, `referrals?referrer_id=eq.${user.id}&select=referee_id,created_at&order=created_at.desc&limit=1000`),
+    // Payouts: what was asked for or already sent comes off the balance; rejected requests don't.
+    rows(env, `web_earn_payout_requests?user_id=eq.${user.id}&select=id,amounts,status,created_at,paid_at&order=created_at.desc&limit=50`),
+    payoutFeed(env).catch(() => []),
+  ]);
+  const code = profile?.referral_code ? String(profile.referral_code).toUpperCase() : null;
+
+  // Then what depends on the code and on your friends.
   const friendIds = mine.map(r => r.referee_id).filter(Boolean);
-  const [friendProfiles, friendPays] = await Promise.all([
+  const [clicks, friendProfiles, friendPays] = await Promise.all([
+    code ? rows(env, `web_funnel_events?ref_code=eq.${code}&event=in.(ref_link_click,sheet_link_click)&select=event,visitor_id,source&limit=20000`) : [],
     friendIds.length ? rows(env, `profiles?id=in.${inList(friendIds)}&select=id,first_name,full_name`) : [],
     paymentsOf(env, friendIds),
   ]);
@@ -118,22 +144,6 @@ async function load(env, user) {
     t.paid += p.amount; t.earned += share(p.amount);
   }
 
-  // Anonymised feed of real payouts across Iris: who earned (first initial), the friend's country, how much.
-  const refOf = Object.fromEntries(allRefs.map(r => [r.referee_id, r.referrer_id]));
-  const latest = await rows(env, 'web_billing_events?event_type=eq.payment.succeeded&user_id=not.is.null'
-    + '&select=user_id,received_at,amount:payload->data->>total_amount,currency:payload->data->>currency,country:payload->data->billing->>country&order=received_at.desc&limit=500').catch(() => []);
-  const recent = latest.filter(p => refOf[p.user_id]).slice(0, 20)
-    .map(p => ({ user_id: p.user_id, at: p.received_at, amount: Number(p.amount) || 0, currency: String(p.currency || 'USD').toUpperCase(), country: p.country || null }));
-  const earners = [...new Set(recent.map(p => refOf[p.user_id]).filter(Boolean))];
-  const earnerProfiles = earners.length ? await rows(env, `profiles?id=in.${inList(earners)}&select=id,first_name,full_name`).catch(() => []) : [];
-  const earnerName = Object.fromEntries(earnerProfiles.map(p => [p.id, firstName(p)]));
-  const feed = recent.map(p => {
-    const n = earnerName[refOf[p.user_id]] || '';
-    return { who: n ? `${n[0].toUpperCase()}.` : 'Someone', country: p.country || (p.currency === 'INR' ? 'IN' : null), currency: p.currency, earned: share(p.amount), at: p.at };
-  });
-
-  // Payouts: what was asked for or already sent comes off the balance; rejected requests don't.
-  const payouts = await rows(env, `web_earn_payout_requests?user_id=eq.${user.id}&select=id,amounts,status,created_at,paid_at&order=created_at.desc&limit=50`);
   const balance = {};
   for (const [cur, t] of Object.entries(totals)) balance[cur] = t.earned;
   for (const r of payouts) if (r.status !== 'rejected') for (const [cur, v] of Object.entries(r.amounts || {})) balance[cur] = (balance[cur] || 0) - Number(v || 0);

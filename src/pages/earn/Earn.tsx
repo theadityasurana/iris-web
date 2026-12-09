@@ -273,12 +273,32 @@ function Balance({ data, onChange }: { data: EarnData; onChange: (d: EarnData) =
   );
 }
 
+const earnKey = (uid: string) => `iris-earn-${uid}`;
+function cachedEarn(uid: string | null): EarnData | undefined {
+  if (!uid) return undefined;
+  try { const raw = localStorage.getItem(earnKey(uid)); return raw ? JSON.parse(raw) as EarnData : undefined; } catch { return undefined; }
+}
+function saveCachedEarn(uid: string | null, d: EarnData) {
+  if (!uid) return;
+  // Payout details stay off the device: the fresh copy brings them back in a moment.
+  const safe = { ...d, profile: d.profile ? { ...d.profile, payout: null } : d.profile };
+  try { localStorage.setItem(earnKey(uid), JSON.stringify(safe)); } catch { /* full or private mode */ }
+}
+
 export default function Earn() {
   const { userId, profile: me } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
   const reward = rc('limits').referral_reward_referee;
-  const { data, error, isLoading, refetch } = useQuery({ queryKey: ['earn', userId], queryFn: () => api<EarnData>('GET'), enabled: !!userId, refetchInterval: 60_000 });
+  // The last copy is kept on the device so a repeat visit opens instantly, then refreshes.
+  const { data, error, isLoading, refetch } = useQuery({
+    queryKey: ['earn', userId],
+    queryFn: async () => { const d = await api<EarnData>('GET'); saveCachedEarn(userId, d); return d; },
+    enabled: !!userId,
+    initialData: () => cachedEarn(userId),
+    initialDataUpdatedAt: 0,
+    refetchInterval: 60_000,
+  });
   const [copied, setCopied] = useState<string | null>(null);
   const creating = useRef(false);
 
@@ -295,7 +315,15 @@ export default function Earn() {
   const setProfile = (p: EarnProfile) => qc.setQueryData<EarnData>(['earn', userId], d => (d ? { ...d, profile: p } : d));
 
   if (isLoading || !data) {
-    return <div className="page"><div className="card pad">{error ? <p>{(error as Error).message} <button className="btn sm outline" onClick={() => refetch()}>Retry</button></p> : <span className="spinner" />}</div></div>;
+    return (
+      <div className="page">
+        <div className="card pad earn-loading" role="status">
+          {error
+            ? <><p>{(error as Error).message}</p><button className="btn sm outline" onClick={() => refetch()}>Retry</button></>
+            : <><span className="spinner" /><span>Loading your earnings…</span></>}
+        </div>
+      </div>
+    );
   }
   if (!data.profile?.onboarded) return <EarnOnboarding onDone={setProfile} />;
 
