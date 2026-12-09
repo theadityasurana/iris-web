@@ -105,7 +105,7 @@ export default function Plans() {
     setBusy('portal');
     try {
       const r = await cancelRazorpayPlan();
-      toast(r.endsAt ? `Cancelled. Your plan and credits stay until ${formatDate(r.endsAt)}.` : 'Cancelled.');
+      toast('Cancelled. No more charges, and the credits you have stay in your account.');
       setConfirmCancel(false);
       ['web-plan', 'subscription-status'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
     }
@@ -152,7 +152,7 @@ export default function Plans() {
           {active.provider === 'razorpay' ? (
             active.status === 'cancelled' ? null : confirmCancel ? (
               <div className="row gap-8" style={{ flexWrap: "wrap" }}>
-                <span className="t-callout soft">Cancel? You keep your credits until {active.current_period_end ? formatDate(active.current_period_end) : 'the cycle ends'}.</span>
+                <span className="t-callout soft">Cancel? You won't be charged again, and the credits you have stay in your account.</span>
                 <button className="btn outline sm" onClick={() => setConfirmCancel(false)} disabled={busy === 'portal'}>Keep plan</button>
                 <button className="btn sm" onClick={cancelPlan} disabled={busy === 'portal'}>{busy === 'portal' ? <span className="spinner" /> : 'Yes, cancel'}</button>
               </div>
