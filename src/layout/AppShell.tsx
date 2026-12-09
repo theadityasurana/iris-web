@@ -12,6 +12,7 @@ import { useCredits } from '@web/lib/webBilling';
 import { FreePlanCard } from '@web/ui/QueueUpsell';
 import { Avatar, Logo } from '@web/ui/bits';
 import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
+import { EarnIntro } from '@web/ui/EarnIntro';
 import { trackFunnel } from '@web/lib/funnel';
 
 type NavEntry = { to: string; label: string; icon: ComponentType<{ size?: number }>; badge?: 'mail'; end?: boolean };
@@ -294,6 +295,7 @@ export function AppShell() {
         </div>
       )}
       <FirstApplyShow />
+      <EarnIntro />
     </div>
   );
 }

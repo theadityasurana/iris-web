@@ -13,7 +13,8 @@ const EVENTS = new Set([
   // Earn page (/app/earn): entry clicks (source = sidebar / more-sheet / topbar), page views,
   // shares (source = whatsapp-invite / whatsapp-sheet:<sheet> / copy-link / copy-message / share-sheet),
   // and invite link opens on the landing page (ref_code = the code in /invite/CODE).
-  'earn_nav_click', 'earn_view', 'earn_share', 'ref_link_click',
+  // Earn intro popup for existing users (source = login-popup): earn_intro_shown; its button logs earn_nav_click.
+  'earn_nav_click', 'earn_view', 'earn_share', 'ref_link_click', 'earn_intro_shown',
 ]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);

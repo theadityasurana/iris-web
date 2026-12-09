@@ -153,3 +153,67 @@
 .earn-payout-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .earn-payout-saved { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
 .earn-payout-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); }
+
+/* ---- Intro popup for existing users (src/ui/EarnIntro.tsx) ---- */
+.earn-intro-pop {
+  position: relative; isolation: isolate; overflow: hidden; width: 100%; max-width: 780px; max-height: calc(100dvh - 40px); overflow-y: auto;
+  padding: 28px 28px 20px; border-radius: 24px; color: #f6efe0; text-align: left;
+  background: radial-gradient(90% 70% at 100% 0%, rgba(214,170,84,.30) 0%, transparent 60%), linear-gradient(165deg, #1d1914 0%, #0e0c09 100%);
+  box-shadow: 0 0 0 1px rgba(232,196,120,.42), 0 30px 70px -20px rgba(0,0,0,.6);
+  animation: rise .26s var(--ease);
+}
+.earn-intro-pop::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 35%, rgba(243,212,138,.12) 50%, transparent 65%); transform: translateX(-120%); animation: earn-shine 5s ease-in-out infinite; }
+.earn-intro-x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #cdbf9f; background: rgba(255,255,255,.06); }
+.earn-intro-x:hover { color: #fff; background: rgba(255,255,255,.12); }
+.earn-intro-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.earn-intro-coin {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #2a1f0c; font: 800 24px/1 var(--font);
+  background: radial-gradient(circle at 35% 30%, #fff3cf, #e0b25a 60%, #b8862f);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 26px rgba(243,212,138,.45);
+  animation: earn-flip 5s ease-in-out infinite;
+}
+.earn-intro-new { padding: 4px 10px; border-radius: 999px; background: linear-gradient(135deg, #f3d48a, #c9953e); color: #2a1f0c; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.earn-intro-pop h2 { margin: 0 0 6px; padding-right: 30px; font: 600 30px/1.1 var(--serif); letter-spacing: -.02em; background: linear-gradient(180deg, #fff6dc, #e6bb64); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.earn-intro-lead { margin: 0; font-size: 15px; line-height: 1.5; color: #d9cfba; }
+.earn-intro-lead b { color: #f3d48a; }
+.earn-intro-steps { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.earn-intro-steps li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(232,196,120,.14); }
+.earn-intro-steps i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 12.5px/1 var(--font); font-style: normal; color: #f3d48a; box-shadow: inset 0 0 0 1.5px rgba(243,212,138,.55); }
+.earn-intro-steps span { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; color: #a99d84; }
+.earn-intro-steps b { font-size: 14px; font-weight: 650; color: #f6efe0; }
+.earn-intro-math { margin: 16px 0 0; padding: 12px 14px; border-radius: 14px; font-size: 14px; color: #d9cfba; background: rgba(243,212,138,.09); box-shadow: inset 0 0 0 1px rgba(243,212,138,.25); }
+.earn-intro-math strong { color: #f3d48a; font-size: 16px; }
+.btn.earn-intro-cta { width: 100%; min-height: 50px; margin-top: 20px; border-radius: 14px; font-size: 15.5px; font-weight: 750; color: #2a1f0c; background: linear-gradient(135deg, #f7dc96, #d4a14a); box-shadow: 0 10px 24px -10px rgba(212,161,74,.7); }
+.btn.earn-intro-cta:hover { opacity: 1; filter: brightness(1.05); }
+.earn-intro-later { display: block; width: 100%; margin-top: 8px; padding: 10px; font-size: 14px; font-weight: 600; color: #a99d84; background: none; }
+.earn-intro-later:hover { color: #f6efe0; }
+@media (max-width: 480px) { .earn-intro-pop { padding: 22px 20px 16px; } .earn-intro-pop h2 { font-size: 25px; } .earn-intro-top { margin-bottom: 14px; } .earn-intro-coin { width: 44px; height: 44px; font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .earn-intro-pop, .earn-intro-pop::before, .earn-intro-coin { animation: none !important; } }
+.earn-intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: stretch; }
+.earn-intro-body { min-width: 0; }
+.earn-intro-hook { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #f3d48a; }
+.earn-intro-actions { display: flex; flex-direction: column; align-items: center; max-width: 380px; margin: 0 auto; }
+.earn-strip.on-dark { position: static; display: flex; flex-direction: column; margin-top: 4px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(232,196,120,.18); color: #f6efe0; }
+.earn-strip.on-dark header { border-color: rgba(232,196,120,.14); padding: 12px 14px; }
+.earn-strip.on-dark .earn-live { font-size: 13px; }
+.earn-strip.on-dark .earn-tag { background: rgba(255,255,255,.08); color: #a99d84; }
+.earn-strip.on-dark { min-height: 0; order: 0; }
+.earn-strip.on-dark .earn-strip-window { flex: 1 1 0; height: 0; min-height: 300px; }
+.earn-strip.on-dark .earn-strip-track li { padding: 10px 6px; gap: 10px; }
+.earn-strip.on-dark .earn-strip-track li + li { border-color: rgba(232,196,120,.1); }
+.earn-strip.on-dark .earn-strip-track b { font-size: 13.5px; color: #f6efe0; }
+.earn-strip.on-dark .earn-strip-track small { color: #a99d84; font-size: 12px; }
+.earn-strip.on-dark .earn-strip-track em { color: #86efac; font-size: 14px; }
+@media (max-width: 760px) {
+  .earn-intro-pop { max-width: 460px; }
+  .earn-intro-grid { grid-template-columns: 1fr; gap: 0; }
+  .earn-strip.on-dark { margin: 16px 0 0; }
+  .earn-strip.on-dark .earn-strip-window { flex: none; min-height: 0; height: 150px; }
+  .earn-intro-steps { margin-top: 16px; gap: 8px; }
+  .earn-intro-steps li { padding: 9px 11px; }
+  .earn-intro-steps span { font-size: 12px; }
+  .earn-intro-math { margin-top: 12px; font-size: 13.5px; }
+  .earn-intro-actions { position: sticky; bottom: -16px; margin: 0 -20px -16px; padding: 14px 20px 10px; max-width: none; background: linear-gradient(180deg, rgba(14,12,9,0) 0%, #0e0c09 28%); }
+  .btn.earn-intro-cta { margin-top: 6px; }
+}
+.earn-strip.on-dark .earn-flag { background: #2a251d; box-shadow: 0 0 0 2px #15120e, 0 0 0 3px rgba(232,196,120,.3); }
