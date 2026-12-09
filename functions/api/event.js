@@ -1,7 +1,7 @@
 /**
  * POST /api/event: one website funnel event (exit popup, free job lists page, upgrade page),
  * stored in web_funnel_events for the nextquark-dashboard (Marketing → Funnels).
- * Body: { event, source?, visitor_id?, user_id?, path?, device_type? }. Unknown events are
+ * Body: { event, source?, visitor_id?, user_id?, path?, device_type?, ref_code? }. Unknown events are
  * dropped. Always answers 204 so a tracking hiccup never shows up on the page.
  */
 import { db } from '../_lib/dodo.js';
@@ -10,6 +10,10 @@ const EVENTS = new Set([
   'exit_popup_shown', 'exit_popup_click',
   'job_lists_view', 'job_sheet_open',
   'upgrade_view', 'upgrade_cta_click', 'plans_view',
+  // Earn page (/app/earn): entry clicks (source = sidebar / more-sheet / topbar), page views,
+  // shares (source = whatsapp-invite / whatsapp-sheet:<sheet> / copy-link / copy-message / share-sheet),
+  // and invite link opens on the landing page (ref_code = the code in /invite/CODE).
+  'earn_nav_click', 'earn_view', 'earn_share', 'ref_link_click',
 ]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
@@ -27,6 +31,7 @@ export async function onRequestPost({ request, env }) {
     path: str(b.path, 200),
     device_type: b.device_type === 'mobile' || b.device_type === 'desktop' ? b.device_type : null,
     country: (request.cf && request.cf.country) || null,
+    ref_code: typeof b.ref_code === 'string' && /^[A-Z0-9]{4,16}$/.test(b.ref_code.trim().toUpperCase()) ? b.ref_code.trim().toUpperCase() : null,
   };
   try {
     await db(env, 'web_funnel_events', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });

@@ -1713,6 +1713,19 @@
           .catch(function() { showJobFallback(); });
       } else if (invMatch) {
         var code = decodeURIComponent(invMatch[1]).toUpperCase();
+        // Earn program: count the click for the person who shared it, and keep the code so
+        // web sign-up fills it in (src/lib/refCode.ts reads iris_ref_code).
+        (function (c) {
+          if (!/^[A-Z0-9]{4,16}$/.test(c)) return;
+          try {
+            localStorage.setItem('iris_ref_code', JSON.stringify({ code: c, at: Date.now() }));
+            var vid = localStorage.getItem('iris_vid');
+            if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('iris_vid', vid); }
+            fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+              body: JSON.stringify({ event: 'ref_link_click', source: 'invite', ref_code: c, visitor_id: vid, path: location.pathname,
+                device_type: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mobile' : 'desktop' }) }).catch(function () {});
+          } catch (_) {}
+        })(code);
         showInvite(code, '');
         scheduleAfterVideo(8000);
         sb('profiles?referral_code=eq.' + encodeURIComponent(code) + '&select=full_name,first_name&limit=1')

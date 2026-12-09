@@ -35,6 +35,7 @@ const Resumes = lazy(() => import('@web/pages/profile/Resumes'));
 const ProfilePreview = lazy(() => import('@web/pages/profile/ProfilePreview'));
 const Plans = lazy(() => import('@web/pages/plans/Plans'));
 const FreeCredits = lazy(() => import('@web/pages/plans/FreeCredits'));
+const Earn = lazy(() => import('@web/pages/earn/Earn'));
 const OutOfSwipes = lazy(() => import('@web/pages/upgrade/OutOfSwipes'));
 const Settings = lazy(() => import('@web/pages/settings/Settings'));
 const Help = lazy(() => import('@web/pages/settings/Help'));
@@ -113,6 +114,7 @@ export function App() {
           <Route path="/app/profile/preview" element={<ProfilePreview />} />
           <Route path="/app/plans" element={<Plans />} />
           <Route path="/app/free-credits" element={<FreeCredits />} />
+          <Route path="/app/earn" element={<Earn />} />
           <Route path="/app/settings" element={<Settings />} />
           <Route path="/app/settings/inbox" element={<InboxSettingsPage />} />
           <Route path="/app/help" element={<Help />} />

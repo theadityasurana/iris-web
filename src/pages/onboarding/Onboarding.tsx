@@ -24,6 +24,7 @@ import { parseResumeFromText, mapToOnboardingData } from '@/lib/resume-parser';
 import { sanitizeParsedData } from '@/lib/resume-parser/sanitize';
 import { applyReferralCode } from '@/lib/referral';
 import { getPromoCode } from '@web/lib/promo';
+import { getRefCode } from '@web/lib/refCode';
 import { sanitizeError } from '@/utils/sanitizeError';
 
 type Update = (partial: Partial<OnboardingData>) => void;
@@ -421,6 +422,8 @@ export default function Onboarding() {
     ...onboardingData,
     firstName: onboardingData.firstName || profileRow?.first_name || '',
     lastName: onboardingData.lastName || profileRow?.last_name || '',
+    // Came through a friend's invite link: their code is already filled in.
+    referralCode: onboardingData.referralCode || getRefCode() || '',
   }));
   // People who came through a partner link already have a code: skip the referral step.
   const [steps] = useState(() => (getPromoCode() ? STEPS.filter(s => s.n !== 12) : STEPS));

@@ -12,6 +12,7 @@ import { useCredits } from '@web/lib/webBilling';
 import { FreePlanCard } from '@web/ui/QueueUpsell';
 import { Avatar, Logo } from '@web/ui/bits';
 import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
+import { trackFunnel } from '@web/lib/funnel';
 
 type NavEntry = { to: string; label: string; icon: ComponentType<{ size?: number }>; badge?: 'mail'; end?: boolean };
 
@@ -59,6 +60,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/settings/, 'Account'],
   [/^\/app\/plans/, 'Plans'],
   [/^\/app\/free-credits/, 'Free credits'],
+  [/^\/app\/earn/, 'Earn money'],
   [/^\/app\/help/, 'Help'],
   [/^\/app\/companies/, 'Company'],
 ];
@@ -182,6 +184,28 @@ function NavItems({ items, unread, onNavigate }: { items: NavEntry[]; unread: nu
   );
 }
 
+/** "Earn money while applying": deliberately loud, so it stands out from every other nav item. */
+function EarnNav({ source, onNavigate }: { source: 'sidebar' | 'more-sheet'; onNavigate?: () => void }) {
+  const { userId } = useAuth();
+  return (
+    <NavLink to="/app/earn" title="Earn money while applying to jobs" className={({ isActive }) => `earn-nav ${isActive ? 'active' : ''}`}
+      onClick={() => { trackFunnel('earn_nav_click', source, userId); onNavigate?.(); }}>
+      <span className="earn-nav-coin" aria-hidden="true">$</span>
+      <span className="earn-nav-text nav-text"><b>Earn money</b><small>while applying to jobs</small></span>
+      <span className="earn-nav-pct nav-text">20%</span>
+    </NavLink>
+  );
+}
+
+function EarnChip() {
+  const { userId } = useAuth();
+  return (
+    <Link to="/app/earn" className="earn-chip" aria-label="Earn money while applying to jobs" onClick={() => trackFunnel('earn_nav_click', 'topbar', userId)}>
+      <span className="earn-nav-coin" aria-hidden="true">$</span>Earn
+    </Link>
+  );
+}
+
 export function AppShell() {
   const { profile, logout } = useAuth();
   const navigate = useNavigate();
@@ -210,6 +234,7 @@ export function AppShell() {
     <div className={`shell ${collapsed ? 'collapsed' : ''}`}>
       <aside className="sidebar" aria-label="Main">
         <Link to="/app/home" className="brand"><Logo /><span className="nav-text">Iris</span></Link>
+        <EarnNav source="sidebar" />
         <NavItems items={WORK} unread={unread} />
         <hr className="nav-rule" />
         <NavItems items={YOU} unread={unread} />
@@ -239,6 +264,7 @@ export function AppShell() {
           </button>
           <Link to="/app/home" className="brand mobile-only" aria-label="Iris home"><Logo /></Link>
           <span className="topbar-title">{title}</span>
+          {!pathname.startsWith('/app/earn') && <EarnChip />}
           <CreditsPill />
         </header>
         <main className="main"><Outlet /></main>
@@ -259,6 +285,7 @@ export function AppShell() {
       {moreOpen && (
         <div className="more-sheet-wrap" onClick={() => setMoreOpen(false)}>
           <div className="more-sheet" onClick={e => e.stopPropagation()}>
+            <EarnNav source="more-sheet" onNavigate={() => setMoreOpen(false)} />
             <NavItems items={[WORK[2], WORK[4], WORK[6], ...YOU, ...ACCOUNT]} unread={unread} onNavigate={() => setMoreOpen(false)} />
             <hr className="nav-rule" />
             <ThemeAndSignOut theme={theme} onToggle={toggleTheme} onSignOut={signOut} busy={signingOut} />
