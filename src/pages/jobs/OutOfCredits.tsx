@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '@web/ui/Modal';
 import { useToast } from '@web/ui/Toast';
-import { startCheckout, useRegion, useWebPlan, webPlanUsable } from '@web/lib/webBilling';
+import { startCheckout, useRegion, useWebPlan, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import type { Entitlements } from '@/lib/entitlements';
 import { getPlanDisplayName } from '@/lib/subscription';
@@ -28,6 +28,9 @@ export function OutOfCredits({ open, onClose, entitlements, resetAt }: { open: b
   const { data: webPlan } = useWebPlan();
   const { data: region = 'INTL' } = useRegion();
   const showTrial = !webPlanUsable(webPlan);
+  // A website plan is the real one: the profile mirrors the Trial as Starter for the app.
+  const planName = webPlanUsable(webPlan) ? webPlanName(webPlan.plan) : getPlanDisplayName(entitlements.plan);
+  const onTrial = webPlanUsable(webPlan) && webPlan.plan === 'trial';
   const t = TRIAL_PLAN.pricing[region];
   const trialPrice = `${t.currency}${Number.isInteger(t.price) ? t.price : t.price.toFixed(2)}`;
   const pay = async (plan: string, period: string) => {
@@ -39,9 +42,9 @@ export function OutOfCredits({ open, onClose, entitlements, resetAt }: { open: b
   if (region === 'AF' && !paid) return <AfricaPaywall open={open} onClose={onClose} busy={busy} pay={pay} trialPrice={trialPrice} />;
   return (
     <Modal open={open} onClose={onClose}
-      title={paid ? 'You\u2019ve used this month\u2019s credits' : 'You\u2019ve used your free applications'}
+      title={paid ? (onTrial ? 'You\u2019ve used your Trial credits' : 'You\u2019ve used this month\u2019s credits') : 'You\u2019ve used your free applications'}
       subtitle={paid
-        ? `Your ${getPlanDisplayName(entitlements.plan)} credits refill with your next billing cycle. Move up a plan to keep applying today.`
+        ? `Your ${planName} credits refill ${onTrial ? 'every 14 days' : 'with your next billing cycle'}. Move up a plan to keep applying today.`
         : left ? `Your free applications come back in ${left}. Upgrade to keep applying now.` : 'Upgrade to keep applying now.'}
       footer={<>
         <button className="btn secondary" onClick={onClose}>Not now</button>
