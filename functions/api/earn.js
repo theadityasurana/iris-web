@@ -6,7 +6,8 @@
  *      who paid, what they paid and your 20%), your friends list, and an anonymised feed of
  *      real referral payouts across Iris.
  * POST (signed in): { action: 'onboard', segment, college?, grad_year? }
- *                or { action: 'payout', method: 'upi'|'bank_in'|'bank_us', ... }.
+ *                or { action: 'payout', method: 'upi'|'bank_in'|'bank_us', ... }
+ *                or { action: 'request_payout' } (the whole balance, paid out weekly by the team).
  *
  * The code is the same profiles.referral_code that gives free swipes (referrals table).
  * Purchases are website (Dodo) payments by people who joined with the code
@@ -131,9 +132,18 @@ async function load(env, user) {
     return { who: n ? `${n[0].toUpperCase()}.` : 'Someone', country: p.country || (p.currency === 'INR' ? 'IN' : null), currency: p.currency, earned: share(p.amount), at: p.at };
   });
 
+  // Payouts: what was asked for or already sent comes off the balance; rejected requests don't.
+  const payouts = await rows(env, `web_earn_payout_requests?user_id=eq.${user.id}&select=id,amounts,status,created_at,paid_at&order=created_at.desc&limit=50`);
+  const balance = {};
+  for (const [cur, t] of Object.entries(totals)) balance[cur] = t.earned;
+  for (const r of payouts) if (r.status !== 'rejected') for (const [cur, v] of Object.entries(r.amounts || {})) balance[cur] = (balance[cur] || 0) - Number(v || 0);
+  for (const cur of Object.keys(balance)) if (balance[cur] <= 0) delete balance[cur];
+
   return {
     code,
     sharePercent: SHARE_PERCENT,
+    balance,
+    payouts: payouts.map(r => ({ id: r.id, amounts: r.amounts, status: r.status, createdAt: r.created_at, paidAt: r.paid_at })),
     profile: publicProfile(earn),
     stats: {
       clicks: clicks.length,
@@ -207,6 +217,18 @@ export async function onRequestPost({ request, env }) {
       const row = await save(env, user.id, { ...fields, payout_updated_at: new Date().toISOString() });
       await logEvent(env, request, 'earn_payout_saved', fields.payout_method, user.id);
       return json({ profile: publicProfile(row) });
+    }
+    if (b.action === 'request_payout') {
+      const data = await load(env, user);
+      const [earn] = await rows(env, `web_earn_profiles?user_id=eq.${user.id}&select=*&limit=1`);
+      if (!earn?.payout_method) return json({ error: 'Add your UPI or bank details first.' }, 400);
+      if (data.payouts.some(p => p.status === 'requested')) return json({ error: 'You already have a payout on its way. It goes out with this week\'s payouts.' }, 409);
+      if (!Object.keys(data.balance).length) return json({ error: 'Nothing to pay out yet. You earn when a friend who joined with your link pays.' }, 400);
+      const payout = { method: earn.payout_method, payee_name: earn.payee_name, upi_id: earn.upi_id, ifsc: earn.ifsc, account_number: earn.account_number, routing_number: earn.routing_number, account_type: earn.account_type, bank_name: earn.bank_name };
+      const r = await db(env, 'web_earn_payout_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: user.id, amounts: data.balance, payout }) });
+      if (!r.ok) throw new Error(`payout request ${r.status}`);
+      await logEvent(env, request, 'earn_payout_request', Object.keys(data.balance).join('+'), user.id);
+      return json(await load(env, user));
     }
     return json({ error: 'Unknown action' }, 400);
   } catch (e) {

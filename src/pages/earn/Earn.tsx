@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, GraduationCap, Briefcase, Link2, Send, Share2, Sparkles, UserMinus, Users, Wallet, HelpCircle, MousePointerClick, BadgeIndianRupee } from 'lucide-react';
+import { Check, Clock, Copy, GraduationCap, Briefcase, Link2, Send, Share2, Sparkles, UserMinus, Wallet, HelpCircle } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { trackFunnel } from '@web/lib/funnel';
@@ -25,6 +25,8 @@ type Money = Record<string, number>;
 type EarnData = {
   code: string | null;
   sharePercent: number;
+  balance: Money;
+  payouts: { id: string; amounts: Money; status: 'requested' | 'paid' | 'rejected'; createdAt: string; paidAt: string | null }[];
   profile: EarnProfile | null;
   stats: { clicks: number; clickPeople: number; sheetClicks: number; joined: number; paid: number; payments: number; totals: Record<string, { paid: number; earned: number }> };
   friends: { name: string; joinedAt: string; paid: boolean; earned: Money }[];
@@ -46,8 +48,9 @@ async function api<T>(method: 'GET' | 'POST', body?: unknown): Promise<T> {
 const inIndia = (() => { try { return /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return false; } })();
 const inAmericas = (() => { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return false; } })();
 
-const fmt = (minor: number, currency: string) => {
-  try { return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100); }
+const fmt = (minor: number, currency: string, round = false) => {
+  const whole = round && currency === 'INR' ? Math.round(minor / 100) * 100 : minor;
+  try { return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency, minimumFractionDigits: whole % 100 ? 2 : 0, maximumFractionDigits: whole % 100 ? 2 : 0 }).format(whole / 100); }
   catch { return `${(minor / 100).toFixed(2)} ${currency}`; }
 };
 const fmtMoney = (m: Money) => {
@@ -120,7 +123,7 @@ function EarnOnboarding({ onDone }: { onDone: (p: EarnProfile) => void }) {
             <div className="chips">{GRAD_YEARS.map(y => <button key={y} type="button" className={`chip ${year === y ? 'on' : ''}`} onClick={() => setYear(year === y ? null : y)}>{y}</button>)}</div>
           </div>
         )}
-        <button className="btn lg block brand" disabled={!ready || saving} onClick={save}>{saving ? <span className="spinner" /> : 'Show me how to earn'}</button>
+        <button className="btn lg block" disabled={!ready || saving} onClick={save}>{saving ? <span className="spinner" /> : 'Show me how to earn'}</button>
       </div>
     </div>
   );
@@ -146,48 +149,58 @@ function sheetMessage(place: string, sheetUrl: string, link: string, reward: num
 
 const wa = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
 
-/* ---------- Live strip ---------- */
+/* ---------- Payouts strip ---------- */
 
-/** What one paying friend earns you, at 20% of the real website prices. Shown until real payouts exist. */
-function examples(pct: number) {
-  const rows: { country: string; label: string; minor: number; currency: string }[] = [];
-  for (const plan of PLAN_CONFIGS) {
-    for (const period of ['monthly', 'quarterly'] as const) {
-      const us = plan.pricing.INTL[period];
-      const ind = plan.pricing.IN[period];
-      rows.push({ country: 'us', label: `${plan.label} ${period}`, minor: Math.round(us * 100 * pct / 100), currency: 'USD' });
-      rows.push({ country: 'in', label: `${plan.label} ${period}`, minor: Math.round(ind * 100 * pct / 100), currency: 'INR' });
-    }
-  }
-  return rows;
+/** 20% of a real website price, in minor units. */
+const cut = (price: number, pct: number) => Math.round(price * 100 * pct / 100);
+const planPrice = (id: string, region: 'IN' | 'INTL', period: 'monthly' | 'quarterly') => PLAN_CONFIGS.find(p => p.id === id)!.pricing[region][period];
+
+/**
+ * Example payouts: illustrative people in India, the US and Europe, each earning 20% of a real Iris
+ * price. Labelled "Examples" on the page. Real payouts replace them once there are enough.
+ */
+function examplePayouts(pct: number) {
+  const IN = (who: string, plan: string, price: number) => ({ who, country: 'IN', plan, minor: cut(price, pct), currency: 'INR' });
+  const US = (who: string, country: string, plan: string, price: number) => ({ who, country, plan, minor: cut(price, pct), currency: 'USD' });
+  return [
+    IN('Priya N.', 'Lifetime', 15000),
+    US('Emily C.', 'US', 'Lifetime', 299),
+    IN('Aarav S.', 'Ultra quarterly', planPrice('ultra', 'IN', 'quarterly')),
+    US('Lukas B.', 'DE', 'Ultra quarterly', planPrice('ultra', 'INTL', 'quarterly')),
+    IN('Rohan M.', 'Pro quarterly', planPrice('pro', 'IN', 'quarterly')),
+    US('Sophie M.', 'FR', 'Pro quarterly', planPrice('pro', 'INTL', 'quarterly')),
+    US('Jake M.', 'US', 'Ultra monthly', planPrice('ultra', 'INTL', 'monthly')),
+    IN('Ananya I.', 'Ultra monthly', planPrice('ultra', 'IN', 'monthly')),
+    US('Matteo R.', 'IT', 'Lifetime', 299),
+    IN('Karan G.', 'Pro monthly', planPrice('pro', 'IN', 'monthly')),
+    US('Oliver S.', 'GB', 'Pro monthly', planPrice('pro', 'INTL', 'monthly')),
+    IN('Sneha R.', 'Lifetime', 15000),
+    US('Marcus L.', 'US', 'Pro quarterly', planPrice('pro', 'INTL', 'quarterly')),
+    US('Emma V.', 'NL', 'Ultra monthly', planPrice('ultra', 'INTL', 'monthly')),
+    IN('Vikram P.', 'Starter quarterly', planPrice('starter', 'IN', 'quarterly')),
+    US('Lucía G.', 'ES', 'Pro monthly', planPrice('pro', 'INTL', 'monthly')),
+  ];
 }
 
-const ago = (iso: string) => {
-  const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (m < 60) return `${m} min ago`;
-  const h = Math.round(m / 60);
-  if (h < 48) return `${h}h ago`;
-  return `${Math.round(h / 24)}d ago`;
-};
-
 function EarnStrip({ feed, pct }: { feed: EarnData['feed']; pct: number }) {
-  const live = feed.length >= 3;
-  const items = useMemo(() => live
-    ? feed.map(f => ({ key: f.at + f.who, country: f.country, title: `${f.who} earned ${fmt(f.earned, f.currency)}`, sub: `A friend paid · ${ago(f.at)}` }))
-    : examples(pct).map(e => ({ key: e.country + e.label, country: e.country.toUpperCase(), title: `You earn ${fmt(e.minor, e.currency)}`, sub: `A friend in ${e.country === 'us' ? 'the US' : 'India'} buys ${e.label}` })),
-  [live, feed, pct]);
+  const real = feed.length >= 6;
+  const items = useMemo(() => real
+    ? feed.map((f, i) => ({ key: `r${i}`, country: f.country, who: f.who, amount: fmt(f.earned, f.currency, true), sub: 'A friend paid for Iris' }))
+    : examplePayouts(pct).map((e, i) => ({ key: `e${i}`, country: e.country, who: e.who, amount: fmt(e.minor, e.currency, true), sub: `A friend bought ${e.plan}` })),
+  [real, feed, pct]);
   return (
-    <aside className="earn-strip card" aria-label={live ? 'Recent referral payouts' : 'What one friend earns you'}>
+    <aside className="earn-strip" aria-label="Payouts">
       <header>
-        <span className={`earn-live ${live ? '' : 'example'}`}><i />{live ? 'Live payouts' : 'Per friend who pays'}</span>
-        <small>{live ? 'Real referral payouts on Iris, names shortened' : `${pct}% of real Iris prices`}</small>
+        <span className="earn-live"><i />Recent payouts</span>
+        {!real && <span className="earn-tag">Examples</span>}
       </header>
       <div className="earn-strip-window">
-        <ul className="earn-strip-track" style={{ animationDuration: `${items.length * 2.6}s` }}>
+        <ul className="earn-strip-track" style={{ animationDuration: `${items.length * 3}s` }}>
           {[...items, ...items].map((it, i) => (
-            <li key={it.key + i} aria-hidden={i >= items.length}>
+            <li key={it.key + '-' + i} aria-hidden={i >= items.length}>
               <Flag country={it.country} />
-              <span><b>{it.title}</b><small>{it.sub}</small></span>
+              <span className="grow"><b>{it.who}</b><small>{it.sub}</small></span>
+              <em>+{it.amount}</em>
             </li>
           ))}
         </ul>
@@ -283,6 +296,57 @@ function PayoutForm({ current, onSaved }: { current: Payout | null; onSaved: (p:
 
 /* ---------- Page ---------- */
 
+/** "If 50 people from your college get Pro…": real Pro price, 20%, in the user's currency. */
+function Potential({ profile, pct }: { profile: EarnProfile; pct: number }) {
+  const n = 50;
+  const minor = inIndia ? cut(planPrice('pro', 'IN', 'monthly'), pct) * n : cut(planPrice('pro', 'INTL', 'monthly'), pct) * n;
+  const amount = fmt(minor, inIndia ? 'INR' : 'USD', true);
+  const head = profile.segment === 'student' && profile.college
+    ? <>There are thousands of students at <b>{profile.college}</b>, and almost all of them are hunting for jobs.</>
+    : profile.segment === 'student' ? <>There are thousands of students in your college, and almost all of them are hunting for jobs.</>
+    : profile.segment === 'laid_off' ? <>Your old team, your batchmates and your LinkedIn are full of people looking for their next job.</>
+    : <>Everyone in your college groups, your office and your LinkedIn knows someone who's job hunting.</>;
+  return (
+    <section className="earn-potential">
+      <p>{head}</p>
+      <p className="earn-potential-math">If just {n} of them get Iris Pro, that's <strong>{amount}</strong> for you. <span>Every month they stay.</span></p>
+    </section>
+  );
+}
+
+function Balance({ data, onChange }: { data: EarnData; onChange: (d: EarnData) => void }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pending = data.payouts.find(p => p.status === 'requested');
+  const paidOut: Money = {};
+  for (const p of data.payouts) if (p.status === 'paid') for (const [c, v] of Object.entries(p.amounts)) paidOut[c] = (paidOut[c] || 0) + v;
+  const hasBalance = Object.keys(data.balance).length > 0;
+  const hasDetails = !!data.profile?.payout;
+  const reason = pending ? null : !hasBalance ? 'You can request a payout once a friend pays.' : !hasDetails ? 'Add your UPI or bank details below first.' : null;
+
+  async function request() {
+    setBusy(true);
+    try {
+      onChange(await api<EarnData>('POST', { action: 'request_payout' }));
+      toast('Payout requested. It goes out with this week\'s payouts.');
+    } catch (e: any) { toast(e.message, 'error'); } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="earn-balance">
+      <span className="earn-balance-label">Available to withdraw</span>
+      <b className="earn-balance-num num">{fmtMoney(data.balance)}</b>
+      <span className="earn-balance-sub">Earned {fmtMoney(Object.fromEntries(Object.entries(data.stats.totals).map(([c, t]) => [c, t.earned])))}{Object.keys(paidOut).length ? ` · Paid out ${fmtMoney(paidOut)}` : ''}</span>
+      {pending ? (
+        <div className="earn-pending"><Clock size={15} />{fmtMoney(pending.amounts)} requested {new Date(pending.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}. Arrives with this week's payouts.</div>
+      ) : (
+        <button className="btn block earn-withdraw" disabled={busy || !!reason} onClick={request}>{busy ? <span className="spinner" /> : <><Wallet />Request payout</>}</button>
+      )}
+      <span className="earn-balance-foot">{reason ?? 'Payouts go out every week, to UPI or your bank.'}</span>
+    </div>
+  );
+}
+
 export default function Earn() {
   const { userId, profile: me } = useAuth();
   const toast = useToast();
@@ -301,6 +365,7 @@ export default function Earn() {
     createReferralCode(userId, me?.name || 'User').then(() => refetch()).catch(() => {});
   }, [data, userId, me?.name, refetch]);
 
+  const setData = (d: EarnData) => qc.setQueryData<EarnData>(['earn', userId], d);
   const setProfile = (p: EarnProfile) => qc.setQueryData<EarnData>(['earn', userId], d => (d ? { ...d, profile: p } : d));
 
   if (isLoading || !data) {
@@ -312,7 +377,6 @@ export default function Earn() {
   const link = code ? `https://irisjobs.live/invite/${code}` : '';
   const message = code ? inviteMessage(data.profile, link, reward) : '';
   const s = data.stats;
-  const earned = Object.fromEntries(Object.entries(s.totals).map(([c, t]) => [c, t.earned]));
   const sheets = inAmericas ? SHARE_SHEETS : [...SHARE_SHEETS.filter(x => x.country === 'IN'), ...SHARE_SHEETS.filter(x => x.country === 'US')];
 
   const shared = (source: string) => trackFunnel('earn_share', source, userId, code);
@@ -330,64 +394,60 @@ export default function Earn() {
 
   return (
     <div className="page earn">
-      <section className="earn-hero">
-        <div className="earn-hero-copy">
-          <div className="earn-ob-badge"><Sparkles size={15} />Share &amp; earn</div>
-          <h1 className="t-display">Earn money while you <em>apply to jobs.</em></h1>
-          <p>Your friends get {reward} free applications with your link. Each time one of them pays for Iris, <b>{data.sharePercent}% of what they pay is yours.</b> No cap on how many friends.</p>
-          <ol className="earn-how">
-            <li><span>1</span>Share your link in your WhatsApp groups</li>
-            <li><span>2</span>Friends sign up and get {reward} free applications</li>
-            <li><span>3</span>They pay, you get {data.sharePercent}%</li>
-          </ol>
+      <section className="earn-top">
+        <div className="earn-intro">
+          <span className="earn-kicker">Share &amp; earn</span>
+          <h1 className="t-display">Earn money while you apply.</h1>
+          <p>Share Iris with friends. They get {reward} free applications, and every time one of them pays, <b>{data.sharePercent}% of it is yours</b>. Paid out every week.</p>
+          <dl className="earn-stats">
+            <div><dd className="num">{s.clicks.toLocaleString()}</dd><dt>Link clicks</dt></div>
+            <div><dd className="num">{s.joined.toLocaleString()}</dd><dt>Joined</dt></div>
+            <div><dd className="num">{s.paid.toLocaleString()}</dd><dt>Paid</dt></div>
+          </dl>
         </div>
-        <div className="earn-big" aria-hidden="true"><b>{data.sharePercent}%</b><span>of every payment</span></div>
+        <Balance data={data} onChange={setData} />
       </section>
-
-      <dl className="earn-stats">
-        <div><dt><MousePointerClick size={15} />Link clicks</dt><dd className="num">{s.clicks.toLocaleString()}</dd><small>{s.clickPeople.toLocaleString()} people</small></div>
-        <div><dt><Users size={15} />Joined</dt><dd className="num">{s.joined.toLocaleString()}</dd><small>signed up with your code</small></div>
-        <div><dt><BadgeIndianRupee size={15} />Paid</dt><dd className="num">{s.paid.toLocaleString()}</dd><small>{s.payments.toLocaleString()} payments</small></div>
-        <div className="earn-stat-money"><dt><Wallet size={15} />You've earned</dt><dd className="num">{fmtMoney(earned)}</dd><small>{data.sharePercent}% of what they paid</small></div>
-      </dl>
 
       <div className="earn-grid">
         <div className="earn-main">
-          <section className="card pad earn-share">
+          <Potential profile={data.profile} pct={data.sharePercent} />
+
+          <section className="earn-section">
             <header>
               <h2 className="t-title">Send it to your groups</h2>
-              <p className="soft">{data.profile.segment === 'student' && data.profile.college ? `Written for ${data.profile.college} groups.` : 'Ready to paste in any WhatsApp group.'} Your code: <b className="mono">{code ?? '…'}</b></p>
+              <p className="soft">{data.profile.segment === 'student' && data.profile.college ? `Written for ${data.profile.college}. ` : ''}Your code is <b className="mono">{code ?? '…'}</b>.</p>
             </header>
-            <pre className="earn-msg">{message || 'Creating your link…'}</pre>
-            <div className="earn-share-btns">
-              <a className={`btn lg earn-wa ${code ? '' : 'disabled'}`} href={code ? wa(message) : undefined} target="_blank" rel="noopener" onClick={() => shared('whatsapp-invite')}>
-                <WhatsAppMark />Share on WhatsApp
-              </a>
-              <button className="btn lg outline" disabled={!code} onClick={() => copy(message, 'msg', 'copy-message')}>{copied === 'msg' ? <Check /> : <Copy />}Copy message</button>
-              <button className="btn lg outline" disabled={!code} onClick={() => copy(link, 'link', 'copy-link')}>{copied === 'link' ? <Check /> : <Link2 />}Copy link</button>
-              {'share' in navigator && <button className="btn lg ghost" disabled={!code} onClick={nativeShare}><Share2 />More</button>}
+            <div className="card earn-share">
+              <pre className="earn-msg">{message || 'Creating your link…'}</pre>
+              <div className="earn-share-btns">
+                <a className={`btn lg earn-wa ${code ? '' : 'disabled'}`} href={code ? wa(message) : undefined} target="_blank" rel="noopener" onClick={() => shared('whatsapp-invite')}>
+                  <WhatsAppMark />Share on WhatsApp
+                </a>
+                <button className="btn lg secondary" disabled={!code} onClick={() => copy(message, 'msg', 'copy-message')}>{copied === 'msg' ? <Check /> : <Copy />}Copy message</button>
+                <button className="btn lg secondary" disabled={!code} onClick={() => copy(link, 'link', 'copy-link')}>{copied === 'link' ? <Check /> : <Link2 />}Copy link</button>
+                {'share' in navigator && <button className="btn lg ghost" disabled={!code} onClick={nativeShare}><Share2 /></button>}
+              </div>
             </div>
           </section>
 
           <section className="earn-section">
             <header>
               <h2 className="t-title">Share a free job list</h2>
-              <p className="soft">Groups love these. Each one is a live Google Sheet of open roles, and your link to Iris is in the message.</p>
+              <p className="soft">Groups love these. Each is a live Google Sheet of open roles, with your link in the message.</p>
             </header>
-            <div className="earn-sheets">
+            <div className="card earn-list">
               {sheets.map(sh => {
                 const text = code ? sheetMessage(sh.place, sheetLink(sh.key as SheetKey, code), link, reward) : '';
                 return (
-                  <article key={sh.key} className="card earn-sheet">
+                  <div key={sh.key} className="earn-row">
                     <Flag country={sh.country} />
                     <span className="grow"><b>Jobs in {sh.place}</b><small>{sh.blurb}</small></span>
-                    <button className="btn sm outline" disabled={!code} onClick={() => copy(text, sh.key, `copy-sheet:${sh.key}`)} aria-label={`Copy the ${sh.place} message`}>{copied === sh.key ? <Check /> : <Copy />}</button>
+                    <button className="icon-btn" disabled={!code} onClick={() => copy(text, sh.key, `copy-sheet:${sh.key}`)} aria-label={`Copy the ${sh.place} message`}>{copied === sh.key ? <Check size={17} /> : <Copy size={17} />}</button>
                     <a className={`btn sm earn-wa ${code ? '' : 'disabled'}`} href={code ? wa(text) : undefined} target="_blank" rel="noopener" onClick={() => shared(`whatsapp-sheet:${sh.key}`)}><WhatsAppMark />Share</a>
-                  </article>
+                  </div>
                 );
               })}
             </div>
-            {s.sheetClicks > 0 && <p className="t-caption muted">{s.sheetClicks.toLocaleString()} people opened a sheet from your links.</p>}
           </section>
 
           <section className="earn-section">
@@ -401,23 +461,36 @@ export default function Earn() {
           <section className="earn-section">
             <header><h2 className="t-title">Your friends</h2></header>
             {data.friends.length === 0 ? (
-              <div className="card pad earn-empty"><Send size={22} /><p>No one has joined with your code yet. Groups of classmates or ex-colleagues work best.</p></div>
+              <div className="card earn-empty"><Send size={20} /><p>No one has joined with your link yet. Your college and alumni groups are the best place to start.</p></div>
             ) : (
-              <div className="card earn-friends">
+              <div className="card earn-list">
                 {data.friends.map((f, i) => (
-                  <div key={i} className="earn-friend">
+                  <div key={i} className="earn-row">
                     <span className="earn-avatar">{f.name[0]?.toUpperCase()}</span>
                     <span className="grow"><b>{f.name}</b><small>Joined {new Date(f.joinedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span>
-                    {f.paid ? <span className="badge green"><Check size={12} />Paid · you earned {fmtMoney(f.earned)}</span> : <span className="badge">Not paid yet</span>}
+                    {f.paid ? <span className="earn-plus">+{fmtMoney(f.earned)}</span> : <span className="t-caption muted">Not paid yet</span>}
                   </div>
                 ))}
               </div>
             )}
           </section>
 
+          {data.payouts.length > 0 && (
+            <section className="earn-section">
+              <header><h2 className="t-title">Payouts</h2></header>
+              <div className="card earn-list">
+                {data.payouts.map(p => (
+                  <div key={p.id} className="earn-row">
+                    <span className="grow"><b>{fmtMoney(p.amounts)}</b><small>Requested {new Date(p.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span>
+                    <span className={`badge ${p.status === 'paid' ? 'green' : ''}`}>{p.status === 'paid' ? `Paid ${p.paidAt ? new Date(p.paidAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''}` : p.status === 'rejected' ? 'Not approved' : 'On its way'}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <p className="t-caption muted earn-fine">
-            You earn {data.sharePercent}% of the payments friends make for Iris on this website after joining with your code or link. App store purchases aren't included.
-            Payouts go to the details above.
+            You earn {data.sharePercent}% of what friends pay for Iris on this website after joining with your link or code. App store purchases aren't included.
           </p>
         </div>
         <EarnStrip feed={data.feed} pct={data.sharePercent} />

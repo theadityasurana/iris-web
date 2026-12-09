@@ -184,15 +184,15 @@ function NavItems({ items, unread, onNavigate }: { items: NavEntry[]; unread: nu
   );
 }
 
-/** "Earn money while applying": deliberately loud, so it stands out from every other nav item. */
+/** "Earn money while applying": a nav item with its own colour and a coin, so it stands out without shouting. */
 function EarnNav({ source, onNavigate }: { source: 'sidebar' | 'more-sheet'; onNavigate?: () => void }) {
   const { userId } = useAuth();
   return (
     <NavLink to="/app/earn" title="Earn money while applying to jobs" className={({ isActive }) => `earn-nav ${isActive ? 'active' : ''}`}
       onClick={() => { trackFunnel('earn_nav_click', source, userId); onNavigate?.(); }}>
-      <span className="earn-nav-coin" aria-hidden="true">$</span>
-      <span className="earn-nav-text nav-text"><b>Earn money</b><small>while applying to jobs</small></span>
-      <span className="earn-nav-pct nav-text">20%</span>
+      <span className="earn-coin" aria-hidden="true">$</span>
+      <span className="earn-nav-label nav-text">Earn money</span>
+      <span className="earn-nav-new nav-text">New</span>
     </NavLink>
   );
 }
@@ -201,7 +201,7 @@ function EarnChip() {
   const { userId } = useAuth();
   return (
     <Link to="/app/earn" className="earn-chip" aria-label="Earn money while applying to jobs" onClick={() => trackFunnel('earn_nav_click', 'topbar', userId)}>
-      <span className="earn-nav-coin" aria-hidden="true">$</span>Earn
+      <span className="earn-coin" aria-hidden="true">$</span>Earn
     </Link>
   );
 }
