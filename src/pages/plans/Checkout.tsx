@@ -100,24 +100,27 @@ export default function Checkout() {
 
   return (
     <div className="ck-wrap">
-      <Link to="/app/plans" className="ck-back"><ArrowLeft /> Plans</Link>
-      <div className="ck-grid">
+      <Link to="/app/plans" className="ck-back"><ArrowLeft /> Back to plans</Link>
+      <div className="ck-shell">
         <section className="ck-summary">
-          <div className="t-overline muted">{item.once ? 'One-time payment' : 'Subscription'}</div>
+          <div className="ck-brand"><img src="/pwa/icon-192.png" alt="" width={28} height={28} /> Iris</div>
+          <div className="ck-kind">{item.once ? 'One-time payment' : 'Subscription'}</div>
           <h1 className="ck-title">{item.title}</h1>
-          <p className="t-callout soft">{item.sub}</p>
+          <p className="ck-sub">{item.sub}</p>
           <ul className="ck-points">
             {item.points.map(p => <li key={p}><Check /> {p}</li>)}
           </ul>
+          {item.renews && <p className="ck-renew">Renews {item.renews}. Cancel any time from Plans.</p>}
         </section>
 
-        <section className="ck-card" aria-label="Payment">
-          <div className="ck-row"><span>{item.title}</span><span>{inr(item.price)}</span></div>
+        <section className="ck-pane" aria-label="Payment">
+          <h2 className="ck-pane-title">Order summary</h2>
+          <div className="ck-row"><span>{item.title}</span><span className="num">{inr(item.price)}</span></div>
 
           {!test && (code && !codeRejected ? (
             <div className="ck-row ck-discount">
               <span><Tag /> {code}{percent ? ` · ${percent}% off` : ''}<button className="ck-x" aria-label="Remove code" onClick={removeCode}><X /></button></span>
-              <span>{checking ? '…' : `−${inr(discount)}`}</span>
+              <span className="num">{checking ? '…' : `−${inr(discount)}`}</span>
             </div>
           ) : editing ? (
             <div className="ck-code">
@@ -127,17 +130,20 @@ export default function Checkout() {
             </div>
           ) : (
             <button className="ck-link" onClick={() => { setEditing(true); if (codeRejected) removeCode(); }}>
-              {codeRejected ? `${code} doesn't apply to this plan. Try another code` : 'Have a discount code?'}
+              <Tag /> {codeRejected ? `${code} doesn't apply here. Try another code` : 'Add a discount code'}
             </button>
           ))}
 
-          <div className="ck-total"><span>Total today</span><span>{inr(total)}</span></div>
-          {item.renews && <p className="t-caption muted">Then {inr(total)} {item.renews}, until you cancel.</p>}
+          <div className="ck-total">
+            <span>Total today</span>
+            <span className="num">{inr(total)}</span>
+          </div>
+          {item.renews && <p className="ck-then">Then {inr(total)} {item.renews}</p>}
 
           <button className="btn lg block ck-pay" disabled={busy || checking} onClick={pay}>
-            {busy ? <span className="spinner" /> : `Pay ${inr(total)}`}
+            {busy ? <span className="spinner" /> : <><Lock /> Pay {inr(total)}</>}
           </button>
-          <p className="ck-secure"><Lock /> UPI, cards and net banking, processed securely by Razorpay</p>
+          <p className="ck-secure">Secured by Razorpay · UPI, cards, net banking</p>
         </section>
       </div>
     </div>
