@@ -1,6 +1,11 @@
 import { creditsFor, db, dodo, json, regionOf, requireUser, validTopup } from '../../_lib/dodo.js';
+import { createRazorpayCheckout, providerFor } from '../../_lib/razorpay.js';
 
-/** GET returns the buyer's pricing region. POST starts a Dodo checkout. */
+/**
+ * GET returns the buyer's pricing region. POST starts a checkout: Razorpay for new buyers in
+ * India (it returns Razorpay Checkout options instead of a URL), Dodo for everyone else,
+ * including every Indian buyer who has paid through Dodo before.
+ */
 export async function onRequestGet({ request }) {
   return json({ region: regionOf(request) });
 }
@@ -34,12 +39,39 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!creditsFor(plan, period)) return json({ error: 'Unknown plan.' }, 400);
     productId = env[`DODO_PRODUCT_${plan}_${period}_${region}`.toUpperCase()];
   }
-  if (!productId) return json({ error: 'This plan is not available yet.' }, 503);
 
-  const origin = new URL(request.url).origin;
   // Tag the purchase with the A/B group (if any) so revenue can be split by group.
-  const exp = await db(env, `web_experiment_assignments?user_id=eq.${user.id}&select=variant,run&limit=1`)
-    .then(r => (r.ok ? r.json() : [])).then(rows => rows[0] || null).catch(() => null);
+  const [exp, provider] = await Promise.all([
+    db(env, `web_experiment_assignments?user_id=eq.${user.id}&select=variant,run&limit=1`)
+      .then(r => (r.ok ? r.json() : [])).then(rows => rows[0] || null).catch(() => null),
+    providerFor(env, region, user.id),
+  ]);
+  const trackStart = () => {
+    // Funnel: they're being sent to the payment page (dashboard Marketing → Website funnels,
+    // Sales & Outreach → Checkout). Recorded without holding up the response.
+    const track = db(env, 'web_funnel_events', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        event: 'checkout_start', user_id: user.id, path: '/app/plans', country: request.cf?.country || null,
+        source: plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${extraMeta.credits}` : `${plan}/${period}`,
+      }),
+    }).catch(() => {});
+    if (waitUntil) waitUntil(track);
+  };
+
+  if (provider === 'razorpay') {
+    try {
+      const out = await createRazorpayCheckout(env, { user, plan, period, credits: Number(body?.credits), promo, exp });
+      trackStart();
+      return json({ provider: 'razorpay', ...out });
+    } catch (e) {
+      console.error('razorpay checkout failed', e?.message || e);
+      return json({ error: 'Could not start checkout. Please try again.' }, 502);
+    }
+  }
+
+  if (!productId) return json({ error: 'This plan is not available yet.' }, 503);
+  const origin = new URL(request.url).origin;
   const session = code => dodo(env, '/checkouts', {
     method: 'POST',
     body: JSON.stringify({
@@ -62,17 +94,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json({ error: 'Could not start checkout. Please try again.' }, 502);
   }
   const { checkout_url: url, session_id: sessionId } = await res.json();
-  // Funnel: they're being sent to the Dodo payment page (dashboard Marketing → Website funnels,
-  // Sales & Outreach → Checkout). Recorded without holding up the redirect.
-  if (url) {
-    const track = db(env, 'web_funnel_events', {
-      method: 'POST', headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        event: 'checkout_start', user_id: user.id, path: '/app/plans', country: request.cf?.country || null,
-        source: plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${extraMeta.credits}` : `${plan}/${period}`,
-      }),
-    }).catch(() => {});
-    if (waitUntil) waitUntil(track);
-  }
-  return url ? json({ url, sessionId: sessionId || null }) : json({ error: 'Could not start checkout. Please try again.' }, 502);
+  if (url) trackStart();
+  return url ? json({ provider: 'dodo', url, sessionId: sessionId || null }) : json({ error: 'Could not start checkout. Please try again.' }, 502);
 }

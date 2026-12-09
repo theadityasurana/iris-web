@@ -10,8 +10,9 @@
  *                or { action: 'request_payout' } (the whole balance, paid out weekly by the team).
  *
  * The code is the same profiles.referral_code that gives free swipes (referrals table).
- * Purchases are website (Dodo) payments by people who joined with the code
- * (web_billing_events, payment.succeeded); mobile app store purchases are not included.
+ * Purchases are website payments by people who joined with the code: Dodo
+ * (web_billing_events, payment.succeeded) and Razorpay (web_razorpay_payments, captured);
+ * mobile app store purchases are not included.
  * Everything goes through the service role; web_earn_profiles has no public access.
  */
 import { db, json, requireUser } from '../_lib/dodo.js';
@@ -81,12 +82,21 @@ async function rows(env, path) {
 
 const inList = ids => `(${ids.filter(i => UUID.test(i)).join(',')})`;
 
-/** Payments by these users: [{ user_id, at, amount (minor units), currency, country }]. */
+const RZP_PAID = 'status=in.(captured,partially_refunded)';
+const fromDodo = p => ({ user_id: p.user_id, at: p.received_at, amount: Number(p.amount) || 0, currency: String(p.currency || 'USD').toUpperCase(), country: p.country || null });
+// Razorpay buyers are all in India; a partial refund comes off the amount.
+const fromRazorpay = p => ({ user_id: p.user_id, at: p.created_at, amount: Math.max(0, (Number(p.amount) || 0) - (Number(p.amount_refunded) || 0)), currency: String(p.currency || 'INR').toUpperCase(), country: 'IN' });
+const newestFirst = (a, b) => String(b.at).localeCompare(String(a.at));
+
+/** Payments by these users (Dodo + Razorpay): [{ user_id, at, amount (minor units), currency, country }]. */
 async function paymentsOf(env, userIds) {
   if (!userIds.length) return [];
-  const out = await rows(env, `web_billing_events?event_type=eq.payment.succeeded&user_id=in.${inList(userIds)}`
-    + '&select=user_id,received_at,amount:payload->data->>total_amount,currency:payload->data->>currency,country:payload->data->billing->>country&order=received_at.desc&limit=1000');
-  return out.map(p => ({ user_id: p.user_id, at: p.received_at, amount: Number(p.amount) || 0, currency: String(p.currency || 'USD').toUpperCase(), country: p.country || null }));
+  const [dodoRows, rzpRows] = await Promise.all([
+    rows(env, `web_billing_events?event_type=eq.payment.succeeded&user_id=in.${inList(userIds)}`
+      + '&select=user_id,received_at,amount:payload->data->>total_amount,currency:payload->data->>currency,country:payload->data->billing->>country&order=received_at.desc&limit=1000'),
+    rows(env, `web_razorpay_payments?${RZP_PAID}&user_id=in.${inList(userIds)}&select=user_id,created_at,amount,amount_refunded,currency&order=created_at.desc&limit=1000`).catch(() => []),
+  ]);
+  return [...dodoRows.map(fromDodo), ...rzpRows.map(fromRazorpay)].sort(newestFirst);
 }
 
 const firstName = p => String(p?.first_name || p?.full_name || '').trim().split(/\s+/)[0] || '';
@@ -97,14 +107,15 @@ let feedCache = { at: 0, feed: null };
 async function payoutFeed(env) {
   if (feedCache.feed && Date.now() - feedCache.at < 60_000) return feedCache.feed;
   // Anonymised feed of real payouts across Iris: who earned (first initial), the friend's country, how much.
-  const [allRefs, latest] = await Promise.all([
+  const [allRefs, latestDodo, latestRzp] = await Promise.all([
     rows(env, 'referrals?select=referrer_id,referee_id&limit=5000'),
     rows(env, 'web_billing_events?event_type=eq.payment.succeeded&user_id=not.is.null'
       + '&select=user_id,received_at,amount:payload->data->>total_amount,currency:payload->data->>currency,country:payload->data->billing->>country&order=received_at.desc&limit=500').catch(() => []),
+    rows(env, `web_razorpay_payments?${RZP_PAID}&user_id=not.is.null&select=user_id,created_at,amount,amount_refunded,currency&order=created_at.desc&limit=500`).catch(() => []),
   ]);
   const refOf = Object.fromEntries(allRefs.map(r => [r.referee_id, r.referrer_id]));
-  const recent = latest.filter(p => refOf[p.user_id]).slice(0, 20)
-    .map(p => ({ user_id: p.user_id, at: p.received_at, amount: Number(p.amount) || 0, currency: String(p.currency || 'USD').toUpperCase(), country: p.country || null }));
+  const latest = [...latestDodo.map(fromDodo), ...latestRzp.map(fromRazorpay)].sort(newestFirst);
+  const recent = latest.filter(p => refOf[p.user_id]).slice(0, 20);
   const earners = [...new Set(recent.map(p => refOf[p.user_id]).filter(Boolean))];
   const earnerProfiles = earners.length ? await rows(env, `profiles?id=in.${inList(earners)}&select=id,first_name,full_name`).catch(() => []) : [];
   const earnerName = Object.fromEntries(earnerProfiles.map(p => [p.id, firstName(p)]));

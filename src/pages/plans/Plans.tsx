@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Check, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useSubscription } from '@web/lib/queries';
-import { confirmOneTime, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
+import { cancelRazorpayPlan, confirmOneTime, preloadRazorpay, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
+import { getPromoCode, normPromo, setPromoCode } from '@web/lib/promo';
 import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
@@ -45,6 +46,11 @@ export default function Plans() {
   const { data: region = 'INTL' } = useRegion();
   const { left: creditsLeft } = useCredits();
   const { data: lifetime } = useLifetime();
+  const [promo, setPromo] = useState<string | null>(() => getPromoCode());
+  const { data: billing } = useBillingProvider(promo);
+  const viaRazorpay = billing?.provider === 'razorpay';
+  useEffect(() => { if (viaRazorpay) preloadRazorpay(); }, [viaRazorpay]);
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   const returned = params.get('checkout') === 'done';
   useEffect(() => {
@@ -61,7 +67,8 @@ export default function Plans() {
   // Lifetime / top-up: confirm with Dodo directly, then refresh. Safe to repeat: grants are once per payment.
   const kind = params.get('kind');
   useEffect(() => {
-    if (!returned || (kind !== 'lifetime' && kind !== 'topup')) return;
+    // Razorpay purchases were already verified in the pop-up; this loop is for Dodo returns.
+    if (!returned || params.get('via') === 'razorpay' || (kind !== 'lifetime' && kind !== 'topup')) return;
     let stored: string | null = null;
     try { stored = sessionStorage.getItem('iris-dodo-session'); } catch { /* private mode */ }
     const paymentId = params.get('payment_id');
@@ -87,14 +94,30 @@ export default function Plans() {
   const checkout = async (planId: string, planPeriod: string = period, extra: Record<string, unknown> = {}) => {
     setBusy(planId);
     try {
-      const { url, sessionId } = await startCheckout(planId, planPeriod, extra);
-      // One-time purchases are confirmed on return (see the effect below), so remember the session.
-      if (sessionId && (planId === 'lifetime' || planId === 'topup')) { try { sessionStorage.setItem('iris-dodo-session', sessionId); } catch { /* private mode */ } }
-      window.location.href = url;
+      const r = await startCheckout(planId, planPeriod, extra);
+      if (r.done === 'redirect') return; // on the way to Dodo
+      setBusy(null);
+      if (r.done === 'paid') {
+        // Paid in the Razorpay pop-up: show the same "done" state as a Dodo return.
+        setParams({ checkout: 'done', via: 'razorpay', ...(r.purchase !== 'subscription' ? { kind: r.purchase } : {}) }, { replace: true });
+        ['web-plan', 'web-lifetime', 'subscription-status', 'billing-provider'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+      }
     }
     catch (e: any) { toast(e.message, 'error'); setBusy(null); }
   };
+  const cancelPlan = async () => {
+    setBusy('portal');
+    try {
+      const r = await cancelRazorpayPlan();
+      toast(r.endsAt ? `Cancelled. Your plan and credits stay until ${formatDate(r.endsAt)}.` : 'Cancelled.');
+      setConfirmCancel(false);
+      ['web-plan', 'subscription-status'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+    }
+    catch (e: any) { toast(e.message, 'error'); }
+    finally { setBusy(null); }
+  };
   const manage = async () => {
+    if (active?.provider === 'razorpay') { setConfirmCancel(true); return; }
     setBusy('portal');
     try { window.location.href = (await openBillingPortal()).url; }
     catch (e: any) { toast(e.message, 'error'); setBusy(null); }
@@ -124,7 +147,15 @@ export default function Plans() {
               {active.current_period_end && ` · ${active.status === 'cancelled' ? 'ends' : 'renews'} ${formatDate(active.current_period_end)}`}
             </p>
           </div>
-          <button className="btn outline" onClick={manage} disabled={busy === 'portal'}>{busy === 'portal' ? <span className="spinner" /> : 'Manage billing'}</button>
+          {active.provider === 'razorpay' ? (
+            active.status === 'cancelled' ? null : confirmCancel ? (
+              <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+                <span className="t-callout soft">Cancel? You keep your credits until {active.current_period_end ? formatDate(active.current_period_end) : 'the cycle ends'}.</span>
+                <button className="btn outline sm" onClick={() => setConfirmCancel(false)} disabled={busy === 'portal'}>Keep plan</button>
+                <button className="btn sm" onClick={cancelPlan} disabled={busy === 'portal'}>{busy === 'portal' ? <span className="spinner" /> : 'Yes, cancel'}</button>
+              </div>
+            ) : <button className="btn outline" onClick={manage}>Cancel plan</button>
+          ) : <button className="btn outline" onClick={manage} disabled={busy === 'portal'}>{busy === 'portal' ? <span className="spinner" /> : 'Manage billing'}</button>}
         </section>
       )}
       {appPlan && !active && (
@@ -209,12 +240,35 @@ export default function Plans() {
       <Stages />
       <PlansFaq />
 
-      <p className="t-caption muted" style={{ textAlign: 'center', marginTop: 28 }}>
-        Payments are processed securely by Dodo Payments. Have a coupon? Enter it at checkout. Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.
+      {viaRazorpay && <PromoBox promo={promo} applied={billing?.promo ?? null} onApply={c => { setPromoCode(c); setPromo(normPromo(c)); }} />}
+      <p className="t-caption muted" style={{ textAlign: 'center', marginTop: viaRazorpay ? 12 : 28 }}>
+        {viaRazorpay
+          ? <>Payments are processed securely by Razorpay (UPI, cards, net banking). Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.</>
+          : <>Payments are processed securely by Dodo Payments. Have a coupon? Enter it at checkout. Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.</>}
       </p>
       <WhatsAppFab region={region} />
       {/* Only for people not paying yet, and not on the way back from checkout. */}
       <ExitOffer source="plans" userId={userId} enabled={!returned && !webLoading && !active && !appPlan && !lifetime} />
+    </div>
+  );
+}
+
+/** Razorpay's window has no coupon field, so codes are entered (or shown, if saved from a partner link) here. */
+function PromoBox({ promo, applied, onApply }: { promo: string | null; applied: { code: string; percent: number } | null; onApply: (code: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
+  if (applied) {
+    return <p className="t-callout" style={{ textAlign: 'center', marginTop: 28 }}><CheckCircle2 size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Code <b>{applied.code}</b> applied: {applied.percent}% off at checkout.</p>;
+  }
+  return (
+    <div style={{ textAlign: 'center', marginTop: 28 }}>
+      {promo && <p className="t-caption muted" style={{ marginBottom: 8 }}>The code {promo} can't be used here.</p>}
+      {open ? (
+        <form className="row" style={{ gap: 8, justifyContent: 'center' }} onSubmit={e => { e.preventDefault(); if (normPromo(value)) onApply(value); }}>
+          <input className="input" style={{ maxWidth: 200, textTransform: 'uppercase' }} placeholder="Code, e.g. IRIS10" value={value} onChange={e => setValue(e.target.value)} aria-label="Discount code" autoFocus />
+          <button className="btn outline" type="submit" disabled={!normPromo(value)}>Apply</button>
+        </form>
+      ) : <button className="link" onClick={() => setOpen(true)}>Have a discount code?</button>}
     </div>
   );
 }

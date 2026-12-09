@@ -3,10 +3,14 @@
  * live in web_referral_partners. Sales come straight from Dodo: every
  * subscription records the discount it was bought with, and each discount has
  * a code, so a partner's buyers are the subscriptions carrying their code.
+ * Razorpay (India, from 10 Dec 2026) mirrors the same codes: its purchases are the first
+ * captured payment of each Razorpay subscription with promo_code set (web_razorpay_payments).
  */
 import { dodo, db, json } from './dodo.js';
 
-const CACHE_KEY = 'https://irisjobs.live/__cache/referral-sales-v3';
+const CACHE_KEY = 'https://irisjobs.live/__cache/referral-sales-v4';
+/** Reference rate for turning Razorpay rupees into the USD the partner numbers use. */
+export const INR_PER_USD = 88;
 const CACHE_SECONDS = 60;
 const PAGE_SIZE = 100;
 const MAX_PAGES = 50;
@@ -112,17 +116,46 @@ export function firstPayments(payments, subOf = p => p.subscription_id) {
   return [...bySub.values()];
 }
 
-/** Discounts, subscriptions and payments from Dodo, cached for a minute so public pages can't hammer the API. */
+/**
+ * Pure: Razorpay partner purchases from ledger rows and plan rows. Net is in USD cents:
+ * (paid - Razorpay fee - refunded) in paise / INR_PER_USD; null while the fee isn't known.
+ */
+export function razorpaySales(payments, subs) {
+  const statusOf = Object.fromEntries((subs || []).map(s => [s.razorpay_subscription_id, s.status]));
+  return (payments || []).filter(p => p.promo_code && p.subscription_id).map(p => {
+    const left = (p.amount || 0) - (p.amount_refunded || 0);
+    return {
+      id: p.payment_id, subscriptionId: p.subscription_id, code: normCode(p.promo_code), createdAt: p.created_at,
+      plan: p.plan, period: p.period, status: statusOf[p.subscription_id] || 'active',
+      amount: p.amount || 0, currency: p.currency || 'INR',
+      refund: p.status === 'refunded' ? 'full' : p.status === 'partially_refunded' ? 'partial' : null,
+      netUsd: p.fee === null || p.fee === undefined ? null : Math.round(Math.max(0, left - p.fee) / INR_PER_USD),
+    };
+  });
+}
+
+async function loadRazorpaySales(env) {
+  const [pays, subs] = await Promise.all([
+    db(env, 'web_razorpay_payments?kind=eq.subscription&charge_type=eq.new&promo_code=not.is.null&status=in.(captured,partially_refunded,refunded)'
+      + '&select=payment_id,subscription_id,promo_code,created_at,plan,period,amount,amount_refunded,fee,currency,status&limit=5000'),
+    db(env, 'web_subscriptions?provider=eq.razorpay&select=razorpay_subscription_id,status&limit=5000'),
+  ]);
+  if (!pays.ok || !subs.ok) return [];
+  return razorpaySales(await pays.json(), await subs.json());
+}
+
+/** Discounts, subscriptions and payments from Dodo (plus Razorpay purchases), cached for a minute so public pages can't hammer the API. */
 export async function loadSales(env, { fresh = false } = {}) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   if (cache && !fresh) {
     const hit = await cache.match(CACHE_KEY);
     if (hit) return hit.json();
   }
-  const [discounts, subscriptions, payments] = await Promise.all([
+  const [discounts, subscriptions, payments, razorpay] = await Promise.all([
     listAll(env, '/discounts'),
     listAll(env, '/subscriptions'),
     listAll(env, '/payments?status=succeeded'),
+    loadRazorpaySales(env).catch(e => { console.error('razorpay sales failed', e?.message || e); return []; }),
   ]);
   const products = productMap(env);
   const codedSubs = new Set(subscriptions.filter(s => s.discount_id || s.discounts?.length).map(s => s.subscription_id));
@@ -153,6 +186,7 @@ export async function loadSales(env, { fresh = false } = {}) {
       id: p.payment_id, subscriptionId: subOf(p), createdAt: p.created_at, amount: p.total_amount || 0, currency: p.currency,
       refund: p.refund_status || null, netUsd: netById[p.payment_id] ?? null,
     })),
+    razorpay,
   };
   if (cache) {
     await cache.put(CACHE_KEY, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${CACHE_SECONDS}` } }));
@@ -175,9 +209,12 @@ export function partnerStats(partner, sales, now = Date.now()) {
   };
   if (!discount) return empty;
 
-  const subs = sales.subscriptions
-    .filter(s => s.discountIds.includes(discount.id) && !NOT_BOUGHT.has(s.status))
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  // Razorpay purchases with the same code count like Dodo ones.
+  const rzp = (sales.razorpay || []).filter(r => r.code === normCode(partner.promo_code));
+  const subs = [
+    ...sales.subscriptions.filter(s => s.discountIds.includes(discount.id) && !NOT_BOUGHT.has(s.status)),
+    ...rzp.map(r => ({ id: r.subscriptionId, createdAt: r.createdAt, status: r.status, plan: r.plan, period: r.period, region: 'IN', discountIds: [] })),
+  ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const subIds = new Set(subs.map(s => s.id));
   const stats = { ...empty, buyers: subs.length };
   const months = {};
@@ -193,7 +230,7 @@ export function partnerStats(partner, sales, now = Date.now()) {
   }
   const netBySub = {};
   const earnedByMonth = {};
-  for (const p of sales.payments) {
+  for (const p of [...sales.payments, ...rzp]) {
     if (!subIds.has(p.subscriptionId) || p.refund === 'full') continue;
     stats.payments++;
     stats.revenue[p.currency] = (stats.revenue[p.currency] || 0) + p.amount;

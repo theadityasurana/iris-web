@@ -6,7 +6,7 @@ const FAQS = [
   { q: 'How does Iris auto-apply work?', a: 'Iris runs overnight (12am–8am) and automatically applies to jobs that match your profile and preferences. It uses your saved resume, cover letter, and portal credentials to submit applications on your behalf.' },
   { q: 'What are application credits?', a: 'Each application submitted (by you or Iris) uses one credit. Credits reset monthly. Free accounts get 10 credits/month; paid plans get 75–500. The website Trial plan gives 30 credits every 14 days.' },
   { q: 'Can I use Iris on both web and mobile?', a: 'Yes. Your account syncs across the Iris web app (irisjobs.live) and the iOS/Android app. Jobs you swipe, applications, and profile data are shared.' },
-  { q: 'How do I cancel my subscription?', a: 'Web subscriptions can be cancelled from your Dodo Payments billing portal. Mobile subscriptions are managed through the App Store or Google Play. Your access continues until the end of the billing period.' },
+  { q: 'How do I cancel my subscription?', a: 'Web subscriptions can be cancelled from the Plans page: Manage billing (Dodo Payments) or Cancel plan (Razorpay). Mobile subscriptions are managed through the App Store or Google Play. Your access continues until the end of the billing period.' },
   { q: 'What is my Iris email address?', a: 'When you complete onboarding, Iris creates a @nextquark.in proxy email for you. Recruiters who reply to your applications land in your Iris inbox. You can forward these to your personal email in Inbox Settings.' },
   { q: 'How do I contact support?', a: 'Email support@nextquark.com. We typically respond within 24 hours on business days.' },
 ];

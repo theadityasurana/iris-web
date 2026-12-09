@@ -1,7 +1,7 @@
 /**
- * Website-only billing (Dodo Payments). Independent of the app's Apple/Google
- * subscriptions: it has its own table and credits. The webhook mirrors only the
- * plan status onto `profiles`, never credits (functions/api/dodo/webhook.js).
+ * Website-only billing. Dodo Payments for most buyers; Razorpay for new buyers in India
+ * (the server decides, see functions/_lib/razorpay.js). Independent of the app's
+ * Apple/Google subscriptions. Credits go to the shared wallet.
  */
 import { useQuery } from '@tanstack/react-query';
 import { getPromoCode } from '@web/lib/promo';
@@ -21,6 +21,7 @@ export interface WebPlan {
   credits_remaining: number;
   credits_limit: number;
   current_period_end: string | null;
+  provider?: 'dodo' | 'razorpay';
 }
 
 /** Trial gets Starter's features; its credits come from its own 14-day cycle. */
@@ -41,14 +42,14 @@ export function useWebPlan() {
     staleTime: 60_000,
     // Before the billing table exists this simply returns no plan.
     queryFn: async (): Promise<WebPlan | null> => {
-      const { data, error } = await supabase.from('web_subscriptions').select('plan, period, status, credits_remaining, credits_limit, current_period_end').eq('user_id', userId!).maybeSingle();
+      const { data, error } = await supabase.from('web_subscriptions').select('plan, period, status, credits_remaining, credits_limit, current_period_end, provider').eq('user_id', userId!).maybeSingle();
       return error ? null : (data as WebPlan | null);
     },
   });
 }
 
 /** Website Lifetime plan (one-time Dodo payment, or granted by the team). Null when not a member. */
-export interface LifetimeMember { source: 'dodo' | 'granted'; granted_at: string }
+export interface LifetimeMember { source: 'dodo' | 'granted' | 'razorpay'; granted_at: string }
 
 export function useLifetime() {
   const { userId } = useAuth();
@@ -94,30 +95,101 @@ export function useCredits() {
   return { left: base + webLeft, webLeft, freeLimit, noun: paid ? 'credits' : 'free applications' };
 }
 
-async function authedPost(path: string, body?: unknown): Promise<{ url: string; sessionId?: string | null }> {
+async function authHeader() {
   const { data } = await supabase.auth.getSession();
-  const res = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` };
+}
+
+async function authedPost<T = any>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, { method: 'POST', headers: await authHeader(), body: body ? JSON.stringify(body) : undefined });
   const out = await res.json().catch(() => ({}));
-  if (!res.ok || !out.url) throw new Error(out.error || 'Something went wrong. Please try again.');
+  if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
   return out;
 }
 
-// A saved partner code (from /?code=…) is sent along so Dodo pre-applies it.
-export const startCheckout = (plan: string, period: string, extra: Record<string, unknown> = {}) => authedPost('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
-export const openBillingPortal = () => authedPost('/api/dodo/portal');
+type CheckoutStart =
+  | { provider: 'dodo'; url: string; sessionId?: string | null }
+  | { provider: 'razorpay'; purchase: 'subscription' | 'lifetime' | 'topup'; checkout: Record<string, unknown> };
+
+/** What happened: sent to Dodo, paid in the Razorpay pop-up (granted or still confirming), or closed. */
+export type CheckoutResult =
+  | { done: 'redirect' }
+  | { done: 'paid'; purchase: 'subscription' | 'lifetime' | 'topup'; granted: boolean }
+  | { done: 'dismissed' };
+
+let razorpayScript: Promise<void> | null = null;
+/** Razorpay buyers only: fetch the checkout script ahead of the click. */
+export const preloadRazorpay = () => { void loadRazorpay().catch(() => {}); };
+function loadRazorpay(): Promise<void> {
+  if ((window as any).Razorpay) return Promise.resolve();
+  razorpayScript ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => { razorpayScript = null; reject(new Error('Could not load the payment window. Check your connection and try again.')); };
+    document.head.appendChild(s);
+  });
+  return razorpayScript;
+}
+
+function openRazorpay(start: Extract<CheckoutStart, { provider: 'razorpay' }>): Promise<CheckoutResult> {
+  return new Promise((resolve, reject) => {
+    const rzp = new (window as any).Razorpay({
+      ...start.checkout,
+      handler: async (resp: Record<string, string>) => {
+        // Paid: have the server verify and grant it now (the webhook is the backup).
+        const out = await authedPost<{ status: string }>('/api/razorpay/verify', resp).catch(() => ({ status: 'pending' }));
+        resolve({ done: 'paid', purchase: start.purchase, granted: out.status === 'granted' });
+      },
+      modal: { ondismiss: () => resolve({ done: 'dismissed' }), confirm_close: true },
+    });
+    rzp.on('payment.failed', () => { /* Razorpay shows the error and lets them retry in the same window. */ });
+    try { rzp.open(); } catch (e) { reject(e); }
+  });
+}
+
+/**
+ * Starts a purchase. Dodo: redirects to its payment page. Razorpay: opens its pop-up here and
+ * resolves once they've paid or closed it. A saved partner code (from /?code=…) goes along.
+ */
+export async function startCheckout(plan: string, period: string, extra: Record<string, unknown> = {}): Promise<CheckoutResult> {
+  const start = await authedPost<CheckoutStart>('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
+  if (start.provider === 'razorpay') {
+    await loadRazorpay();
+    return openRazorpay(start);
+  }
+  if (!start.url) throw new Error('Could not start checkout. Please try again.');
+  // One-time purchases are confirmed on return (Plans page), so remember the session.
+  if (start.sessionId && (plan === 'lifetime' || plan === 'topup')) { try { sessionStorage.setItem('iris-dodo-session', start.sessionId); } catch { /* private mode */ } }
+  window.location.href = start.url;
+  return { done: 'redirect' };
+}
+
+export const openBillingPortal = () => authedPost<{ url: string }>('/api/dodo/portal');
+/** Razorpay plans: cancel at the end of the paid cycle (there is no Razorpay portal). */
+export const cancelRazorpayPlan = () => authedPost<{ status: string; endsAt?: string | null }>('/api/razorpay/cancel');
+
+/** Who this buyer pays through, and whether `code` gives a discount there. */
+export function useBillingProvider(code: string | null = null) {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: ['billing-provider', userId, code],
+    enabled: !!userId,
+    staleTime: 10 * 60_000,
+    queryFn: async (): Promise<{ provider: 'dodo' | 'razorpay'; promo: { code: string; percent: number } | null }> => {
+      try {
+        const res = await fetch(`/api/razorpay/provider${code ? `?code=${encodeURIComponent(code)}` : ''}`, { headers: await authHeader() });
+        if (res.ok) return await res.json();
+      } catch { /* fall through */ }
+      return { provider: 'dodo', promo: null };
+    },
+  });
+}
 
 /** After a one-time checkout: ask the server to confirm the payment with Dodo and grant it. */
 export async function confirmOneTime(sessionId: string | null, paymentId: string | null): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  const res = await fetch('/api/dodo/confirm', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
-    body: JSON.stringify({ sessionId, paymentId }),
-  });
+  const res = await fetch('/api/dodo/confirm', { method: 'POST', headers: await authHeader(), body: JSON.stringify({ sessionId, paymentId }) });
   const out = await res.json().catch(() => ({}));
   return out.status || 'pending';
 }
