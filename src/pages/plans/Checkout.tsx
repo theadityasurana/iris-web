@@ -1,5 +1,5 @@
 /**
- * Iris checkout page for Razorpay buyers (new buyers in India, and the temporary ₹10 test plan).
+ * Iris checkout page for Razorpay buyers (new buyers in India).
  * Shows what they're buying, takes a discount code, and opens Razorpay's payment window here.
  * Paid → back to Plans with the "done" banner. Dodo buyers never land here (they go to Dodo).
  */
@@ -17,12 +17,10 @@ import { getPlanDisplayName } from '@/lib/subscription';
 import '@web/styles/checkout.css';
 
 const TOPUP_RUPEES_PER_CREDIT = 7.5;
-const TEST = { price: 10, credits: 5 };
 
 type Item = { title: string; sub: string; price: number; once: boolean; renews?: string; points: string[] };
 
-function itemFor(plan: string, period: string, credits: number, test: boolean): Item | null {
-  if (test) return { title: 'Test plan', sub: `${TEST.credits} applications every 14 days`, price: TEST.price, once: false, renews: 'every 14 days', points: ['Temporary plan for testing payments', 'Cancel any time from Plans'] };
+function itemFor(plan: string, period: string, credits: number): Item | null {
   if (plan === 'trial') return { title: 'Trial', sub: `${TRIAL_PLAN.credits} applications every ${TRIAL_PLAN.days} days`, price: TRIAL_PLAN.pricing.IN.price, once: false, renews: `every ${TRIAL_PLAN.days} days`, points: ['Applications submitted for you', 'Your own application inbox', 'Cancel any time'] };
   if (plan === 'lifetime') return { title: 'Lifetime', sub: 'Unlimited applications, forever', price: LIFETIME_PRICE.IN.price, once: true, points: ['Pay once, never again', 'Every feature, now and later'] };
   if (plan === 'topup') {
@@ -50,10 +48,9 @@ export default function Checkout() {
   const plan = params.get('plan') || '';
   const period = params.get('period') || '';
   const credits = Number(params.get('credits') || 0);
-  const test = params.get('test') === '1';
-  const item = useMemo(() => itemFor(plan, period, credits, test), [plan, period, credits, test]);
+  const item = useMemo(() => itemFor(plan, period, credits), [plan, period, credits]);
 
-  const [code, setCode] = useState<string | null>(() => (test ? null : getPromoCode()));
+  const [code, setCode] = useState<string | null>(() => getPromoCode());
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -63,10 +60,10 @@ export default function Checkout() {
   // Funnel: reached the payment step (dashboard Marketing → Website funnels, Sales & Outreach → Checkout).
   useEffect(() => {
     if (!item || !userId) return;
-    trackFunnel('checkout_start', test ? 'test10' : plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${credits}` : `${plan}/${period}`, userId);
+    trackFunnel('checkout_start', plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${credits}` : `${plan}/${period}`, userId);
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
   // A Dodo buyer who lands here (old link) goes back to Plans, where checkout sends them to Dodo.
-  useEffect(() => { if (billing && billing.provider !== 'razorpay' && !test) navigate('/app/plans', { replace: true }); }, [billing, test, navigate]);
+  useEffect(() => { if (billing && billing.provider !== 'razorpay') navigate('/app/plans', { replace: true }); }, [billing, navigate]);
 
   if (!item) return (
     <div className="ck-wrap"><div className="ck-card"><p className="t-body">That plan isn't available.</p><Link to="/app/plans" className="btn outline" style={{ marginTop: 16 }}>Back to plans</Link></div></div>
@@ -92,7 +89,7 @@ export default function Checkout() {
     try {
       // Only a code that applies here goes along; a rejected one is left out.
       if (!percent) { try { localStorage.removeItem('iris_promo_code'); } catch { /* */ } }
-      const r = await payWithRazorpay(plan, period, { ...(plan === 'topup' ? { credits } : {}), ...(test ? { test: true } : {}) });
+      const r = await payWithRazorpay(plan, period, plan === 'topup' ? { credits } : {});
       if (r.done === 'dismissed') { setBusy(false); if (percent && code) setPromoCode(code); return; }
       ['web-plan', 'web-lifetime', 'subscription-status', 'billing-provider', 'credits'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
       const q = new URLSearchParams({ checkout: 'done', via: 'razorpay' });
@@ -123,7 +120,7 @@ export default function Checkout() {
           <h2 className="ck-pane-title">Order summary</h2>
           <div className="ck-row"><span>{item.title}</span><span className="num">{inr(item.price)}</span></div>
 
-          {!test && (code && !codeRejected ? (
+          {(code && !codeRejected ? (
             <div className="ck-row ck-discount">
               <span><Tag /> {code}{percent ? ` · ${percent}% off` : ''}<button className="ck-x" aria-label="Remove code" onClick={removeCode}><X /></button></span>
               <span className="num">{checking ? '…' : `−${inr(discount)}`}</span>

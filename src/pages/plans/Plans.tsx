@@ -138,18 +138,6 @@ export default function Plans() {
           <button className="btn ghost sm" onClick={() => setParams({}, { replace: true })}>Dismiss</button>
         </div>
       )}
-      {billing?.testPlan && !active && (
-        <section className="trial-strip pl-trial" aria-label="Test plan" style={{ marginBottom: 20, borderStyle: 'dashed' }}>
-          <div>
-            <div className="t-overline muted">Test plan · temporary</div>
-            <h2 className="t-heading" style={{ marginTop: 4 }}>Try paying with Razorpay for ₹10.</h2>
-            <p className="t-callout soft" style={{ marginTop: 4 }}>5 applications, renews every 14 days at ₹10. Cancel any time from this page.</p>
-          </div>
-          <button className="btn outline lg" disabled={!!busy || webLoading} onClick={() => checkout('trial', 'biweekly', { test: true })}>
-            {busy === 'trial' ? <span className="spinner" /> : 'Pay ₹10'}
-          </button>
-        </section>
-      )}
       <LifetimeBadge />
       {active && !lifetime && (
         <section className="card pad current-plan">

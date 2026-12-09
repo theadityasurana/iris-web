@@ -118,16 +118,15 @@ export type CheckoutResult = { done: 'redirect' } | { done: 'checkout'; path: st
 export function checkoutPath(plan: string, period: string, extra: Record<string, unknown> = {}) {
   const q = new URLSearchParams({ plan, period });
   if (extra.credits) q.set('credits', String(extra.credits));
-  if (extra.test) q.set('test', '1');
   return `/app/checkout?${q}`;
 }
 
 /**
- * Starts a purchase. Razorpay buyers (new buyers in India, and the test plan) go to the Iris
+ * Starts a purchase. Razorpay buyers (new buyers in India) go to the Iris
  * checkout page; everyone else is sent to Dodo's payment page. A saved partner code goes along.
  */
 export async function startCheckout(plan: string, period: string, extra: Record<string, unknown> = {}, provider?: 'dodo' | 'razorpay'): Promise<CheckoutResult> {
-  if (provider === 'razorpay' || extra.test) return { done: 'checkout', path: checkoutPath(plan, period, extra) };
+  if (provider === 'razorpay') return { done: 'checkout', path: checkoutPath(plan, period, extra) };
   const start = await authedPost<CheckoutStart>('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
   if (start.provider === 'razorpay') return { done: 'checkout', path: checkoutPath(plan, period, extra) };
   if (!start.url) throw new Error('Could not start checkout. Please try again.');
@@ -183,14 +182,14 @@ export const openBillingPortal = () => authedPost<{ url: string }>('/api/dodo/po
 /** Razorpay plans: cancel at the end of the paid cycle (there is no Razorpay portal). */
 export const cancelRazorpayPlan = () => authedPost<{ status: string; endsAt?: string | null }>('/api/razorpay/cancel');
 
-/** Who this buyer pays through, whether `code` gives a discount there, and whether the ₹10 test plan is on. */
+/** Who this buyer pays through, and whether `code` gives a discount there. */
 export function useBillingProvider(code: string | null = null, once = false) {
   const { userId } = useAuth();
   return useQuery({
     queryKey: ['billing-provider', userId, code, once],
     enabled: !!userId,
     staleTime: 10 * 60_000,
-    queryFn: async (): Promise<{ provider: 'dodo' | 'razorpay'; promo: { code: string; percent: number } | null; testPlan?: boolean }> => {
+    queryFn: async (): Promise<{ provider: 'dodo' | 'razorpay'; promo: { code: string; percent: number } | null }> => {
       try {
         const q = new URLSearchParams();
         if (code) q.set('code', code);

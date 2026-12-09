@@ -17,9 +17,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
   const { plan, period } = body || {};
-  // TEMPORARY: the ₹10 test plan (Trial at ₹10, Razorpay only, open to everyone). Remove when done.
-  const test = body?.test === true;
-  if (test && (plan !== 'trial' || period !== 'biweekly')) return json({ error: 'Unknown plan.' }, 400);
   // Partner code saved from a link like /?code=ARJUN10. Validated by shape here; Dodo validates the rest.
   const promo = /^[A-Z0-9_-]{3,32}$/.test(String(body?.promo || '').toUpperCase()) ? String(body.promo).toUpperCase() : null;
   // Region comes from Cloudflare, not the browser, so the price can't be picked by the client.
@@ -47,7 +44,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const [exp, provider] = await Promise.all([
     db(env, `web_experiment_assignments?user_id=eq.${user.id}&select=variant,run&limit=1`)
       .then(r => (r.ok ? r.json() : [])).then(rows => rows[0] || null).catch(() => null),
-    test ? 'razorpay' : providerFor(env, region, user.id),
+    providerFor(env, region, user.id),
   ]);
   const trackStart = () => {
     // Funnel: they're being sent to the payment page (dashboard Marketing → Website funnels,
@@ -56,7 +53,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       method: 'POST', headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({
         event: 'checkout_start', user_id: user.id, path: '/app/plans', country: request.cf?.country || null,
-        source: test ? 'test10' : plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${extraMeta.credits}` : `${plan}/${period}`,
+        source: plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${extraMeta.credits}` : `${plan}/${period}`,
       }),
     }).catch(() => {});
     if (waitUntil) waitUntil(track);
@@ -65,7 +62,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (provider === 'razorpay') {
     try {
       const origin = new URL(request.url).origin;
-      const out = await createRazorpayCheckout(env, { user, plan, period, credits: Number(body?.credits), promo, exp, origin, test });
+      const out = await createRazorpayCheckout(env, { user, plan, period, credits: Number(body?.credits), promo, exp, origin });
       // No trackStart here: the Iris checkout page logged checkout_start when it opened.
       return json({ provider: 'razorpay', ...out });
     } catch (e) {

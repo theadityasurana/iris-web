@@ -163,7 +163,7 @@ export async function ensurePlan(env, plan, period, amount, nameOverride = null)
   return created.id;
 }
 
-/** TEMPORARY test plan (Dec 2026): the Trial at ₹10 for anyone, granting TEST_CREDITS. Remove when done testing. */
+/** The ₹10 test plan (Dec 2026, retired): nothing starts one any more; kept so the one test subscription still grants its 5 credits if it renews. */
 export const TEST_PRICE_PAISE = 1000;
 export const TEST_CREDITS = 5;
 
