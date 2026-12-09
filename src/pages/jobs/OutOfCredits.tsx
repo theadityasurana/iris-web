@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Modal } from '@web/ui/Modal';
 import { useToast } from '@web/ui/Toast';
-import { startCheckout, useRegion, useWebPlan, webPlanName, webPlanUsable } from '@web/lib/webBilling';
+import { startCheckout, useBillingProvider, useRegion, useWebPlan, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import type { Entitlements } from '@/lib/entitlements';
 import { getPlanDisplayName } from '@/lib/subscription';
@@ -24,6 +24,8 @@ export function OutOfCredits({ open, onClose, entitlements, resetAt }: { open: b
   const left = countdown(resetAt);
   const paid = entitlements.paid;
   const toast = useToast();
+  const navigate = useNavigate();
+  const { data: billing } = useBillingProvider();
   const [busy, setBusy] = useState<string | false>(false);
   const { data: webPlan } = useWebPlan();
   const { data: region = 'INTL' } = useRegion();
@@ -35,8 +37,11 @@ export function OutOfCredits({ open, onClose, entitlements, resetAt }: { open: b
   const trialPrice = `${t.currency}${Number.isInteger(t.price) ? t.price : t.price.toFixed(2)}`;
   const pay = async (plan: string, period: string) => {
     setBusy(plan);
-    // Leaves for the payment page (Dodo, or Razorpay's own pages).
-    try { await startCheckout(plan, period); }
+    // Dodo: leaves for Dodo's page. Razorpay: the Iris checkout page.
+    try {
+      const r = await startCheckout(plan, period, {}, billing?.provider);
+      if (r.done === 'checkout') { onClose(); navigate(r.path); }
+    }
     catch (e: any) { toast(e.message, 'error'); setBusy(false); }
   };
   const startTrial = () => pay(TRIAL_PLAN.id, 'biweekly');

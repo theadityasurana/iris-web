@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useSubscription } from '@web/lib/queries';
-import { cancelRazorpayPlan, confirmOneTime, RZP_PENDING_KEY, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
-import { getPromoCode, normPromo, setPromoCode } from '@web/lib/promo';
+import { cancelRazorpayPlan, confirmOneTime, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
@@ -46,15 +45,9 @@ export default function Plans() {
   const { data: region = 'INTL' } = useRegion();
   const { left: creditsLeft } = useCredits();
   const { data: lifetime } = useLifetime();
-  const [promo, setPromo] = useState<string | null>(() => getPromoCode());
-  const { data: billing } = useBillingProvider(promo);
+  const navigate = useNavigate();
+  const { data: billing } = useBillingProvider();
   const viaRazorpay = billing?.provider === 'razorpay';
-  // Back from Razorpay's subscription page (it doesn't redirect here): watch for the plan to land.
-  useEffect(() => {
-    let at = 0;
-    try { at = Number(sessionStorage.getItem(RZP_PENDING_KEY)) || 0; sessionStorage.removeItem(RZP_PENDING_KEY); } catch { /* private mode */ }
-    if (at && Date.now() - at < 60 * 60_000 && !params.get('checkout')) setParams({ checkout: 'done', via: 'razorpay' }, { replace: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const failed = params.get('checkout') === 'failed';
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -101,8 +94,11 @@ export default function Plans() {
 
   const checkout = async (planId: string, planPeriod: string = period, extra: Record<string, unknown> = {}) => {
     setBusy(planId);
-    // Leaves for the payment page (Dodo, or Razorpay's own pages); the button keeps spinning until then.
-    try { await startCheckout(planId, planPeriod, extra); }
+    // Dodo: leaves for Dodo's page (the button spins until then). Razorpay: the Iris checkout page.
+    try {
+      const r = await startCheckout(planId, planPeriod, extra, billing?.provider);
+      if (r.done === 'checkout') navigate(r.path);
+    }
     catch (e: any) { toast(e.message, 'error'); setBusy(null); }
   };
   const cancelPlan = async () => {
@@ -258,10 +254,9 @@ export default function Plans() {
       <Stages />
       <PlansFaq />
 
-      {viaRazorpay && <PromoBox promo={promo} applied={billing?.promo ?? null} onApply={c => { setPromoCode(c); setPromo(normPromo(c)); }} />}
-      <p className="t-caption muted" style={{ textAlign: 'center', marginTop: viaRazorpay ? 12 : 28 }}>
+      <p className="t-caption muted" style={{ textAlign: 'center', marginTop: 28 }}>
         {viaRazorpay
-          ? <>Payments are processed securely by Razorpay (UPI, cards, net banking). Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.</>
+          ? <>Payments are processed securely by Razorpay (UPI, cards, net banking). Have a discount code? Add it at checkout. Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.</>
           : <>Payments are processed securely by Dodo Payments. Have a coupon? Enter it at checkout. Want credits for free? <Link to="/app/free-credits" className="link">Earn them here</Link>.</>}
       </p>
       <WhatsAppFab region={region} />
@@ -271,22 +266,3 @@ export default function Plans() {
   );
 }
 
-/** Razorpay's window has no coupon field, so codes are entered (or shown, if saved from a partner link) here. */
-function PromoBox({ promo, applied, onApply }: { promo: string | null; applied: { code: string; percent: number } | null; onApply: (code: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [value, setValue] = useState('');
-  if (applied) {
-    return <p className="t-callout" style={{ textAlign: 'center', marginTop: 28 }}><CheckCircle2 size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Code <b>{applied.code}</b> applied: {applied.percent}% off at checkout.</p>;
-  }
-  return (
-    <div style={{ textAlign: 'center', marginTop: 28 }}>
-      {promo && <p className="t-caption muted" style={{ marginBottom: 8 }}>The code {promo} can't be used here.</p>}
-      {open ? (
-        <form className="row" style={{ gap: 8, justifyContent: 'center' }} onSubmit={e => { e.preventDefault(); if (normPromo(value)) onApply(value); }}>
-          <input className="input" style={{ maxWidth: 200, textTransform: 'uppercase' }} placeholder="Code, e.g. IRIS10" value={value} onChange={e => setValue(e.target.value)} aria-label="Discount code" autoFocus />
-          <button className="btn outline" type="submit" disabled={!normPromo(value)}>Apply</button>
-        </form>
-      ) : <button className="link" onClick={() => setOpen(true)}>Have a discount code?</button>}
-    </div>
-  );
-}

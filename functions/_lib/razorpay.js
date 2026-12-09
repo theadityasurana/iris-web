@@ -166,7 +166,6 @@ export async function ensurePlan(env, plan, period, amount, nameOverride = null)
 /** TEMPORARY test plan (Dec 2026): the Trial at ₹10 for anyone, granting TEST_CREDITS. Remove when done testing. */
 export const TEST_PRICE_PAISE = 1000;
 export const TEST_CREDITS = 5;
-export const HOSTED_CHECKOUT_URL = 'https://api.razorpay.com/v1/checkout/embedded';
 
 /** Pure: "+919876543210"-style contact from a profile, or null. */
 export function contactOf(profile) {
@@ -177,10 +176,9 @@ export function contactOf(profile) {
 }
 
 /**
- * Starts a Razorpay purchase on Razorpay's own pages.
- * Plans: a Razorpay subscription; the buyer goes to its hosted subscription page (short_url).
- * Lifetime / top-up: a Razorpay order; the buyer is POSTed to Razorpay's hosted checkout, which
- * returns them to /api/razorpay/callback.
+ * Starts a Razorpay purchase for the Iris checkout page (/app/checkout): creates the Razorpay
+ * subscription (plans) or order (Lifetime, top-ups) and returns the options for Razorpay
+ * Checkout, which opens on that page and hands back to /api/razorpay/verify.
  */
 export async function createRazorpayCheckout(env, { user, plan, period, credits, promo, exp, origin, test = false }) {
   const once = plan === 'lifetime' || plan === 'topup';
@@ -196,6 +194,14 @@ export async function createRazorpayCheckout(env, { user, plan, period, credits,
     .then(r => (r.ok ? r.json() : [])).then(rows => rows[0] || null).catch(() => null);
   const name = user.user_metadata?.full_name || profile?.full_name || '';
   const contact = contactOf(profile);
+  const base = {
+    key: env.RAZORPAY_KEY_ID,
+    name: 'Iris',
+    image: `${origin}/icon-192.png`,
+    prefill: { email: user.email || '', ...(contact ? { contact } : {}), ...(name ? { name } : {}) },
+    notes: { user_id: user.id, plan, period: once ? 'once' : period, source: 'iris-web' },
+    theme: { color: '#6d4ae0' },
+  };
 
   if (once) {
     const list = plan === 'lifetime' ? LIFETIME_IN_PAISE : credits * TOPUP_PAISE_PER_CREDIT;
@@ -207,24 +213,10 @@ export async function createRazorpayCheckout(env, { user, plan, period, credits,
         notes: { ...notes, ...(plan === 'topup' ? { credits: String(credits) } : {}), list_amount: String(list) },
       }),
     });
-    const fields = {
-      key_id: env.RAZORPAY_KEY_ID,
-      order_id: order.id,
-      amount: String(amount),
-      currency: 'INR',
-      name: 'Iris',
-      description: plan === 'lifetime' ? 'Lifetime: unlimited applications' : `${credits} application credits`,
-      image: `${origin}/icon-192.png`,
-      'prefill[email]': user.email || '',
-      ...(contact ? { 'prefill[contact]': contact } : {}),
-      ...(name ? { 'prefill[name]': name } : {}),
-      'notes[user_id]': user.id,
-      'notes[plan]': plan,
-      'notes[source]': 'iris-web',
-      callback_url: `${origin}/api/razorpay/callback`,
-      cancel_url: `${origin}/app/plans?checkout=cancelled`,
+    return {
+      purchase: plan, promo: code, percent: pct, amount, listAmount: list,
+      checkout: { ...base, order_id: order.id, amount, currency: 'INR', description: plan === 'lifetime' ? 'Lifetime: unlimited applications' : `${credits} application credits` },
     };
-    return { purchase: plan, promo: code, percent: pct, form: { action: HOSTED_CHECKOUT_URL, fields } };
   }
 
   const list = IN_PRICES[plan]?.[period];
@@ -235,13 +227,15 @@ export async function createRazorpayCheckout(env, { user, plan, period, credits,
     method: 'POST',
     body: JSON.stringify({
       plan_id: planId, total_count: PERIODS[period].total_count, quantity: 1, customer_notify: 1,
-      // The link is for this checkout only: an old link can't be paid days later.
+      // For this checkout only: an abandoned subscription can't be paid days later.
       expire_by: Math.floor(Date.now() / 1000) + 2 * 24 * 60 * 60,
       notes: { ...notes, amount: String(amount) },
     }),
   });
-  if (!sub.short_url) throw new Error(`subscription ${sub.id} has no short_url`);
-  return { purchase: 'subscription', promo: code, percent: pct, url: sub.short_url, subscriptionId: sub.id };
+  return {
+    purchase: 'subscription', promo: code, percent: pct, amount, listAmount: test ? TEST_PRICE_PAISE : list,
+    checkout: { ...base, subscription_id: sub.id, description: test ? 'Test plan · 5 applications every 14 days' : `${PLAN_NAMES[plan]} · ${creditsFor(plan, period)} applications ${PERIOD_NAMES[period]}` },
+  };
 }
 
 const iso = unix => (unix ? new Date(unix * 1000).toISOString() : null);

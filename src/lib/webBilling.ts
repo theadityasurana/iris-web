@@ -109,42 +109,27 @@ async function authedPost<T = any>(path: string, body?: unknown): Promise<T> {
 
 type CheckoutStart =
   | { provider: 'dodo'; url: string; sessionId?: string | null }
-  | { provider: 'razorpay'; purchase: 'subscription'; url: string }
-  | { provider: 'razorpay'; purchase: 'lifetime' | 'topup'; form: { action: string; fields: Record<string, string> } };
+  | { provider: 'razorpay'; purchase: 'subscription' | 'lifetime' | 'topup'; amount: number; listAmount: number; percent: number | null; checkout: Record<string, unknown> };
 
-/** Checkout always leaves the site: to Dodo's page or to Razorpay's own pages. */
-export type CheckoutResult = { done: 'redirect' };
+/** Dodo: on the way to Dodo's page. Razorpay: go to the Iris checkout page at `path`. */
+export type CheckoutResult = { done: 'redirect' } | { done: 'checkout'; path: string };
 
-/** Set when a buyer leaves for Razorpay's subscription page, which doesn't send them back by itself. */
-export const RZP_PENDING_KEY = 'iris-rzp-pending';
-
-/** Razorpay's hosted checkout takes a form POST, so build one and submit it. */
-function postForm(action: string, fields: Record<string, string>) {
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = action;
-  for (const [name, value] of Object.entries(fields)) {
-    const input = document.createElement('input');
-    input.type = 'hidden'; input.name = name; input.value = value;
-    form.appendChild(input);
-  }
-  document.body.appendChild(form);
-  form.submit();
+/** The Iris checkout page (Razorpay buyers) for a plan. */
+export function checkoutPath(plan: string, period: string, extra: Record<string, unknown> = {}) {
+  const q = new URLSearchParams({ plan, period });
+  if (extra.credits) q.set('credits', String(extra.credits));
+  if (extra.test) q.set('test', '1');
+  return `/app/checkout?${q}`;
 }
 
 /**
- * Starts a purchase and leaves for the payment page: Dodo's, or Razorpay's own pages for new
- * buyers in India. A saved partner code (from /?code=…) goes along. `extra.test` = ₹10 test plan.
+ * Starts a purchase. Razorpay buyers (new buyers in India, and the test plan) go to the Iris
+ * checkout page; everyone else is sent to Dodo's payment page. A saved partner code goes along.
  */
-export async function startCheckout(plan: string, period: string, extra: Record<string, unknown> = {}): Promise<CheckoutResult> {
+export async function startCheckout(plan: string, period: string, extra: Record<string, unknown> = {}, provider?: 'dodo' | 'razorpay'): Promise<CheckoutResult> {
+  if (provider === 'razorpay' || extra.test) return { done: 'checkout', path: checkoutPath(plan, period, extra) };
   const start = await authedPost<CheckoutStart>('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
-  if (start.provider === 'razorpay') {
-    if ('form' in start) { postForm(start.form.action, start.form.fields); return { done: 'redirect' }; }
-    // Razorpay's subscription page doesn't return here: remember it so Plans can watch for the plan.
-    try { sessionStorage.setItem(RZP_PENDING_KEY, String(Date.now())); } catch { /* private mode */ }
-    window.location.href = start.url;
-    return { done: 'redirect' };
-  }
+  if (start.provider === 'razorpay') return { done: 'checkout', path: checkoutPath(plan, period, extra) };
   if (!start.url) throw new Error('Could not start checkout. Please try again.');
   // One-time purchases are confirmed on return (Plans page), so remember the session.
   if (start.sessionId && (plan === 'lifetime' || plan === 'topup')) { try { sessionStorage.setItem('iris-dodo-session', start.sessionId); } catch { /* private mode */ } }
@@ -152,20 +137,65 @@ export async function startCheckout(plan: string, period: string, extra: Record<
   return { done: 'redirect' };
 }
 
+let razorpayScript: Promise<void> | null = null;
+/** The Razorpay Checkout script, loaded once (the checkout page warms it on open). */
+export function loadRazorpay(): Promise<void> {
+  if ((window as any).Razorpay) return Promise.resolve();
+  razorpayScript ??= new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => { razorpayScript = null; reject(new Error('Could not load the payment window. Check your connection and try again.')); };
+    document.head.appendChild(el);
+  });
+  return razorpayScript;
+}
+
+export type RazorpayResult = { done: 'paid'; granted: boolean; purchase: 'subscription' | 'lifetime' | 'topup' } | { done: 'dismissed' };
+
+/** Iris checkout page: creates the Razorpay purchase and opens Razorpay's payment window over the page. */
+export async function payWithRazorpay(plan: string, period: string, extra: Record<string, unknown> = {}): Promise<RazorpayResult> {
+  const [start] = await Promise.all([
+    authedPost<CheckoutStart>('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra }),
+    loadRazorpay(),
+  ]);
+  if (start.provider !== 'razorpay') {
+    // Shouldn't happen (this buyer pays through Dodo): send them there instead.
+    if (start.url) window.location.href = start.url;
+    return { done: 'dismissed' };
+  }
+  return new Promise((resolve, reject) => {
+    const rzp = new (window as any).Razorpay({
+      ...start.checkout,
+      handler: async (resp: Record<string, string>) => {
+        // Paid: the server verifies and grants it now (the webhook is the backup).
+        const out = await authedPost<{ status: string }>('/api/razorpay/verify', resp).catch(() => ({ status: 'pending' }));
+        resolve({ done: 'paid', purchase: start.purchase, granted: out.status === 'granted' });
+      },
+      modal: { ondismiss: () => resolve({ done: 'dismissed' }) },
+    });
+    try { rzp.open(); } catch (e) { reject(e); }
+  });
+}
+
 export const openBillingPortal = () => authedPost<{ url: string }>('/api/dodo/portal');
 /** Razorpay plans: cancel at the end of the paid cycle (there is no Razorpay portal). */
 export const cancelRazorpayPlan = () => authedPost<{ status: string; endsAt?: string | null }>('/api/razorpay/cancel');
 
 /** Who this buyer pays through, whether `code` gives a discount there, and whether the ₹10 test plan is on. */
-export function useBillingProvider(code: string | null = null) {
+export function useBillingProvider(code: string | null = null, once = false) {
   const { userId } = useAuth();
   return useQuery({
-    queryKey: ['billing-provider', userId, code],
+    queryKey: ['billing-provider', userId, code, once],
     enabled: !!userId,
     staleTime: 10 * 60_000,
     queryFn: async (): Promise<{ provider: 'dodo' | 'razorpay'; promo: { code: string; percent: number } | null; testPlan?: boolean }> => {
       try {
-        const res = await fetch(`/api/razorpay/provider${code ? `?code=${encodeURIComponent(code)}` : ''}`, { headers: await authHeader() });
+        const q = new URLSearchParams();
+        if (code) q.set('code', code);
+        if (once) q.set('once', '1');
+        const res = await fetch(`/api/razorpay/provider${q.size ? `?${q}` : ''}`, { headers: await authHeader() });
         if (res.ok) return await res.json();
       } catch { /* fall through */ }
       return { provider: 'dodo', promo: null };
