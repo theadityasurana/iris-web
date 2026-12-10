@@ -13,14 +13,15 @@ import html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from page_shell import page, SITE
-from seo_data import ALTERNATIVES, BEST, FEATURES, IRIS, IRIS_ITEM, IRIS_WINS
+from phone_mock import PHONE_CSS, phone
+from seo_data import ALTERNATIVES, BEST, FEATURES, HOOKS, IRIS, IRIS_ITEM, IRIS_WINS, PHONE_JOBS
 
 e = html.escape
 YEAR = "2026"
 BLOG = Path(__file__).resolve().parent.parent / "content" / "blog"
 SIGNUP = "https://irisjobs.live/app/sign-up"
 
-CSS = """
+CSS = PHONE_CSS + """
 .sx { padding-top: 56px; padding-bottom: 40px; }
 .crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: .84rem; color: var(--muted); }
 .crumbs a { text-decoration: none; } .crumbs a:hover { color: var(--ink); text-decoration: underline; }
@@ -69,6 +70,8 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 @media (min-width: 760px) { .wins { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 """
 
+SHORT = {"board": "helps you find listings and be found.", "tool": "helps with parts of the process."}
+
 NOTE = '<p class="note">Iris is our product, so we are not neutral. Descriptions of other products reflect what they publish; features and prices change, so check their sites before deciding. Spotted something out of date? Email <a href="mailto:support@nextquark.com">support@nextquark.com</a>.</p>'
 END = f'<section class="end"><h2>Swipe right. We’ll handle the application.</h2><p>Start free with no card. Your first application can go in today.</p><a class="pill" href="{SIGNUP}">Try Iris free</a></section>'
 
@@ -104,6 +107,15 @@ def write(path, title, desc, body, ld):
     page(path, title, desc, CSS, f'<main class="wrap sx">{body}{NOTE}{END}</main>', ld=ld, ask=True)
 
 
+def hero(badge, h1, lede, job, ctas):
+    return f"""<section class="hx"><div class="hx-grid"><div>
+<div class="badge">{badge}</div>
+<h1>{h1}</h1>
+<p class="lede">{lede}</p>
+<div class="ctas">{ctas}</div><p style="margin-top:10px;font-size:.84rem;color:var(--muted)">Free to start. No card needed.</p>
+</div>{phone(job)}</div></section>"""
+
+
 def first_sentence(t):
     t = t.split('. ')[0].rstrip('.')
     return t[0].lower() + t[1:] if t.split(' ')[0] in ('A', 'An', 'The') else t
@@ -123,10 +135,8 @@ def alternative(a):
     faq = a["faq"] + [(f"Is Iris free?", "Yes. Iris is free to start with no card, and paid plans start at ₹499 or $19.99 a month for 75 applications. Prices are shown for your location.")]
     tldr = f"{n} is {first_sentence(a['what'])}. Iris is the {('job board' if a['group'] == 'board' else 'tool')} alternative that actually applies for you: swipe right and Iris's AI submits the application on the company's own careers page, or applies overnight with auto-apply. Stick with {n} if {a['pick_them']}"
     body = f"""{crumbs(("Alternatives", "/alternatives/"), (n, None))}
-<div class="overline" style="margin-top:22px">{n} alternative</div>
-<h1>The best {e(n)} alternative <em>that applies for you.</em></h1>
-<p class="lede">Looking for a {e(n)} alternative? Iris is the Tinder for jobs: swipe right on a role and Iris’s AI fills in and submits the real application on the company’s own careers page.</p>
-<div class="ctas"><a class="pill" href="{SIGNUP}">Try Iris free</a><a class="pill light" href="/compare/">See all comparisons</a></div>
+{hero(f"{e(n)} alternative · Updated December {YEAR}", f"{e(HOOKS.get(a['slug'], 'The best ' + n + ' alternative.'))}", f"{e(n)} {e(SHORT[a['group']])} Iris applies for you: swipe right and Iris’s AI submits the real application on the company’s own careers page.", PHONE_JOBS.get(a['slug']) or PHONE_JOBS[a['group']], f'<a class="pill" href="{SIGNUP}">Start applying free</a><a class="pill light" href="/compare/">See all comparisons</a>')}
+<section class="picks"><div class="us"><small>Pick Iris if you</small><p>want real applications in early, on the company’s own portal, without filling in forms.</p></div><div><small>Pick {e(n)} if you</small><p>{e(a['pick_them'][0].upper() + a['pick_them'][1:])}</p></div></section>
 <section class="tldr" aria-label="Summary"><b>In short</b>{e(tldr)}</section>
 <section class="blk"><h2>What is {e(n)}?</h2><p>{e(a['what'])}</p></section>
 <section class="blk"><h2>Why people look for a {e(n)} alternative</h2><ul class="pains">{''.join(f'<li>{e(p)}</li>' for p in a['pains'])}</ul></section>
@@ -151,10 +161,7 @@ def best(b):
     others = [o for o in BEST if o["slug"] != b["slug"]][:6]
     faq = b["faq"]
     body = f"""{crumbs(("Best of", "/best/"), (b['title'].replace(' in 2026', ''), None))}
-<div class="overline" style="margin-top:22px">Updated {YEAR}</div>
-<h1>{e(b['title'])}</h1>
-<p class="lede">{e(b['intro'])}</p>
-<div class="ctas"><a class="pill" href="{SIGNUP}">Try the #1 pick free</a></div>
+{hero(f"Updated December {YEAR}", e(b['title']), e(b['intro']), PHONE_JOBS["tool"] if "startup" in b["slug"] or "remote" in b["slug"] else PHONE_JOBS["board"], f'<a class="pill" href="{SIGNUP}">Try the #1 pick free</a>')}
 <section class="tldr" aria-label="Summary"><b>In short</b>Our top pick is Iris: {e(IRIS_ITEM[2])}</section>
 <section class="blk"><h2>The list</h2><ol class="rank">{''.join(items)}</ol></section>
 <section class="blk"><h2>How we picked</h2><p>We ranked each option on what moves a job search forward: how fast your application reaches the employer, how much of the work it does for you, whether you stay in control of where you apply, and what it costs. Tools that only organise or advise rank below tools that get applications in.</p></section>
@@ -207,9 +214,7 @@ def compare_page():
     posts = sorted(p.stem for p in BLOG.glob("iris-vs-*.md") if p.stem != "iris-vs-competitors")
     post_links = "".join(f'<a href="/blog/{s}/"><h3>Iris vs {e(s[8:].replace("-", " ").title())}</h3><span class="go">Read →</span></a>' for s in posts)
     body = f"""{crumbs(("Compare", None))}
-<h1>Iris vs every job search tool, <em>side by side.</em></h1>
-<p class="lede">Job boards help you find roles. Extensions help you fill in forms. Iris does the whole thing: finds the role, fills in the application and submits it on the company’s own portal, with one swipe.</p>
-<div class="ctas"><a class="pill" href="{SIGNUP}">Try Iris free</a><a class="pill light" href="/alternatives/">All alternatives</a></div>
+{hero("Comparison · Updated December " + YEAR, "Iris vs every job search tool, <em>side by side.</em>", "Job boards help you find roles. Extensions help you fill in forms. Iris does the whole thing: finds the role, fills in the application and submits it on the company’s own portal, with one swipe.", PHONE_JOBS["board"], f'<a class="pill" href="{SIGNUP}">Try Iris free</a><a class="pill light" href="/alternatives/">All alternatives</a>')}
 <section class="blk"><h2>The comparison table</h2><div class="tw"><table style="min-width:980px"><thead>{head}</thead><tbody>{rows}</tbody></table></div><p style="margin-top:10px;color:var(--muted);font-size:.86rem">✓ = yes, as generally offered today. Paid tiers and features change, so check each product’s site.</p></section>
 <section class="blk"><h2>Why Iris comes out on top</h2>{wins_html()}</section>
 <section class="blk"><h2>Head-to-head comparisons</h2><div class="cards">{post_links}</div></section>"""

@@ -45,6 +45,7 @@ ASSETS = SITE   # absolute host for link-preview images
 
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).parent))
+from phone_mock import PHONE_CSS, phone
 from site_parts import ASK_SECTION as SHARED_ASK, BODY_SCRIPTS, FOOTER as SHARED_FOOTER, HEAD_ASSETS, OG_IMAGE
 
 APP_STORE = "https://apps.apple.com/in/app/nextquark/id6761863089"
@@ -152,7 +153,7 @@ def read_post(path):
 
 # ── Page shell (same nav, type and footer as the landing page) ───────────────
 
-CSS = """
+CSS = PHONE_CSS + """
 :root { --ink:#23201b; --ink-2:#4e4a41; --muted:#797366; --line:#e8e2d7; }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
 html, body { background:#f8f5ef; }
@@ -209,7 +210,12 @@ a { color:inherit; text-decoration:none; }
 .tldr div { border-radius:18px; padding:18px 20px; background:#fafafa; box-shadow:inset 0 0 0 1px var(--line); font-size:1rem; line-height:1.6; color:#27272a; }
 .tldr b { display:block; font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
 .prose blockquote { border-left:3px solid var(--ink); padding-left:16px; color:var(--ink-2); }
-.cta-box { max-width:720px; margin:32px auto 72px; padding:0 20px; }
+.cta-box { max-width:920px; margin:40px auto 72px; padding:0 20px; --serif:'EB Garamond', Georgia, serif; --mono:'JetBrains Mono', ui-monospace, monospace; --ink-2:#4e4a41; --bg:#fff; }
+.cta-phone { display:grid; gap:28px; align-items:center; padding:32px 26px; border-radius:28px; background:linear-gradient(180deg,#f4f0fd,#fff); box-shadow:inset 0 0 0 1px #e4dcf8; }
+.cta-phone b { display:block; font-family:var(--serif); font-weight:500; font-size:clamp(1.8rem,4vw,2.4rem); line-height:1.08; letter-spacing:-.01em; }
+.cta-phone p { margin:12px 0 20px; color:var(--ink-2); font-size:1rem; line-height:1.55; }
+@media (min-width:760px) { .cta-phone { grid-template-columns:minmax(0,1fr) auto; padding:40px 44px; } }
+.cta-inner-unused {}
 .cta-inner { border-radius:22px; padding:26px; box-shadow:inset 0 0 0 1px var(--line); display:flex; flex-direction:column; gap:14px; align-items:flex-start; }
 .cta-inner b { font-size:1.25rem; letter-spacing:-0.02em; }
 .cta-inner span { color:var(--muted); font-size:0.95rem; }
@@ -467,11 +473,11 @@ def main():
   </div>
 </article>
 <aside class="author-box"><img src="/logo.webp" alt="Iris logo" width="44" height="44" loading="lazy"><div><b>Written by {e(p['author'])}</b><p>{AUTHOR_BIO} <a href="{AUTHOR_URL}">About the team</a></p></div></aside>
-<aside class="cta-box"><div class="cta-inner">
-  <b>Apply to your next job with one swipe.</b>
-  <span>Iris is free to try on iPhone and Android.</span>
-  <a class="pill store-link" href="{APP_STORE}">Get Iris {ARROW}</a>
-</div></aside>
+<aside class="cta-box"><div class="cta-phone"><div>
+  <b>Swipe right. Iris does the application.</b>
+  <p>Iris finds roles that fit you on 14,500+ company career pages and submits the real application for you, on the company’s own portal. Free to start on iPhone, Android and web.</p>
+  <a class="pill" href="https://irisjobs.live/app/sign-up">Start applying free {ARROW}</a>
+</div>{phone(("Product Analyst", "Series B fintech", "Bengaluru · Hybrid", 92))}</div></aside>
 {('<section class="more"><h3>More from the blog</h3><div class="grid">' + ''.join(card(o) for o in others) + '</div></section>') if others else ''}"""
         url = f"{SITE}/blog/{p['slug']}/"
         image = f"{ASSETS}{cover}" if cover.startswith("/") else cover

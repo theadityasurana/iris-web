@@ -329,3 +329,34 @@ BEST = [
         "faq": [("How do I get a remote job quickly?", "Filter for remote, apply within hours of posting and tailor your resume to each role. Iris does the filtering, the speed and the tailoring for you.")],
     },
 ]
+
+# Hero hook per alternatives page, and the job card shown on its phone mock-up.
+HOOKS = {
+    "linkedin-premium": "I paid for Premium. Easy Apply still went nowhere.",
+    "naukri": "Profile updated every day. The right calls never came.",
+    "indeed": "Two hundred applications. A handful of automated rejections.",
+    "wellfound": "Great startups. Long queues. Silent inboxes.",
+    "yc-work-at-a-startup": "One board, a few hundred companies. You need more shots.",
+    "cutshort": "Matched, shortlisted, and still waiting.",
+    "internshala": "Fifty cover questions later, still no reply.",
+    "instahyre": "Waiting to be discovered isn’t a strategy.",
+    "lazyapply": "Five hundred applications. None to jobs you wanted.",
+    "simplify": "Autofill saved a minute. The form still took fifteen.",
+    "jobright": "A great list of matches is still a to-do list.",
+    "teal": "A beautiful resume. Still applying one form at a time.",
+    "aiapply": "Generated cover letters don’t get interviews. Early applications do.",
+    "jobcopilot": "Hands-off shouldn’t mean out of control.",
+    "apollo": "You found the email. Then you had to write forty more.",
+    "hunter-io": "An email address isn’t an application.",
+}
+
+# (title, company line, location, match) for the phone's job card.
+PHONE_JOBS = {
+    "board": ("Product Analyst", "Series B fintech", "Bengaluru · Hybrid", 92),
+    "tool": ("Software Engineer II", "Developer-tools startup", "Remote · India", 94),
+    "wellfound": ("Founding Engineer", "Seed-stage startup", "Remote", 91),
+    "yc-work-at-a-startup": ("Founding Engineer", "Seed-stage startup", "Remote", 91),
+    "internshala": ("Graduate Trainee, Data", "Consumer internet company", "Gurugram · On-site", 89),
+    "apollo": ("Growth Associate", "Series A SaaS", "Mumbai · Hybrid", 90),
+    "hunter-io": ("Growth Associate", "Series A SaaS", "Mumbai · Hybrid", 90),
+}
