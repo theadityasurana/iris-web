@@ -65,8 +65,8 @@ def phone(job):
              f'<div class="ph-chips">{chips}</div><div class="ph-skl">Skills</div><div class="ph-skills">{sk}</div><div class="ph-fit">Check FIT Score</div>')
     return f"""<div class="ph" aria-label="The Iris app: swipe right on a job and Iris applies"><div class="ph-s">
   <div class="ph-isl"></div>
-  <div class="ph-toast t1"><img src="/logo.webp" alt="" width="30" height="30"><div><b>Application submitted ✓</b>{e(title)} at {e(company)}, on their careers page</div></div>
-  <div class="ph-toast t2"><img src="/logo.webp" alt="" width="30" height="30"><div><b>Recruiter replied</b>“Thanks for applying. Are you free for a quick call this week?”</div></div>
+  <div class="ph-toast t1"><img src="/logo.webp" alt="Iris" width="30" height="30"><div><b>Application submitted ✓</b>{e(title)} at {e(company)}, on their careers page</div></div>
+  <div class="ph-toast t2"><img src="/logo.webp" alt="Iris" width="30" height="30"><div><b>Recruiter replied</b>“Thanks for applying. Are you free for a quick call this week?”</div></div>
   <div class="ph-top"><b>Iris</b><span><i></i><i></i><i></i><i></i></span></div>
   <div class="ph-deck">{card("back", "")}{card("front", inner + '<div class="ph-apply">APPLY</div>')}</div>
   <div class="ph-tap">Tap to see full details</div>
