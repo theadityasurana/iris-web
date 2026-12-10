@@ -46,6 +46,7 @@ ASSETS = SITE   # absolute host for link-preview images
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).parent))
 from phone_mock import PHONE_CSS, phone
+from seo_data import PHONE_JOBS
 from site_parts import ASK_SECTION as SHARED_ASK, BODY_SCRIPTS, FOOTER as SHARED_FOOTER, HEAD_ASSETS, OG_IMAGE
 
 APP_STORE = "https://apps.apple.com/in/app/nextquark/id6761863089"
@@ -477,7 +478,7 @@ def main():
   <b>Swipe right. Iris does the application.</b>
   <p>Iris finds roles that fit you on 14,500+ company career pages and submits the real application for you, on the company’s own portal. Free to start on iPhone, Android and web.</p>
   <a class="pill" href="https://irisjobs.live/app/sign-up">Start applying free {ARROW}</a>
-</div>{phone(("Product Analyst", "Series B fintech", "Bengaluru · Hybrid", 92))}</div></aside>
+</div>{phone(PHONE_JOBS["board"])}</div></aside>
 {('<section class="more"><h3>More from the blog</h3><div class="grid">' + ''.join(card(o) for o in others) + '</div></section>') if others else ''}"""
         url = f"{SITE}/blog/{p['slug']}/"
         image = f"{ASSETS}{cover}" if cover.startswith("/") else cover

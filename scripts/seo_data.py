@@ -350,13 +350,14 @@ HOOKS = {
     "hunter-io": "An email address isn’t an application.",
 }
 
-# (title, company line, location, match) for the phone's job card.
+# Job card on the phone mock-up, laid out like the app's swipe card:
+# (company, title, industry, company type, work mode, experience, skills)
 PHONE_JOBS = {
-    "board": ("Product Analyst", "Series B fintech", "Bengaluru · Hybrid", 92),
-    "tool": ("Software Engineer II", "Developer-tools startup", "Remote · India", 94),
-    "wellfound": ("Founding Engineer", "Seed-stage startup", "Remote", 91),
-    "yc-work-at-a-startup": ("Founding Engineer", "Seed-stage startup", "Remote", 91),
-    "internshala": ("Graduate Trainee, Data", "Consumer internet company", "Gurugram · On-site", 89),
-    "apollo": ("Growth Associate", "Series A SaaS", "Mumbai · Hybrid", 90),
-    "hunter-io": ("Growth Associate", "Series A SaaS", "Mumbai · Hybrid", 90),
+    "board": ("Lumen Pay", "Product Analyst", "Fintech", "Startup", "Hybrid", "2-4 years", ["SQL", "Python", "A/B testing", "Tableau", "Product analytics"]),
+    "tool": ("Arcwise", "Software Engineer II", "Developer tools", "Startup", "Remote", "3-5 years", ["TypeScript", "React", "Node.js", "PostgreSQL", "AWS"]),
+    "wellfound": ("Northstar Labs", "Founding Engineer", "AI", "Seed stage", "Remote", "4+ years", ["Python", "LLMs", "TypeScript", "Postgres", "System design"]),
+    "yc-work-at-a-startup": ("Northstar Labs", "Founding Engineer", "AI", "Seed stage", "Remote", "4+ years", ["Python", "LLMs", "TypeScript", "Postgres", "System design"]),
+    "internshala": ("Kitebird", "Graduate Trainee, Data", "Consumer internet", "Scale-up", "On-site", "0-1 years", ["Excel", "SQL", "Python", "Statistics"]),
+    "apollo": ("Fieldline", "Growth Associate", "SaaS", "Series A", "Hybrid", "1-3 years", ["Marketing", "SQL", "Copywriting", "HubSpot"]),
+    "hunter-io": ("Fieldline", "Growth Associate", "SaaS", "Series A", "Hybrid", "1-3 years", ["Marketing", "SQL", "Copywriting", "HubSpot"]),
 }
