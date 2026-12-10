@@ -546,6 +546,9 @@ def write_discovery_files(posts):
     today = dt.date.today().isoformat()
     urls = [(SITE + "/", today), (SITE + "/blog/", max(p["updated"] for p in posts)), (SITE + AUTHOR_URL, today), (SITE + "/credits/", today), (SITE + "/jobs/", today), (SITE + "/tinder-for-jobs/", today), (SITE + "/love/", today), (SITE + "/about/", today), (SITE + "/mission/", today), (SITE + "/whatsapp/", today), (SITE + "/job-lists/", today), (SITE + "/privacy/", today), (SITE + "/terms/", today)]
     urls += [(f"{SITE}/blog/{p['slug']}/", p["updated"]) for p in posts]
+    for sect in ("compare", "alternatives", "best"):
+        for f in sorted((pub / sect).rglob("index.html")):
+            urls.append((f"{SITE}/{f.parent.relative_to(pub).as_posix()}/", today))
     (pub / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
@@ -577,6 +580,7 @@ def write_discovery_files(posts):
         "## Blog",
     ]
     lines += [f"- [{p['title']}]({SITE}/blog/{p['slug']}/): {p['description']}" for p in posts]
+    lines += ["", "## Comparisons", f"- [Iris vs other job search tools]({SITE}/compare/)", f"- [Alternatives]({SITE}/alternatives/)", f"- [Best-of lists]({SITE}/best/)"]
     lines += ["", "## Social", "- [Instagram](https://www.instagram.com/irisjobs.live/)", "- [X](https://x.com/irisjobslive)",
               "- [LinkedIn](https://www.linkedin.com/company/tryiris/)", ""]
     (pub / "llms.txt").write_text("\n".join(lines))

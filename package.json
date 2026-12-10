@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --test scripts/tests/*.test.mjs",
     "audit:seo": "node scripts/seo-audit.mjs",
-    "deploy": "bun run build"
+    "deploy": "bun run build",
+    "build:site": "python3 scripts/build-pages.py && python3 scripts/build-seo-pages.py && python3 scripts/build-blog.py && python3 scripts/sync-site.py"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.97.0",

@@ -9,78 +9,7 @@ PUB = Path(__file__).resolve().parent.parent / "public"
 SITE = "https://irisjobs.live"
 e = html.escape
 
-BASE = """
-:root { --bg: #f8f5ef; --sunken: #f1ecdf; --surface: #fffdf9; --ink: #23201b; --ink-2: #4e4a41; --muted: #797366; --line: #e8e2d7; --line-2: #d8d1c4; --accent: #5536c4; --serif: 'EB Garamond', Georgia, serif; --sans: 'DM Sans', -apple-system, 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --shadow: 0 1px 2px rgba(58,48,30,.05), 0 12px 32px rgba(58,48,30,.08); --shadow-lg: 0 2px 6px rgba(58,48,30,.06), 0 36px 80px rgba(58,48,30,.2); }
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-html { background: var(--bg); }
-body { font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.55; overflow-x: hidden; }
-a { color: inherit; }
-img { display: block; max-width: 100%; }
-em { font-style: italic; color: var(--accent); }
-.overline { font-family: var(--mono); font-size: .69rem; font-weight: 500; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
-.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
-.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fffdf9; font-weight: 500; text-decoration: none; white-space: nowrap; box-shadow: inset 0 -2px 0 #d9a441, 0 10px 22px rgba(35,32,27,.18); }
-.pill.light { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
-.nav { position: sticky; top: 12px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 24px); max-width: 1180px; margin: 12px auto 0; padding: 8px 8px 8px 16px; border-radius: 999px; background: rgba(255,253,249,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
-.brand { display: flex; align-items: center; gap: 9px; font-family: var(--serif); font-weight: 500; font-size: 1.5rem; text-decoration: none; }
-.brand img { width: 30px; height: 30px; border-radius: 8px; }
-.nav-r { display: flex; align-items: center; gap: 20px; font-weight: 500; font-size: .93rem; color: var(--ink-2); }
-.nav-r a:not(.pill) { display: none; text-decoration: none; }
-.nav-r .pill { height: 42px; }
-h1.big { font-family: var(--serif); font-weight: 500; font-size: clamp(3rem, 8.4vw, 6.2rem); line-height: 1; letter-spacing: -.026em; }
-h2.t { font-family: var(--serif); font-weight: 500; font-size: clamp(2.1rem, 4.6vw, 3.3rem); line-height: 1.08; letter-spacing: -.016em; }
-@media (min-width: 860px) { .nav-r a:not(.pill) { display: inline; } }
-"""
-
-NAV = f"""<nav class="nav" aria-label="Main"><a class="brand" href="/"><img src="/logo.webp" alt="Iris logo" width="30" height="30">Iris</a><div class="nav-r"><a href="/jobs/">Jobs</a><a href="/#pricing">Pricing</a><a href="/blog/">Blog</a><a href="/app/sign-in">Sign in</a><a class="pill" href="https://irisjobs.live/app/sign-up">Get started</a></div></nav>"""
-
-
-def page(path, title, desc, css, body, ld=None, ask=True):
-    url = f"{SITE}/{path}/"
-    d = PUB / path
-    d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_text(f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f5ef">
-  <title>{e(title)}</title>
-  <meta name="description" content="{e(desc)}">
-  <link rel="canonical" href="{url}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="{url}">
-  <meta property="og:site_name" content="Iris">
-  <meta property="og:title" content="{e(title)}">
-  <meta property="og:description" content="{e(desc)}">
-  <meta property="og:image" content="{OG_IMAGE}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{e(title)}">
-  <meta name="twitter:description" content="{e(desc)}">
-  <meta name="twitter:image" content="{OG_IMAGE}">
-  <link rel="icon" type="image/png" href="/favicon-48.png">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  {f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  {HEAD_ASSETS}
-  <style>{BASE}{css}</style>
-</head>
-<body>
-{NAV}
-{body}
-{ASK_SECTION if ask else ''}
-{FOOTER}
-{BODY_SCRIPTS}
-<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-</body>
-</html>
-""")
-
+from page_shell import BASE, NAV, page
 
 WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'
 WA_ICON = f'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" role="img" aria-label="WhatsApp"><path d="{WA_PATH}"/></svg>'

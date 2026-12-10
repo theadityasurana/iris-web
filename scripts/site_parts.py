@@ -20,17 +20,19 @@ ASK_SECTION = '<section class="sf-ask" aria-label="Ask an AI about Iris"><h2>Sti
 ) + "</div></section>"
 
 FOOTER_LINKS = [
-    ("Product", [("How it works", "/#how"), ("Browse jobs", "/jobs/"), ("Pricing", "/#pricing"), ("Continue on web", "https://irisjobs.live/app/sign-up"), ("WhatsApp", "/whatsapp/")]),
-    ("Company", [("About us", "/about/"), ("Wall of love", "/love/"), ("Our mission", "/mission/"), ("Blog", "/blog/"), ("Tinder for jobs", "/tinder-for-jobs/"), ("Become a partner", "/partners/join/")]),
-    ("Get the app", [("App Store", APP_STORE), ("Google Play", PLAY_STORE)]),
-    ("Social", [("Instagram", "https://www.instagram.com/irisjobs.live/"), ("X", "https://x.com/irisjobslive"), ("LinkedIn", "https://www.linkedin.com/company/tryiris/about/")]),
+    ("Product", [("How it works", "/#how"), ("Browse jobs", "/jobs/"), ("Free job lists", "/job-lists/"), ("Pricing", "/#pricing"), ("Continue on web", "https://irisjobs.live/app/sign-up"), ("App Store", APP_STORE), ("Google Play", PLAY_STORE)]),
+    ("Job board alternatives", [("LinkedIn Premium", "/alternatives/linkedin-premium/"), ("Naukri", "/alternatives/naukri/"), ("Indeed", "/alternatives/indeed/"), ("Wellfound", "/alternatives/wellfound/"), ("YC Work at a Startup", "/alternatives/yc-work-at-a-startup/"), ("Cutshort", "/alternatives/cutshort/"), ("Internshala", "/alternatives/internshala/"), ("Instahyre", "/alternatives/instahyre/")]),
+    ("Tool alternatives", [("LazyApply", "/alternatives/lazyapply/"), ("Simplify", "/alternatives/simplify/"), ("Jobright", "/alternatives/jobright/"), ("Teal", "/alternatives/teal/"), ("AIApply", "/alternatives/aiapply/"), ("JobCopilot", "/alternatives/jobcopilot/"), ("Apollo", "/alternatives/apollo/"), ("Hunter.io", "/alternatives/hunter-io/"), ("All comparisons →", "/compare/")]),
+    ("Best of", [("AI job search tools", "/best/ai-job-search-tools/"), ("Auto-apply tools", "/best/auto-apply-tools/"), ("AI tools for startup jobs", "/best/ai-tools-for-startup-jobs/"), ("Cold email tools", "/best/cold-email-tools-for-job-seekers/"), ("Startup job sites", "/best/startup-job-sites/"), ("Startup job sites in India", "/best/startup-job-sites-india/"), ("Job apps in India", "/best/job-apps-india/"), ("Remote job sites", "/best/remote-job-sites/"), ("All lists →", "/best/")]),
+    ("Company", [("About us", "/about/"), ("Wall of love", "/love/"), ("Our mission", "/mission/"), ("Blog", "/blog/"), ("Tinder for jobs", "/tinder-for-jobs/"), ("Become a partner", "/partners/join/"), ("WhatsApp", "/whatsapp/"), ("Instagram", "https://www.instagram.com/irisjobs.live/"), ("X", "https://x.com/irisjobslive"), ("LinkedIn", "https://www.linkedin.com/company/tryiris/about/")]),
 ]
 
 
 def _link(label, href):
     ext = href.startswith("http") and "irisjobs.live" not in href
     attrs = ' target="_blank" rel="noopener"' if ext else ""
-    return f'<a href="{href}"{attrs}>{label}</a>'
+    cls = ' class="sf-more"' if label.endswith('→') else ''
+    return f'<a href="{href}"{attrs}{cls}>{label}</a>'
 
 
 FOOTER = '<footer class="sf"><div class="sf-cols">' + "".join(
@@ -44,5 +46,5 @@ FOOTER = '<footer class="sf"><div class="sf-cols">' + "".join(
   <div class="sf-bar"><span>© <span id="year" class="year">2026</span> Iris</span><nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
 </footer>"""
 
-HEAD_ASSETS = '<link rel="stylesheet" href="/media/site.css?v=1">'
+HEAD_ASSETS = '<link rel="stylesheet" href="/media/site.css?v=2">'
 BODY_SCRIPTS = '<script src="/media/lenis.min.js" defer></script><script src="/media/site.js?v=1" defer></script><script src="/media/notify.js?v=1" defer></script>'

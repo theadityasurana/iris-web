@@ -28,5 +28,8 @@ html.lenis, html.lenis body { height: auto; }
 .sf-bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; max-width: 1180px; margin: 0 auto; padding: 22px 24px calc(26px + env(safe-area-inset-bottom)); font-size: .86rem; color: #9a90b8; }
 .sf-bar nav { display: flex; gap: 20px; }
 .sf-bar a:hover { color: #fff; }
-@media (min-width: 760px) { .sf-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .sf-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .sf-cols { grid-template-columns: .8fr 1.1fr 1fr 1.2fr .8fr; } }
+.sf-cols a.sf-more { margin-top: 4px; color: #f3c98b; }
+.sf-cols a.sf-more:hover { color: #ffe2b5; }
 @media (prefers-reduced-motion: reduce) { .sf-charm { animation: none; } }
