@@ -1,3 +1,3 @@
-import { cityPage } from '../_lib/city-jobs.js';
+import { cityHub } from '../_lib/city-jobs.js';
 
-export const onRequestGet = cityPage('mumbai');
+export const onRequestGet = cityHub('mumbai');
