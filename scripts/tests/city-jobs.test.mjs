@@ -64,14 +64,15 @@ test('totals: fields add up, companies and recent jobs are counted', () => {
   assert.deepEqual(t.top[0], { name: 'Rubrik', jobs: 2 });
 });
 
-test('the hub shows totals, every field, browse-all and no city pills or dates', () => {
+test('the hub shows totals, every field, browse-all and city links only in the footer, no dates', () => {
   const html = renderHub('bangalore', stats, [row()]);
   assert.ok(html.includes('3,444 open jobs'));
   assert.ok(html.includes('Browse all 3,444 jobs in Bangalore'));
   for (const key of Object.keys(FIELDS)) assert.ok(html.includes(`href="/bangalore/${key}/"`), key);
   assert.ok(html.includes('Get an AI to apply for you'));
   assert.ok(html.includes('<svg class="art"'));
-  assert.ok(!html.includes('href="/hyderabad/"'));
+  assert.ok(!html.split('<footer>')[0].includes('href="/hyderabad/"'));
+  assert.ok(html.split('<footer>')[1].includes('href="/hyderabad/"'));
   assert.ok(!html.includes('Added '));
 });
 

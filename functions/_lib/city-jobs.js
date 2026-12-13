@@ -181,7 +181,8 @@ h3{font-family:var(--serif);font-weight:500;font-size:1.4rem;line-height:1.2;ove
 .pager{display:flex;justify-content:center;gap:12px;margin-top:32px}
 .empty{color:var(--muted)}
 footer{margin-top:64px;padding:24px 20px 32px;border-top:1px solid var(--line);text-align:center;font-size:.85rem;color:var(--muted)}
-footer a{margin:0 8px;color:var(--ink-2)}
+footer a{display:inline-block;margin:2px 8px;color:var(--ink-2)}
+footer p{margin-bottom:10px}
 @media(min-width:900px){.hero{grid-template-columns:1.05fr .95fr}}
 @media(max-width:560px){.nav .pill{font-size:.82rem;min-height:40px;padding:6px 14px}.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}`;
@@ -220,7 +221,7 @@ function shell(canonicalPath, title, description, body) {
 ${body}
 <section class="cta"><h2>Stop filling in the same form</h2><p>Swipe right on a job and Iris fills in and submits the application with your resume.</p>${APPLY}</section>
 </main>
-<footer><a href="/jobs/">Search all jobs</a><a href="/job-lists/">Free job lists</a><a href="/blog/">Blog</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></footer>
+<footer><p>${Object.entries(CITIES).map(([k, c]) => `<a href="/${k}/">Jobs in ${esc(c.name)}</a>`).join('')}</p><a href="/jobs/">Search all jobs</a><a href="/job-lists/">Free job lists</a><a href="/blog/">Blog</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></footer>
 </body>
 </html>`;
 }
@@ -299,7 +300,7 @@ const busy = e => {
 
 export const cityHub = slug => async ({ waitUntil }) => {
   try {
-    return await cached(`/${slug}/?v=3`, CACHE_SECONDS, waitUntil, async () => {
+    return await cached(`/${slug}/?v=4`, CACHE_SECONDS, waitUntil, async () => {
       const [stats, latest] = await Promise.all([
         cached(`/__stats/${slug}`, STATS_SECONDS, waitUntil, async () => JSON.stringify(await loadStats(slug)), 'application/json')
           .then(r => r.json()).catch(e => (console.error('city totals failed', slug, e), null)),
