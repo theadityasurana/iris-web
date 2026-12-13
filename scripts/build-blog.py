@@ -553,6 +553,8 @@ def write_discovery_files(posts):
     today = dt.date.today().isoformat()
     urls = [(SITE + "/", today), (SITE + "/blog/", max(p["updated"] for p in posts)), (SITE + AUTHOR_URL, today), (SITE + "/credits/", today), (SITE + "/jobs/", today), (SITE + "/tinder-for-jobs/", today), (SITE + "/love/", today), (SITE + "/about/", today), (SITE + "/mission/", today), (SITE + "/whatsapp/", today), (SITE + "/job-lists/", today), (SITE + "/privacy/", today), (SITE + "/terms/", today)]
     urls += [(f"{SITE}/blog/{p['slug']}/", p["updated"]) for p in posts]
+    # Live city job pages, rendered by functions/_lib/city-jobs.js.
+    urls += [(f"{SITE}/{c}/", today) for c in ("bangalore", "hyderabad", "delhi-ncr", "mumbai", "pune", "usa")]
     for sect in ("compare", "alternatives", "best"):
         for f in sorted((pub / sect).rglob("index.html")):
             urls.append((f"{SITE}/{f.parent.relative_to(pub).as_posix()}/", today))
