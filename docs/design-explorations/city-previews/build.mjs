@@ -61,7 +61,19 @@ ${brand(64, 56, '#fff4dd')}
 ${art(slug, 500, 110, 1.18, '#fff4dd', '#fff4dd')}`),
 }
 
+// The published design: city, landmark and the home page's headline.
+const published = (slug, c) => svg(`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6dffb"/><stop offset=".75" stop-color="#f8f5ef"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#g)"/>${brand(56, 40, '#23201b')}
+<text x="1144" y="76" text-anchor="end" ${SANS} font-size="23" fill="#797366">irisjobs.live/${slug}</text>
+<text x="56" y="194" ${SERIF} font-size="76" fill="#23201b">Jobs in ${c.name}</text>
+<text x="58" y="284" ${SERIF} font-size="38" fill="#23201b">Be the first to apply to every</text>
+<text x="58" y="332" ${SERIF} font-size="38" fill="#23201b">job that fits you. <tspan font-style="italic" fill="#5536c4">Hands off.</tspan></text>
+<text x="58" y="420" ${SANS} font-size="24" fill="#4e4a41">Iris watches 14,400+ companies’ career pages</text>
+<text x="58" y="456" ${SANS} font-size="24" fill="#4e4a41">and sends a tailored résumé when a role that</text>
+<text x="58" y="492" ${SANS} font-size="24" fill="#4e4a41">fits you goes up.</text>
+${art(slug, 600, 220, 0.98, '#23201b', '#5536c4')}`)
+
 for (const [slug, c] of Object.entries(CITIES)) {
-  await sharp(Buffer.from(STYLES['a-drawing'](slug, c, null))).jpeg({ quality: 88 }).toFile(`${OUT}/${slug}.jpg`)
+  await sharp(Buffer.from(published(slug, c))).jpeg({ quality: 88 }).toFile(`${OUT}/${slug}.jpg`)
 }
 console.log(fs.readdirSync(OUT).join(' '))

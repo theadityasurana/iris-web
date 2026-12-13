@@ -105,7 +105,7 @@ async function loadStats(slug) {
   return tally(rows);
 }
 
-export const previewImage = slug => `https://irisjobs.live/media/city/${slug}.jpg?v=1`;
+export const previewImage = slug => `https://irisjobs.live/media/city/${slug}.jpg?v=2`;
 
 /** Newest jobs, at most one per company, so one employer cannot fill the hub. */
 export function oneEach(rows, max) {
@@ -305,7 +305,7 @@ const busy = e => {
 
 export const cityHub = slug => async ({ waitUntil }) => {
   try {
-    return await cached(`/${slug}/?v=5`, CACHE_SECONDS, waitUntil, async () => {
+    return await cached(`/${slug}/?v=6`, CACHE_SECONDS, waitUntil, async () => {
       const [stats, latest] = await Promise.all([
         cached(`/__stats/${slug}`, STATS_SECONDS, waitUntil, async () => JSON.stringify(await loadStats(slug)), 'application/json')
           .then(r => r.json()).catch(e => (console.error('city totals failed', slug, e), null)),

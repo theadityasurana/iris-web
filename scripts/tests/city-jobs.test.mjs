@@ -108,6 +108,6 @@ test('page numbers are clamped, and one company cannot fill the hub', () => {
 });
 
 test('each city has its own share image', () => {
-  assert.ok(previewImage('pune').endsWith('/media/city/pune.jpg?v=1'));
+  assert.ok(previewImage('pune').endsWith('/media/city/pune.jpg?v=2'));
   assert.ok(renderHub('mumbai', null, []).includes('property="og:image" content="https://irisjobs.live/media/city/mumbai.jpg'));
 });
