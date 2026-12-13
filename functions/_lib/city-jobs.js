@@ -299,11 +299,11 @@ const busy = e => {
 
 export const cityHub = slug => async ({ waitUntil }) => {
   try {
-    return await cached(`/${slug}/?v=2`, CACHE_SECONDS, waitUntil, async () => {
+    return await cached(`/${slug}/?v=3`, CACHE_SECONDS, waitUntil, async () => {
       const [stats, latest] = await Promise.all([
         cached(`/__stats/${slug}`, STATS_SECONDS, waitUntil, async () => JSON.stringify(await loadStats(slug)), 'application/json')
           .then(r => r.json()).catch(e => (console.error('city totals failed', slug, e), null)),
-        get(jobsUrl(slug)).then(r => r.json()),
+        get(jobsUrl(slug, 0, 500)).then(r => r.json()),
       ]);
       return renderHub(slug, stats, oneEach(latest, 9));
     });
