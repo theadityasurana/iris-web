@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CITIES, jobsUrl, listRows, oneEach, pageNumber, renderHub, renderList, tally } from '../../functions/_lib/city-jobs.js';
+import { CITIES, jobsUrl, listRows, oneEach, pageNumber, previewImage, renderHub, renderList, tally } from '../../functions/_lib/city-jobs.js';
 import { FIELDS, fieldOf } from '../../functions/_lib/city-categories.js';
 
 const row = (over = {}) => ({
@@ -105,4 +105,9 @@ test('page numbers are clamped, and one company cannot fill the hub', () => {
   assert.equal(n('?page=-4'), 1);
   assert.equal(n('?page=9999'), 100);
   assert.equal(oneEach([row(), row(), row({ company_name: 'Acme' })], 9).length, 2);
+});
+
+test('each city has its own share image', () => {
+  assert.ok(previewImage('pune').endsWith('/media/city/pune.jpg?v=1'));
+  assert.ok(renderHub('mumbai', null, []).includes('property="og:image" content="https://irisjobs.live/media/city/mumbai.jpg'));
 });

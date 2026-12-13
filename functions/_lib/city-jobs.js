@@ -105,6 +105,8 @@ async function loadStats(slug) {
   return tally(rows);
 }
 
+export const previewImage = slug => `https://irisjobs.live/media/city/${slug}.jpg?v=1`;
+
 /** Newest jobs, at most one per company, so one employer cannot fill the hub. */
 export function oneEach(rows, max) {
   const seen = new Set();
@@ -189,7 +191,7 @@ footer p{margin-bottom:10px}
 
 const APPLY = '<a class="pill" href="/app/sign-up">Get an AI to apply for you</a>';
 
-function shell(canonicalPath, title, description, body) {
+function shell(canonicalPath, title, description, body, image) {
   const canonical = `https://irisjobs.live${canonicalPath}`;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -206,7 +208,10 @@ function shell(canonicalPath, title, description, body) {
 <meta property="og:site_name" content="Iris">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="https://irisjobs.live/media/iris-og.jpg?v=6">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -258,7 +263,7 @@ ${top}
 <h2>Just added</h2>
 ${latest.length ? `<ul class="grid jobs">${latest.map(jobItem).join('\n')}</ul>` : '<p class="empty">No open jobs here right now.</p>'}`;
   const description = `${total ? `${total}open jobs` : 'Open jobs'} in ${city.name} from company career pages, sorted by field. Pick one and let Iris apply for you.`;
-  return shell(`/${slug}/`, `Jobs in ${city.name} | Iris`, description, body);
+  return shell(`/${slug}/`, `Jobs in ${city.name} | Iris`, description, body, previewImage(slug));
 }
 
 export function renderList(slug, field, rows, page) {
@@ -275,7 +280,7 @@ export function renderList(slug, field, rows, page) {
 ${jobs.length ? `<ul class="grid jobs">${jobs.map(jobItem).join('\n')}</ul>` : '<p class="empty">No open jobs here right now.</p>'}
 <div class="pager">${page > 1 ? `<a class="pill" href="${listPath(slug, field, page - 1)}">Newer jobs</a>` : ''}${hasNext ? `<a class="pill" href="${listPath(slug, field, page + 1)}">Older jobs</a>` : ''}</div>`;
   const paged = page > 1 ? `, page ${page}` : '';
-  return shell(listPath(slug, field, page), `${heading}${paged} | Iris`, `${heading}, newest first, from company career pages. Pick one and let Iris apply for you.`, body);
+  return shell(listPath(slug, field, page), `${heading}${paged} | Iris`, `${heading}, newest first, from company career pages. Pick one and let Iris apply for you.`, body, previewImage(slug));
 }
 
 const respond = (body, status, cacheControl, type = 'text/html; charset=utf-8') => new Response(body, {
@@ -300,7 +305,7 @@ const busy = e => {
 
 export const cityHub = slug => async ({ waitUntil }) => {
   try {
-    return await cached(`/${slug}/?v=4`, CACHE_SECONDS, waitUntil, async () => {
+    return await cached(`/${slug}/?v=5`, CACHE_SECONDS, waitUntil, async () => {
       const [stats, latest] = await Promise.all([
         cached(`/__stats/${slug}`, STATS_SECONDS, waitUntil, async () => JSON.stringify(await loadStats(slug)), 'application/json')
           .then(r => r.json()).catch(e => (console.error('city totals failed', slug, e), null)),
