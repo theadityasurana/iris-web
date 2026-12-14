@@ -32,7 +32,7 @@ export default function InboxSettingsPage() {
 
   return (
     <div className="page narrow">
-      <button className="crumb" onClick={() => navigate('/app/settings')}><ChevronLeft size={16} />Settings</button>
+      <button className="crumb" onClick={() => navigate('/app/profile#answers')}><ChevronLeft size={16} />Profile</button>
       <div className="page-head"><h1 className="t-title">Inbox Settings</h1></div>
 
       <div className="card pad" style={{ marginBottom: 16 }}>

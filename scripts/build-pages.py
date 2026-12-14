@@ -151,7 +151,7 @@ a.post:hover { transform: translateY(-3px) rotate(0deg); box-shadow: inset 0 0 0
     {shots}
     <div class="post invite"><h3>Landed an interview with Iris?</h3><p>Post about it and tag us, and we’ll add you to the wall.</p><a class="pill" href="{tweet}" target="_blank" rel="noopener">Share on X</a></div>
     <div class="post invite"><h3>Using Iris on your phone?</h3><p>A short review helps other job seekers find it.</p><a class="pill light" href="{PLAY_STORE}" target="_blank" rel="noopener">Review on Google Play</a></div>
-    <div class="post invite"><h3>Got a story to tell?</h3><p>We’d love to hear how your search is going, good or bad.</p><a class="pill light" href="mailto:support@nextquark.com?subject=My%20Iris%20story">Email us</a></div>
+    <div class="post invite"><h3>Got a story to tell?</h3><p>We’d love to hear how your search is going, good or bad.</p><a class="pill light" href="mailto:Aditya@nextquark.in?subject=My%20Iris%20story">Email us</a></div>
   </section>
   <section class="nums" aria-label="Iris in numbers">
     <div><b>140K+</b><span>swipes since March 2026</span></div>

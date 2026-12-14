@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, CreditCard, SquarePlus, Eye, EyeOff, LogOut, Mail, Moon, SlidersHorizontal, Smartphone, Sun, Trash2, User, WandSparkles, type LucideIcon } from 'lucide-react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Check, SquarePlus, Eye, EyeOff, LogOut, Mail, Moon, Smartphone, Sun, Trash2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useFreeSwipes, useEntitlements, useSubscription, useTransactions } from '@web/lib/queries';
 import { useCredits, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
@@ -8,17 +8,10 @@ import { ConfirmModal } from '@web/ui/Modal';
 import { InstallSheet } from '@web/ui/InstallSheet';
 import { useInstall } from '@web/lib/pwa';
 import { useToast } from '@web/ui/Toast';
-import { Avatar, formatDate } from '@web/ui/bits';
+import { formatDate } from '@web/ui/bits';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { PushSettings } from '@web/ui/PushSettings';
 
-type Sec = 'personal' | 'apply-settings' | 'job-preferences' | 'billing';
-const NAV: { key: Sec; label: string; icon: LucideIcon }[] = [
-  { key: 'personal', label: 'Personal', icon: User },
-  { key: 'apply-settings', label: 'Apply settings', icon: WandSparkles },
-  { key: 'job-preferences', label: 'Job preferences', icon: SlidersHorizontal },
-  { key: 'billing', label: 'Billing & usage', icon: CreditCard },
-];
 const STYLES = [
   { value: 'off', label: 'Off', note: 'Sends your resume exactly as uploaded.' },
   { value: 'honest', label: 'Honest', note: 'Reorders and emphasises the experience relevant to each job.' },
@@ -39,8 +32,9 @@ function useTheme() {
   return [theme, setTheme] as const;
 }
 
-function Personal() {
-  const { profile, email, logout, deleteAccount } = useAuth();
+/** Appearance, notifications, the app, and leaving: the last block of the Profile page. */
+export function AccountPrefs() {
+  const { logout, deleteAccount } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const [theme, setTheme] = useTheme();
@@ -56,16 +50,7 @@ function Personal() {
   };
   return (
     <>
-      <div className="row gap-16" style={{ marginBottom: 20 }}>
-        <Avatar src={profile?.avatar} name={profile?.name} size="lg" />
-        <div className="grow"><div className="t-overline muted">Full name</div><div className="t-sub" style={{ marginTop: 4 }}>{profile?.name}</div></div>
-        <Link to="/app/profile/edit/basic-info" className="btn outline sm">Edit</Link>
-      </div>
-      <div className="t-overline muted">Login email</div>
-      <p style={{ marginTop: 4 }}>{email}</p>
-      <p className="t-caption muted">The address you sign in with.</p>
-
-      <section className="p-card" style={{ marginTop: 24 }}>
+      <section className="p-card">
         <h3 className="p-card-title">Appearance</h3>
         <div className="segmented" role="group" aria-label="Theme" style={{ marginTop: 12 }}>
           <button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')}><Sun size={14} />Light</button>
@@ -82,12 +67,14 @@ function Personal() {
           <a className="btn outline sm" href="https://play.google.com/store/apps/details?id=app.rork.hireswipe_v3_clone_ceuofke" target="_blank" rel="noopener"><Smartphone />Google Play</a>
         </div>
       </section>
-      <p className="t-caption muted" style={{ marginTop: 20 }}>
-        <a className="link" href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a className="link" href="/terms/" target="_blank" rel="noopener">Terms</a> · <a className="link" href="mailto:support@nextquark.com">support@nextquark.com</a>
+      <section className="p-card" style={{ marginTop: 16 }}>
+      <p className="t-caption muted">
+        <a className="link" href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a className="link" href="/terms/" target="_blank" rel="noopener">Terms</a> · <a className="link" href="mailto:Aditya@nextquark.in">Aditya@nextquark.in</a>
       </p>
       <ConfirmModal open={confirm} onClose={() => setConfirm(false)} onConfirm={remove} busy={deleting} danger title="Delete your account?" confirmLabel="Delete everything" body="This permanently deletes your Iris account and data on the web and in the app. It can't be undone." />
       <InstallSheet open={installOpen} onClose={() => setInstallOpen(false)} />
       <AccountActions onDelete={() => setConfirm(true)} logout={logout} />
+      </section>
     </>
   );
 }
@@ -103,7 +90,7 @@ function AccountActions({ onDelete, logout }: { onDelete: () => void; logout: ()
   );
 }
 
-function ApplySettings() {
+export function ApplySettings() {
   const { profileRow, userId, saveProfile, refetchProfile } = useAuth();
   const toast = useToast();
   const [level, setLevel] = useState<string>(profileRow?.resume_optimization_level ?? 'honest');
@@ -117,12 +104,14 @@ function ApplySettings() {
   const password: string = profileRow?.application_password ?? '';
   return (
     <>
+      <section className="p-card">
       <div className="t-overline muted">Apply style</div>
       <div className="style-switch" role="group" aria-label="Apply style">
         {STYLES.map(s => <button key={s.value} className={level === s.value ? 'on' : ''} aria-pressed={level === s.value} onClick={() => pick(s.value)}>{s.label}</button>)}
       </div>
       <p className="t-callout soft" style={{ marginTop: 8 }}>{STYLES.find(s => s.value === level)?.note}</p>
-      <section className="p-card" style={{ marginTop: 24 }}>
+      </section>
+      <section className="p-card" style={{ marginTop: 16 }}>
         <div className="t-overline muted">Apply email</div>
         <p className="mono-accent">{email}</p>
         <p className="t-callout muted">Applications go out from this address, and replies land in your Inbox.</p>
@@ -142,39 +131,26 @@ function ApplySettings() {
   );
 }
 
-function JobPreferences() {
-  const { profile } = useAuth();
-  const Chips = ({ label, items, to }: { label: string; items?: string[]; to: string }) => (
-    <div className="pref-row">
-      <div className="row between"><span className="t-overline muted">{label}</span><Link to={to} className="t-caption link">Edit</Link></div>
-      <div className="chips" style={{ marginTop: 8 }}>{items?.length ? items.map(i => <span key={i} className="chip static">{i}</span>) : <em className="t-callout muted">Not set</em>}</div>
-    </div>
-  );
+export function HowWeMatch() {
   return (
-    <>
-      <section className="p-card">
-        <div className="t-overline muted">How we match</div>
-        <dl className="match-list">
-          <div><dt>Title</dt><dd>how close the role is to your targets</dd></div>
-          <div><dt>Skills</dt><dd>how many the role asks for</dd></div>
-          <div><dt>Location</dt><dd>whether it's where you want to work</dd></div>
-          <div><dt>Experience</dt><dd>whether your years fit the band</dd></div>
-        </dl>
-        <div className="t-overline muted" style={{ marginTop: 18 }}>Score bands</div>
-        <div className="bands">
-          <div><span>97%+</span><b>Best match</b></div><div><span>93–96%</span><b>Top pick</b></div>
-          <div><span>91–92%</span><b>Strong fit</b></div><div><span>Below 91%</span><b>Worth applying</b></div>
-        </div>
-      </section>
-      <Chips label="Target titles" items={profile?.desiredRoles} to="/app/profile/edit/desiredroles" />
-      <Chips label="Locations" items={[profile?.location, ...(profile?.preferredCities ?? [])].filter((x): x is string => !!x)} to="/app/profile/edit/preferredcities" />
-      <Chips label="Work mode" items={profile?.workModePreferences} to="/app/profile/edit/workmodeprefs" />
-      <Chips label="Job type" items={profile?.jobPreferences} to="/app/profile/edit/jobtypeprefs" />
-    </>
+    <section className="p-card">
+      <div className="t-overline muted">How we match</div>
+      <dl className="match-list">
+        <div><dt>Title</dt><dd>how close the role is to your targets</dd></div>
+        <div><dt>Skills</dt><dd>how many the role asks for</dd></div>
+        <div><dt>Location</dt><dd>whether it's where you want to work</dd></div>
+        <div><dt>Experience</dt><dd>whether your years fit the band</dd></div>
+      </dl>
+      <div className="t-overline muted" style={{ marginTop: 18 }}>Score bands</div>
+      <div className="bands">
+        <div><span>97%+</span><b>Best match</b></div><div><span>93–96%</span><b>Top pick</b></div>
+        <div><span>91–92%</span><b>Strong fit</b></div><div><span>Below 91%</span><b>Worth applying</b></div>
+      </div>
+    </section>
   );
 }
 
-function Billing() {
+export function Billing() {
   const { data: sub } = useSubscription();
   const ent = useEntitlements();
   const { data: free } = useFreeSwipes();
@@ -232,35 +208,10 @@ function Billing() {
   );
 }
 
-const TITLES: Record<Sec, [string, string]> = {
-  personal: ['Personal', 'Your own details.'],
-  'apply-settings': ['Apply settings', 'How Iris applies on your behalf.'],
-  'job-preferences': ['Job preferences', 'What your feed is matched against.'],
-  billing: ['Billing & usage', 'What you have used this cycle, and your plan.'],
-};
+/** Account is part of Profile now; old links land on the matching block. */
+const MOVED: Record<string, string> = { personal: 'account', 'apply-settings': 'answers', 'job-preferences': 'chasing', billing: 'billing' };
 
 export default function Settings() {
-  const [params, setParams] = useSearchParams();
-  const raw = params.get('s');
-  const sec: Sec = NAV.some(n => n.key === raw) ? (raw as Sec) : 'personal';
-  return (
-    <div className="page">
-      <div className="page-head"><div><h1 className="t-title">Account</h1><p>The complete record of every setting on your account.</p></div></div>
-      <div className="account-layout">
-        <nav className="account-nav" aria-label="Account sections">
-          {NAV.map(({ key, label, icon: Icon }) => (
-            <button key={key} className={`nav-item ${sec === key ? 'active' : ''}`} aria-current={sec === key ? 'page' : undefined} onClick={() => setParams({ s: key }, { replace: true })}><Icon size={17} />{label}</button>
-          ))}
-        </nav>
-        <div className="account-body">
-          <h2 className="t-heading">{TITLES[sec][0]}</h2>
-          <p className="t-callout soft" style={{ margin: '2px 0 20px' }}>{TITLES[sec][1]}</p>
-          {sec === 'personal' && <Personal />}
-          {sec === 'apply-settings' && <ApplySettings />}
-          {sec === 'job-preferences' && <JobPreferences />}
-          {sec === 'billing' && <Billing />}
-        </div>
-      </div>
-    </div>
-  );
+  const [params] = useSearchParams();
+  return <Navigate to={`/app/profile#${MOVED[params.get('s') ?? ''] ?? 'account'}`} replace />;
 }

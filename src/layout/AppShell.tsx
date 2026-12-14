@@ -3,8 +3,8 @@ import { isPhone, isStandalone, promptInstall, useInstall } from '@web/lib/pwa';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
-  Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, Settings, LifeBuoy, Gift,
-  PanelLeft, ChevronLeft, ChevronRight, ClipboardList, Menu, X, LogOut, Compass, Plug, FileText,
+  Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, LifeBuoy, Gift,
+  PanelLeft, ClipboardList, Menu, X, LogOut, Compass, Plug, FileText,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useUnreadMail } from '@web/lib/queries';
@@ -24,6 +24,7 @@ const WORK: NavEntry[] = [
   { to: '/app/applications', label: 'Applications', icon: ClipboardList },
   { to: '/app/inbox', label: 'Inbox', icon: Mail, badge: 'mail' },
   { to: '/app/iris', label: 'Iris auto-apply', icon: Sparkles },
+  { to: '/app/plans', label: 'Plans', icon: CreditCard },
 ];
 const YOU: NavEntry[] = [
   { to: '/app/profile', label: 'Profile', icon: User },
@@ -32,8 +33,6 @@ const YOU: NavEntry[] = [
   { to: '/app/integrations', label: 'Integrations', icon: Plug },
 ];
 const ACCOUNT: NavEntry[] = [
-  { to: '/app/settings', label: 'Account', icon: Settings },
-  { to: '/app/plans', label: 'Plans', icon: CreditCard },
   { to: '/app/free-credits', label: 'Free credits', icon: Gift },
   { to: '/app/help', label: 'Help', icon: LifeBuoy },
 ];
@@ -56,7 +55,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/resumes/, 'Resume manager'],
   [/^\/app\/profile/, 'Profile'],
   [/^\/app\/saved/, 'Saved jobs'],
-  [/^\/app\/settings/, 'Account'],
+  [/^\/app\/settings/, 'Settings'],
   [/^\/app\/plans/, 'Plans'],
   [/^\/app\/free-credits/, 'Free credits'],
   [/^\/app\/earn/, 'Earn money'],
@@ -245,10 +244,6 @@ export function AppShell() {
           <hr className="nav-rule" />
           <NavItems items={ACCOUNT} unread={unread} />
           <ThemeAndSignOut theme={theme} onToggle={toggleTheme} onSignOut={signOut} busy={signingOut} />
-          <button className="nav-item" onClick={toggleCollapsed} title={collapsed ? 'Expand' : 'Collapse'}>
-            {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
-            <span className="nav-text">Collapse</span>
-          </button>
           <Link to="/app/profile" className="me" title={profile?.name || 'Your profile'}>
             <Avatar src={profile?.avatar} name={profile?.name} />
             <span className="nav-text ellipsis">{profile?.name || 'Your profile'}</span>
@@ -285,7 +280,7 @@ export function AppShell() {
         <div className="more-sheet-wrap" onClick={() => setMoreOpen(false)}>
           <div className="more-sheet" onClick={e => e.stopPropagation()}>
             <EarnNav source="more-sheet" onNavigate={() => setMoreOpen(false)} />
-            <NavItems items={[WORK[2], WORK[4], WORK[6], ...YOU, ...ACCOUNT]} unread={unread} onNavigate={() => setMoreOpen(false)} />
+            <NavItems items={[WORK[2], WORK[5], WORK[6], ...YOU, ...ACCOUNT]} unread={unread} onNavigate={() => setMoreOpen(false)} />
             <hr className="nav-rule" />
             <ThemeAndSignOut theme={theme} onToggle={toggleTheme} onSignOut={signOut} busy={signingOut} />
             <GetTheApp />

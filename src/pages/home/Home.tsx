@@ -1,15 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Inbox as InboxIcon, Search, ClipboardList, RotateCcw, WifiOff } from 'lucide-react';
+import { ArrowRight, ChevronDown, Inbox as InboxIcon, Search, RotateCcw, WifiOff } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
-import { useApplications } from '@web/lib/queries';
 import { useToast } from '@web/ui/Toast';
-import { CompanyLogo, Empty, SkeletonList, StatusBadge, timeAgo } from '@web/ui/bits';
+import { CompanyLogo, Empty } from '@web/ui/bits';
 import type { Job } from '@/types';
 import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, JobTile, JobTileSkeleton, type ApplyPhase } from '@web/pages/jobs/JobParts';
 import { EMPTY_FILTERS, useFeed } from '@web/pages/jobs/useFeed';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
-import { TimeSaved } from '@web/ui/TimeSaved';
 import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { appliedMessage, FreeMeter, useIsFreeUser } from '@web/ui/QueueUpsell';
 import { LifetimeBadge } from '@web/pages/plans/PlanAddons';
@@ -29,9 +27,7 @@ export default function Home() {
   const toast = useToast();
   const feed = useFeed(profile, swipedJobIds, NO_TAGS, EMPTY_FILTERS);
   const actions = useJobActions();
-  const apps = useApplications();
   const freeUser = useIsFreeUser();
-  const [q, setQ] = useState('');
 
   // Tiles flipping to the "AI is applying" face, by job id.
   const [applying, setApplying] = useState<Record<string, Exclude<ApplyPhase, null>>>({});
@@ -66,10 +62,6 @@ export default function Home() {
   const roles = profile?.desiredRoles ?? [];
   const goal = GOAL_LABEL[onboardingData.goal] ?? null;
   const firstName = (profile?.name || '').split(' ')[0];
-  const recent = useMemo(() => {
-    const ql = q.trim().toLowerCase();
-    return (apps.data ?? []).filter(a => !ql || `${a.job.companyName} ${a.job.jobTitle}`.toLowerCase().includes(ql)).slice(0, 5);
-  }, [apps.data, q]);
   const shown = feed.visible.slice(0, VISIBLE);
   const isFree = freeUser;
   const behind = feed.visible.slice(VISIBLE);
@@ -105,7 +97,7 @@ export default function Home() {
         <span className="t-overline muted">What jobs</span>
         <Link to="/app/profile" className="chip">{roles[0] ?? 'Add target roles'}{roles.length > 1 && ` +${roles.length - 1}`}</Link>
         {profile?.location && <Link to="/app/profile" className="chip">{profile.location}</Link>}
-        <Link to="/app/settings?s=job-preferences" className="chip">Preferences<ChevronDown size={14} /></Link>
+        <Link to="/app/profile#chasing" className="chip">Preferences<ChevronDown size={14} /></Link>
       </div>
 
       <section className="home-section">
@@ -147,31 +139,6 @@ export default function Home() {
         ) : (
           <div className="card"><Empty icon={InboxIcon} title="You're all caught up" body="New roles are added through the day. Check back soon." /></div>
         )}
-      </section>
-
-      <hr className="dash-rule" />
-
-      <section className="home-section">
-        <div className="section-title">
-          <h2 className="t-title">Applications</h2>
-          <div className="row gap-12">
-            <div className="input-wrap home-search"><Search /><input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder="Company or role" aria-label="Search applications" /></div>
-            <Link to="/app/applications" className="link t-callout">See all</Link>
-          </div>
-        </div>
-        <TimeSaved />
-        <div className="card table-card">
-          {apps.isLoading ? <SkeletonList n={4} /> : recent.length === 0 ? (
-            <Empty icon={ClipboardList} title={q ? 'No matches' : 'No applications yet'} body={q ? undefined : 'Apply to a job above and it shows up here.'} />
-          ) : recent.map(a => (
-            <Link key={a.id} to={`/app/applications/${a.id}`} className="app-row">
-              <CompanyLogo name={a.job.companyName} url={a.job.companyLogo} size="sm" />
-              <div className="grow"><div className="ellipsis" style={{ fontWeight: 500 }}>{a.job.jobTitle}</div><div className="t-caption muted ellipsis">{a.job.companyName}</div></div>
-              <StatusBadge status={a.status} />
-              <time className="t-caption muted app-when">{timeAgo(a.appliedDate)}</time>
-            </Link>
-          ))}
-        </div>
       </section>
 
     </div>

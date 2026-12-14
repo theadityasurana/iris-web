@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Camera, ExternalLink, FileText, Pencil } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Avatar, formatDate } from '@web/ui/bits';
+import { AccountPrefs, ApplySettings, Billing, HowWeMatch } from '@web/pages/settings/Settings';
 
 const SECTIONS = [
   { id: 'chasing', label: "What you're chasing" },
   { id: 'gave', label: 'What you gave us' },
   { id: 'answers', label: 'How we answer on your behalf' },
+  { id: 'billing', label: 'Plan and billing' },
+  { id: 'account', label: 'Account' },
 ];
-const OPT_LABEL: Record<string, string> = { off: 'Off', honest: 'Honest', aggressive: 'Aggressive' };
 
 function Card({ title, sub, edit, children, id }: { title: string; sub?: string; edit?: string; children: ReactNode; id?: string }) {
   return (
@@ -51,6 +53,15 @@ export default function Profile() {
     return () => obs.disconnect();
   }, []);
 
+  // Jump to the block named in the address, after the shell's own scroll-to-top on a page change.
+  const { hash } = useLocation();
+  const ready = !!profile;
+  useEffect(() => {
+    if (!ready || !hash) return;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 60);
+    return () => clearTimeout(t);
+  }, [hash, ready]);
+
   if (!profile) return null;
   const onAvatar = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -84,7 +95,7 @@ export default function Profile() {
       </section>
 
       <div className="p-lead">
-        <p className="soft">Your profile is what Iris knows about you, and how it applies on your behalf.</p>
+        <p className="soft">Your profile is what Iris knows about you, how it applies on your behalf, and your account.</p>
         <Link to="/app/resumes" className="btn"><FileText />Import from resume</Link>
       </div>
 
@@ -105,6 +116,7 @@ export default function Profile() {
                 <Fact label="Job type" chips={profile.jobPreferences} />
               </div>
             </Card>
+            <div style={{ marginTop: 16 }}><HowWeMatch /></div>
           </div>
 
           <div id="gave" className="p-group">
@@ -171,13 +183,22 @@ export default function Profile() {
 
           <div id="answers" className="p-group">
             <h2 className="p-group-title">How we answer on your behalf</h2>
-            <Card title="Application settings" sub="How Iris tailors and sends each application." edit="/app/settings?s=apply-settings">
-              <div className="p-facts">
-                <Fact label="Resume optimization" value={OPT_LABEL[profileRow?.resume_optimization_level ?? ''] ?? 'Honest'} />
-                <Fact label="Work authorization" value={profileRow?.work_authorization_status} />
-                <Fact label="Application email" value={profileRow?.proxy_email ?? profileRow?.email} />
-              </div>
-            </Card>
+            <ApplySettings />
+            <div style={{ marginTop: 16 }}>
+              <Card title="Work authorization" sub="Used when a form asks.">
+                <div className="p-facts"><Fact label="Status" value={profileRow?.work_authorization_status} /></div>
+              </Card>
+            </div>
+          </div>
+
+          <div id="billing" className="p-group">
+            <h2 className="p-group-title">Plan and billing</h2>
+            <Billing />
+          </div>
+
+          <div id="account" className="p-group">
+            <h2 className="p-group-title">Account</h2>
+            <AccountPrefs />
           </div>
         </div>
       </div>

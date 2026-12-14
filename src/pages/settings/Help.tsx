@@ -8,7 +8,7 @@ const FAQS = [
   { q: 'Can I use Iris on both web and mobile?', a: 'Yes. Your account syncs across the Iris web app (irisjobs.live) and the iOS/Android app. Jobs you swipe, applications, and profile data are shared.' },
   { q: 'How do I cancel my subscription?', a: 'Web subscriptions can be cancelled from the Plans page: Manage billing (Dodo Payments) or Cancel plan (Razorpay). Mobile subscriptions are managed through the App Store or Google Play. Your access continues until the end of the billing period.' },
   { q: 'What is my Iris email address?', a: 'When you complete onboarding, Iris creates a @nextquark.in proxy email for you. Recruiters who reply to your applications land in your Iris inbox. You can forward these to your personal email in Inbox Settings.' },
-  { q: 'How do I contact support?', a: 'Email support@nextquark.com. We typically respond within 24 hours on business days.' },
+  { q: 'How do I contact support?', a: 'Email Aditya@nextquark.in. We typically respond within 24 hours on business days.' },
 ];
 
 function FAQ({ q, a }: { q: string; a: string }) {
@@ -28,14 +28,14 @@ export default function Help() {
   const navigate = useNavigate();
   return (
     <div className="page narrow">
-      <button className="crumb" onClick={() => navigate('/app/settings')}><ChevronLeft size={16} />Account</button>
+      <button className="crumb" onClick={() => navigate('/app/profile')}><ChevronLeft size={16} />Profile</button>
       <div className="page-head"><h1 className="t-title">Help & FAQ</h1></div>
       <div className="card" style={{ marginBottom: 24 }}>
         {FAQS.map(f => <FAQ key={f.q} {...f} />)}
       </div>
       <div className="card pad" style={{ textAlign: 'center' }}>
         <div className="t-sub" style={{ marginBottom: 8 }}>Still need help?</div>
-        <a href="mailto:support@nextquark.com" className="btn">Email support</a>
+        <a href="mailto:Aditya@nextquark.in" className="btn">Email support</a>
       </div>
     </div>
   );
