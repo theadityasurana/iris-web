@@ -5,11 +5,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLightTheme } from '@web/lib/useLightTheme';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Banknote, Check, Globe2, GraduationCap, MapPin } from 'lucide-react';
+import { ArrowRight, Banknote, Briefcase, Check, Globe2, GraduationCap, MapPin, Users } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { CompanyLogo, formatSalary } from '@web/ui/bits';
 import { titleMatchesKeyword } from '@/lib/feed-policy';
+import { fetchJobById } from '@/lib/jobs';
+import { CardSections } from '@web/pages/jobs/JobParts';
 import type { Job } from '@/types';
 import { EMPTY_FILTERS, useFeed } from '@web/pages/jobs/useFeed';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
@@ -57,6 +59,16 @@ export default function FirstJob() {
   const job = useMemo(() => [...feed.visible].sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0))[0] ?? null, [feed.visible]);
   const more = Math.max(0, feed.visible.length - 1);
   const ready = !thinking && !!job;
+  // The feed row is light: load the whole posting for the card's details.
+  const [full, setFull] = useState<Job | null>(null);
+  useEffect(() => {
+    if (!job?.id) return;
+    let current = true;
+    fetchJobById(job.id).then(j => { if (current && j) setFull(j); }).catch(() => {});
+    return () => { current = false; };
+  }, [job?.id]);
+  const detail = job && full?.id === job.id ? { ...job, ...full, companyLogo: job.companyLogo || full.companyLogo } : job;
+  const size = detail?.companySize && !/^(null|unknown|other|not specified)$/i.test(detail.companySize) ? detail.companySize : null;
   const empty = !thinking && feed.initialLoaded && !feed.loading && !job;
 
   const why = useMemo(() => (job ? reasons(job, profile?.desiredRoles ?? [], profile?.skills ?? []) : []), [job, profile]);
@@ -100,8 +112,8 @@ export default function FirstJob() {
           {ready && job ? (
             <>
               <header>
-                <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} size="lg" />
-                <div className="grow"><b className="ellipsis">{job.companyName}</b>{job.industry && <div className="t-caption muted ellipsis">{job.industry}</div>}</div>
+                <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} size="xl" />
+                <div className="grow"><b className="ellipsis">{job.companyName}</b>{detail?.industry && <div className="t-callout muted ellipsis">{detail.industry}</div>}</div>
               </header>
               <h2 className="fj-role">{job.jobTitle}</h2>
               <dl className="fj-facts">
@@ -109,6 +121,8 @@ export default function FirstJob() {
                 <div><dt><Globe2 />Work style</dt><dd>{MODE[job.locationType] ?? 'On-site'}</dd></div>
                 {salary && <div><dt><Banknote />Salary</dt><dd>{salary}</dd></div>}
                 {exp && <div><dt><GraduationCap />Level</dt><dd>{exp}</dd></div>}
+                {detail?.employmentType && <div><dt><Briefcase />Job type</dt><dd>{detail.employmentType}</dd></div>}
+                {size && <div><dt><Users />Company size</dt><dd>{size}</dd></div>}
               </dl>
               {why.length > 0 && (
                 <div className="fj-why">
@@ -116,6 +130,7 @@ export default function FirstJob() {
                   <ul>{why.map(w => <li key={w}><span><Check size={12} /></span>{w}</li>)}</ul>
                 </div>
               )}
+              {detail && <div className="fj-more"><CardSections job={detail} /></div>}
             </>
           ) : (
             <div aria-hidden="true">

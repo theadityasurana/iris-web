@@ -115,7 +115,7 @@ function JobChips({ job }: { job: Job }) {
 }
 
 /** The written part of a card: requirements first, then skills, benefits and the role itself. */
-function CardSections({ job }: { job: Job }) {
+export function CardSections({ job }: { job: Job }) {
   const points = highlights(job);
   // Without listed requirements the bullets come from this same text, so don't print it twice.
   const about = job.requirements.length || !points.length ? wholeSentences(real(job.description)) : '';
