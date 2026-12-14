@@ -3,6 +3,7 @@ import { useLightTheme } from '@web/lib/useLightTheme';
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Logo } from '@web/ui/bits';
+import { AuthShowcase } from './AuthShowcase';
 import { useLocation } from 'react-router-dom';
 import { useAuth, APPLE_WEB_ENABLED, type OAuthProvider } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
@@ -47,7 +48,7 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
         </div>
       </div>
       <aside className="auth-aside" aria-hidden="true">
-        <video src="/media/auth-clouds.mp4" autoPlay muted loop playsInline preload="metadata" poster="/media/auth-clouds-poster.webp" />
+        <AuthShowcase />
         <div className="auth-quote">
           <p className="t-overline">One account, app and web</p>
           <p className="auth-line">Find the job. Iris handles the application.</p>
