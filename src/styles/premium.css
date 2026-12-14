@@ -199,15 +199,56 @@ em { font-style: italic; }
 .fa-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .fa-bar > span { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
 .fa-url { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; min-width: 0; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.fa-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px; }
-.fa-field label { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
-.fa-field > div { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; overflow: hidden; white-space: nowrap; transition: box-shadow 0.2s var(--ease); }
-.fa-field > div svg:last-child { margin-left: auto; flex-shrink: 0; color: var(--ok); }
-.fa-field.on > div { box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 3px var(--brand-soft); }
-.fa-resume { grid-column: 1 / -1; }
-.fa-resume:not(.filled) > div { color: var(--ink-4); }
-.fa-caret { width: 1.5px; height: 16px; background: var(--brand); animation: ia-blink 0.8s steps(2) infinite; }
-.fa-cursor { position: absolute; color: var(--brand); transition: top 0.3s linear, left 0.4s var(--ease); pointer-events: none; }
+/* The long application: a tall window the form scrolls through by itself. */
+.fa.fa-long { width: min(760px, 100%); height: min(860px, calc(100dvh - 40px)); display: flex; flex-direction: column; overflow: hidden; }
+.fa-long > * { flex-shrink: 0; }
+.fa-long .fa-browser { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.fa-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.fa-sheet { padding: 22px 24px 120px; }
+.fa-job { padding-bottom: 16px; border-bottom: 1px solid #ececf2; text-align: left; }
+.fa-job b { display: block; font-size: 22px; line-height: 1.2; color: #121217; }
+.fa-job small { display: block; margin-top: 4px; font-size: 13px; color: #6b6b76; }
+.fa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; margin-top: 18px; text-align: left; }
+.fa-unit { min-width: 0; }
+.fa-unit.wide { grid-column: 1 / -1; }
+.fa-unit label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #1f1f24; }
+.fa-input { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 9px 12px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1px #d6d6de; font-size: 14px; color: #141418; }
+.fa-input > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fa-input.area { min-height: 92px; align-items: flex-start; line-height: 1.45; }
+.fa-input.area > span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fa-input .ph { color: #9a9aa5; }
+.fa-input svg { flex: none; color: #6b6b76; }
+.fa-input.on, .fa-file.on { box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 3px var(--brand-soft); }
+.fa-caret { display: inline-block; width: 1.5px; height: 15px; margin-left: 1px; vertical-align: -2px; background: var(--brand); }
+.fa-file { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; border-radius: 9px; background: #fafafb; box-shadow: inset 0 0 0 1px #d6d6de; font-size: 14px; }
+.fa-file > svg { flex: none; color: var(--ok); }
+.fa-file b { display: block; font-size: 14px; }
+.fa-file i { display: block; max-width: 240px; height: 3px; margin-top: 6px; border-radius: 2px; background: #e7e7ee; }
+.fa-file em { display: block; height: 100%; border-radius: 2px; background: var(--ok); }
+.fa-yn { display: flex; gap: 8px; }
+.fa-yn span { width: 96px; padding: 9px 0; border-radius: 9px; box-shadow: inset 0 0 0 1px #d6d6de; text-align: center; font-size: 14px; font-weight: 600; }
+.fa-yn span.on { background: #191919; box-shadow: none; color: #fff; }
+.fa-sec { padding-top: 16px; border-top: 1px solid #ececf2; }
+.fa-sec b { display: block; font-size: 16px; color: #141418; }
+.fa-sec small { display: block; margin-top: 2px; font-size: 12.5px; color: #6b6b76; }
+.fa-check { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #3b3b44; }
+.fa-check span { flex: none; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #c9c9d3; }
+.fa-check span.on { background: #191919; box-shadow: none; color: #fff; }
+.fa-submit { padding: 13px; border-radius: 9px; background: #191919; color: #fff; text-align: center; font-size: 14.5px; font-weight: 600; }
+.fa-submit.on { box-shadow: 0 0 0 4px var(--brand-soft); }
+.fa-pill { position: absolute; right: 12px; top: 46px; display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: rgba(18, 18, 23, .92); color: #fff; font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.fa-pill small { opacity: .65; font-size: 11.5px; }
+.fa-done { position: absolute; inset: 37px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(255, 255, 255, .95); text-align: center; animation: fade .25s var(--ease); }
+.fa-done span { width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%; background: #2f7a55; color: #fff; box-shadow: 0 14px 34px rgba(47, 122, 85, .35); }
+.fa-done b { font-size: 24px; }
+.fa-done small { font-size: 14px; color: #6b6b76; }
+@media (max-width: 640px) {
+  .fa-wrap:has(.fa-long) { padding: 0; }
+  .fa.fa-long { width: 100%; height: 100dvh; max-height: none; border-radius: 0; padding: 16px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .fa-sheet { padding: 18px 14px 100px; }
+  .fa-grid { gap: 14px 10px; }
+  .fa-job b { font-size: 19px; }
+}
 .fa-progress { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .fa-progress i { display: block; height: 100%; background: var(--brand); }
 @media (max-width: 560px) { .fa { padding: 18px; } .fa-form { grid-template-columns: minmax(0, 1fr); } .fa-field:nth-child(n + 4):not(.fa-resume) { display: none; } }
