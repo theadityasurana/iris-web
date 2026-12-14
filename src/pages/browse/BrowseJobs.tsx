@@ -12,10 +12,11 @@ import { ArrowRight, Lock, MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-
 import { CompanyLogo, Empty } from '@web/ui/bits';
 import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { useAuth } from '@web/auth/AuthProvider';
-import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
+import { fetchJobsBatch, mapSupabaseJobToJob } from '@/lib/jobs';
 import { applyVisaFit } from '../jobs/visaFit';
 import { useToast } from '@web/ui/Toast';
-import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, type ApplyPhase } from '@web/pages/jobs/JobParts';
+import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, JobTile, JobTileSkeleton, type ApplyPhase } from '@web/pages/jobs/JobParts';
+import { useFullJobs } from './useFullJobs';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
 import { useLiveCount } from '@web/lib/liveStats';
 import { appliedMessage, useIsFreeUser } from '@web/ui/QueueUpsell';
@@ -33,7 +34,6 @@ const GROUPS = [
   { key: 'type', label: 'Job type', options: [['full', 'Full time'], ['part', 'Part time'], ['contract', 'Contract']] },
   { key: 'days', label: 'Posted', options: [['1', '24h'], ['7', '7d'], ['14', '14d'], ['30', '30d']] },
 ] as const;
-const TINTS = ['tint-sand', 'tint-sage', 'tint-rose', 'tint-sky', 'tint-lilac'];
 
 const atsOf = (url?: string) => {
   const u = (url || '').toLowerCase();
@@ -51,7 +51,7 @@ const toCard = (j: Job): Card => ({
   skills: j.skills ?? [], ats: atsOf(j.portalUrl),
 });
 const PERSONAL_PAGE = 24;
-/** Cards shown at a time; "Load more" reveals the next set. */
+/** Jobs shown on the home page. */
 const SHOW_STEP = 8;
 
 // ── Personal Browse cache: shows instantly, refreshes in the background ──────
@@ -80,36 +80,19 @@ async function fetchPage(qs: string): Promise<Page> {
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onApply: () => void; busy: boolean }) {
-  return (
-    <Link to={`/app/jobs/${encodeURIComponent(job.id)}`} className={`bj-card ${TINTS[index % TINTS.length]}`}>
-      <div className="bj-brand">
-        <CompanyLogo name={job.company} website={job.website} size="xl" />
-        <div className="grow"><b className="clamp-2">{job.company}</b>{job.ats && <small className="ellipsis">{job.ats}</small>}</div>
-      </div>
-      <div className="bj-top">
-        <span className="ellipsis"><MapPin size={12} />{job.location || 'Location open'}</span>
-        {job.salary && <b className="bj-pay ellipsis">{job.salary}</b>}
-      </div>
-      <h2 className="bj-title">{job.title}</h2>
-      <div className="bj-tags">
-        {job.experience && <span>{job.experience}</span>}
-        {job.type && <span>{job.type}</span>}
-        {job.skills.slice(0, 3).map(s => <span key={s}>{s}</span>)}
-      </div>
-      <div className="bj-foot">
-        <button type="button" className="btn sm bj-apply" disabled={busy} onClick={e => { e.preventDefault(); e.stopPropagation(); onApply(); }}>Apply</button>
-      </div>
-    </Link>
-  );
-}
+/** Stands in if the full details can't be loaded: the card still shows what the search returned. */
+const partial = (c: Card): Job => ({
+  ...mapSupabaseJobToJob({ id: c.id, title: c.title, company_name: c.company, company_website: c.website, location: c.location, type: c.type, experience: c.experience, salary_range: c.salary, skills: c.skills } as any),
+  skills: c.skills,
+});
 
-/** Apply from a Browse card: flip to the "AI is applying" face for ~5s, then the card leaves. */
-function useBrowseApply() {
+/** Save, pass and apply from a home card. Apply flips to the "AI is applying" face, then the card leaves. */
+function useCardActions() {
   const actions = useJobActions();
   const toast = useToast();
   const navigate = useNavigate();
   const freeUser = useIsFreeUser();
+  const { swipedJobIds } = useAuth();
   const [phase, setPhaseMap] = useState<Record<string, Exclude<ApplyPhase, null>>>({});
   const [gone, setGone] = useState<Set<string>>(() => new Set());
   const setPhase = (id: string, p: ApplyPhase) => setPhaseMap(prev => {
@@ -117,41 +100,48 @@ function useBrowseApply() {
     if (p) next[id] = p; else delete next[id];
     return next;
   });
-  const apply = async (card: Card) => {
-    if (phase[card.id]) return;
+  const hide = (id: string) => setGone(prev => new Set(prev).add(id));
+  const unhide = (id: string) => setGone(prev => { const n = new Set(prev); n.delete(id); return n; });
+  const swiped = new Set(swipedJobIds);
+  const isGone = (id: string) => gone.has(id) || (swiped.has(id) && !phase[id]);
+  const apply = async (job: Job) => {
+    if (phase[job.id]) return;
     if (!actions.hasCredits) { navigate('/app/upgrade'); return; }
-    setPhase(card.id, 'flip');
-    const pending = fetchJobById(card.id).then(j => (j ? actions.apply(j) : 'failed' as const)).catch(() => 'failed' as const);
+    setPhase(job.id, 'flip');
+    const pending = actions.apply(job).catch(() => 'failed' as const);
     await wait(APPLY_FLIP_LONG_MS);
-    setPhase(card.id, 'out');
+    setPhase(job.id, 'out');
     await wait(APPLY_OUT_MS);
-    setGone(prev => new Set(prev).add(card.id));
-    setPhase(card.id, null);
+    hide(job.id);
+    setPhase(job.id, null);
     const outcome = await pending;
-    if (outcome === 'no-credits') { setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; }); return; }
-    toast(outcome === 'applied' ? appliedMessage(card.company, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
-    if (outcome !== 'applied') setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; });
+    if (outcome === 'no-credits') return unhide(job.id);
+    toast(outcome === 'applied' ? appliedMessage(job.companyName, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
+    if (outcome !== 'applied') unhide(job.id);
   };
-  const render = (j: Card, i: number) => gone.has(j.id) ? null : (
-    <ApplyFlip key={j.id} long phase={phase[j.id] ?? null} company={j.company}>
-      <JobCard job={j} index={i} busy={!!phase[j.id]} onApply={() => void apply(j)} />
+  const pass = (job: Job) => { hide(job.id); actions.skip(job); };
+  const save = async (job: Job) => {
+    hide(job.id);
+    const ok = await actions.save(job);
+    toast(ok ? `Saved ${job.jobTitle}` : 'Could not save this job', ok ? 'ok' : 'error');
+  };
+  const render = (job: Job) => (
+    <ApplyFlip key={job.id} long phase={phase[job.id] ?? null} company={job.companyName}>
+      <JobTile job={job} busy={!!phase[job.id]} onSave={() => void save(job)} onPass={() => pass(job)} onApply={() => void apply(job)} />
     </ApplyFlip>
   );
-  return render;
+  return { render, isGone };
 }
 
 export default function BrowseJobs() {
-  const renderCard = useBrowseApply();
+  const cards = useCardActions();
   const openJobs = useLiveCount('jobs');
   const [params, setParams] = useSearchParams();
   const [draftQ, setDraftQ] = useState(params.get('q') ?? '');
   const [draftLoc, setDraftLoc] = useState(params.get('loc') ?? '');
-  const [offset, setOffset] = useState(0);
-  const [extra, setExtra] = useState<Card[]>([]);
 
   const filterKeys = ['q', 'loc', ...GROUPS.map(g => g.key as string)];
   const qs = new URLSearchParams([...params].filter(([k]) => filterKeys.includes(k))).toString();
-  useEffect(() => { setOffset(0); setExtra([]); }, [qs]);
 
   // Signed in, desired roles set, nothing typed or filtered: jobs picked for them.
   const { profile, swipedJobIds } = useAuth();
@@ -161,8 +151,6 @@ export default function BrowseJobs() {
   const [mine, setMine] = useState<Mine>(MINE_EMPTY);
   const [mineLoading, setMineLoading] = useState(false);
   const [mineError, setMineError] = useState(false);
-  const [shown, setShown] = useState(SHOW_STEP);
-  useEffect(() => { setShown(SHOW_STEP); }, [qs]);
   const key = userId ? mineKey(userId, roles) : '';
 
   /** One page of the person's own feed (their country first, then anywhere), retried once. */
@@ -201,19 +189,16 @@ export default function BrowseJobs() {
     } catch { return null; }
   };
 
-  const loadMine = async (reset: boolean) => {
+  const retryMine = async () => {
     if (!profile || mineLoading) return;
     setMineLoading(true); setMineError(false);
-    const prev = reset ? MINE_EMPTY : mine;
-    const next = await fetchMine(prev);
+    const next = await fetchMine(MINE_EMPTY);
     if (next) {
       setMine(next);
       if (key) writeMine(key, next);
-    } else if (reset && mine.cards.length === 0) {
+    } else if (mine.cards.length === 0) {
       const backup = await fetchBackup();
       if (backup) setMine(backup); else setMineError(true);
-    } else if (!reset) {
-      setMine(m => ({ ...m, hasMore: false }));
     }
     setMineLoading(false);
   };
@@ -235,7 +220,7 @@ export default function BrowseJobs() {
       // 3. Fresh jobs (quietly replaces the cached ones only on the first screen).
       const fresh = await fetchMine(MINE_EMPTY);
       if (cancelled) return;
-      if (fresh) { setMine(prev => (prev.cards.length > SHOW_STEP && cached ? prev : fresh)); if (key) writeMine(key, fresh); return; }
+      if (fresh) { setMine(fresh); if (key) writeMine(key, fresh); return; }
       if (!cached) {
         const backup = await fetchBackup();
         if (cancelled) return;
@@ -257,22 +242,6 @@ export default function BrowseJobs() {
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
   });
-  const more = useQuery({
-    queryKey: ['browse-jobs', qs, offset],
-    queryFn: () => fetchPage(`${qs}${qs ? '&' : ''}offset=${offset}`),
-    enabled: offset > 0,
-    staleTime: 5 * 60_000,
-    retry: 1,
-    refetchOnWindowFocus: false,
-  });
-  useEffect(() => {
-    if (!more.data || offset === 0) return;
-    setExtra(prev => {
-      const ids = new Set(prev.map(j => j.id));
-      return [...prev, ...more.data.jobs.filter(j => !ids.has(j.id))];
-    });
-  }, [more.data, offset]);
-
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (value && params.get(key) !== value) next.set(key, value); else next.delete(key);
@@ -287,16 +256,21 @@ export default function BrowseJobs() {
   const clear = () => { setDraftQ(''); setDraftLoc(''); setParams({}, { replace: true }); };
 
   const filtered = qs.length > 0;
-  const seen = new Set<string>();
-  const jobs = [...(first.data?.jobs ?? []), ...extra].filter(j => (seen.has(j.id) ? false : (seen.add(j.id), true)));
-  const hasMore = offset > 0 ? more.data?.hasMore : first.data?.hasMore;
+  const jobs = first.data?.jobs ?? [];
+  const hasMore = first.data?.hasMore;
   const freeUser = useIsFreeUser();
   const matchCount = personal ? mine.cards.length : jobs.length;
   const moreMatches = personal ? mine.hasMore : !!hasMore;
 
   // Free plan: the "more roles match you" card under the list.
   const listed = personal ? mine.cards : jobs;
-  const logos = [...new Map(listed.slice(shown).concat(listed).map(j => [j.company, j])).values()].slice(0, 5);
+  const logos = [...new Map(listed.slice(SHOW_STEP).concat(listed).map(j => [j.company, j])).values()].slice(0, 5);
+  // The cards on screen, then their full details.
+  const onScreen = listed.filter(c => !cards.isGone(c.id)).slice(0, SHOW_STEP);
+  const full = useFullJobs(onScreen.map(c => c.id));
+  const tiles = onScreen.map(c => full.data?.get(c.id)
+    ? cards.render(full.data.get(c.id)!)
+    : full.isFetching ? <JobTileSkeleton key={c.id} /> : cards.render(partial(c)));
   // Headline count: 300–399, fixed per person so it doesn't jump on refresh.
   let hash = 0;
   for (const c of userId ?? 'iris') hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
@@ -335,40 +309,25 @@ export default function BrowseJobs() {
 
       {personal ? (
         mine.cards.length === 0 && !mineError ? (
-          <div className="bj-grid" role="status" aria-label="Loading jobs">{Array.from({ length: SHOW_STEP }, (_, i) => <div key={i} className="bj-card" aria-hidden="true"><div className="sk" style={{ height: 12, width: '50%' }} /><div className="sk" style={{ height: 24, width: '85%', marginTop: 14 }} /><div className="sk" style={{ height: 24, width: '60%', marginTop: 12, borderRadius: 99 }} /><div className="sk" style={{ height: 34, marginTop: 'auto' }} /></div>)}</div>
+          <div className="tile-grid" role="status" aria-label="Loading jobs">{Array.from({ length: 4 }, (_, i) => <JobTileSkeleton key={i} />)}</div>
         ) : mine.cards.length === 0 ? (
-          <div className="card"><Empty icon={WifiOff} title="We couldn’t load jobs" body="Check your connection and try again." action={<button className="btn" onClick={() => loadMine(true)}><RotateCcw />Try again</button>} /></div>
+          <div className="card"><Empty icon={WifiOff} title="We couldn’t load jobs" body="Check your connection and try again." action={<button className="btn" onClick={() => retryMine()}><RotateCcw />Try again</button>} /></div>
         ) : (
-          <>
-            <div className="bj-grid">{mine.cards.slice(0, shown).map(renderCard)}</div>
-            {(shown < mine.cards.length || mine.hasMore) && (
-              <div className="bj-more"><button className="btn outline lg" disabled={mineLoading} onClick={() => {
-                setShown(n => n + SHOW_STEP);
-                if (shown + SHOW_STEP > mine.cards.length - SHOW_STEP && mine.hasMore) void loadMine(false);
-              }}>{mineLoading && shown >= mine.cards.length ? <span className="spinner" /> : 'Load more'}</button></div>
-            )}
-          </>
+          <div className="tile-grid">{tiles}</div>
         )
       ) : first.isLoading ? (
-        <div className="bj-grid" role="status" aria-label="Loading jobs">{Array.from({ length: SHOW_STEP }, (_, i) => <div key={i} className="bj-card" aria-hidden="true"><div className="sk" style={{ height: 12, width: '50%' }} /><div className="sk" style={{ height: 24, width: '85%', marginTop: 14 }} /><div className="sk" style={{ height: 24, width: '60%', marginTop: 12, borderRadius: 99 }} /><div className="sk" style={{ height: 34, marginTop: 'auto' }} /></div>)}</div>
+        <div className="tile-grid" role="status" aria-label="Loading jobs">{Array.from({ length: 4 }, (_, i) => <JobTileSkeleton key={i} />)}</div>
       ) : first.isError ? (
         <div className="card"><Empty icon={WifiOff} title="We couldn’t load jobs" body="Check your connection and try again." action={<button className="btn" onClick={() => first.refetch()}><RotateCcw />Try again</button>} /></div>
       ) : jobs.length === 0 ? (
         <div className="card"><Empty icon={Search} title="No roles match that yet" body="Try fewer filters or a broader search." action={<button className="btn" onClick={clear}>Clear all</button>} /></div>
       ) : (
-        <div className={`bj-grid ${first.isFetching ? 'is-stale' : ''}`}>{jobs.slice(0, shown).map(renderCard)}</div>
-      )}
-
-      {!personal && jobs.length > 0 && (shown < jobs.length || (filtered && hasMore)) && (
-        <div className="bj-more"><button className="btn outline lg" disabled={more.isFetching} onClick={() => {
-          setShown(n => n + SHOW_STEP);
-          if (filtered && hasMore && shown + SHOW_STEP >= jobs.length) setOffset(o => o + 10);
-        }}>{more.isFetching && shown >= jobs.length ? <span className="spinner" /> : 'Load more'}</button></div>
+        <div className={`tile-grid ${first.isFetching ? 'is-stale' : ''}`}>{tiles}</div>
       )}
 
       {freeUser && !filtered && listed.length > 0 && (
         <div className="feed-gate-card bj-gate">
-          <div className="t-overline">You’ve seen your top {Math.min(shown, listed.length)}</div>
+          <div className="t-overline">You’ve seen your top {Math.min(SHOW_STEP, listed.length)}</div>
           <h3 className="t-display"><span className="num">{gateCount}</span> more roles match you</h3>
           <p className="soft">Iris could apply to these while you sleep. Keep swiping for free, or upgrade and let your agent apply to the ones you pick.</p>
           <div className="feed-gate-logos">{logos.map(j => <CompanyLogo key={j.company} name={j.company} website={j.website} size="sm" />)}</div>
