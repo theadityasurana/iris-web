@@ -18,6 +18,8 @@ const EVENTS = new Set([
   // and invite link opens on the landing page (ref_code = the code in /invite/CODE).
   // Earn intro popup for existing users (source = login-popup): earn_intro_shown; its button logs earn_nav_click.
   'earn_nav_click', 'earn_view', 'earn_share', 'ref_link_click', 'earn_intro_shown',
+  // Installed web app (dashboard Marketing → Funnels). source = ios / android / desktop, or where the sheet showed.
+  'pwa_prompt_shown', 'pwa_installed', 'pwa_open',
 ]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);

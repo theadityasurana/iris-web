@@ -10,7 +10,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowRight, Lock, MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-react';
 import { CompanyLogo, Empty } from '@web/ui/bits';
-import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { useAuth } from '@web/auth/AuthProvider';
 import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
 import { applyVisaFit } from '../jobs/visaFit';
@@ -279,7 +278,6 @@ export default function BrowseJobs() {
 
   return (
     <div className="page wide bj">
-      <AutoInstallSheet />
       <header className="bj-hero">
         <div className="t-overline muted">Browse all jobs</div>
         <h1 className="t-hero">{openJobs.toLocaleString('en-US')} open roles. <em>Find yours.</em></h1>

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { isPhone, isStandalone, promptInstall, useInstall } from '@web/lib/pwa';
+import { isPhone, isStandalone, promptInstall, trackStandaloneOpen, useInstall } from '@web/lib/pwa';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
@@ -14,6 +14,7 @@ import { Avatar, Logo } from '@web/ui/bits';
 import { StoreBadges } from '@web/ui/StoreBadges';
 import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
 import { EarnIntro } from '@web/ui/EarnIntro';
+import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { trackFunnel } from '@web/lib/funnel';
 
 type NavEntry = { to: string; label: string; icon: ComponentType<{ size?: number }>; badge?: 'mail'; end?: boolean; page?: boolean };
@@ -167,7 +168,8 @@ function EarnChip() {
 }
 
 export function AppShell() {
-  const { profile, logout } = useAuth();
+  const { profile, logout, userId } = useAuth();
+  useEffect(() => { if (userId) trackStandaloneOpen(userId); }, [userId]);
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
   const signOut = async () => {
@@ -248,6 +250,7 @@ export function AppShell() {
           </div>
         </div>
       )}
+      <AutoInstallSheet />
       <FirstApplyShow />
       <EarnIntro />
     </div>

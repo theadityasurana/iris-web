@@ -13,7 +13,6 @@ import { ApplyFlip, APPLY_FLIP_MS, APPLY_OUT_MS, JobCard, JobDetail, JobTile, Jo
 import { FiltersModal } from './FiltersModal';
 import { useCredits } from '@web/lib/webBilling';
 import { appliedMessage, STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
-import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { PushCard } from '@web/ui/PushCard';
 
 type Dir = 'left' | 'right' | 'up';
@@ -173,7 +172,6 @@ export default function Jobs() {
   return (
     <div className="page wide jobs-page">
       {/* Once, after sign-up, when their jobs are on screen: add Iris to the home screen. */}
-      {feed.initialLoaded && !feed.error && feed.remaining > 0 && <AutoInstallSheet moment="post-signup" delayMs={2500} />}
       {feed.initialLoaded && !feed.error && feed.remaining > 0 && <PushCard />}
       <div className="page-head">
         <div>

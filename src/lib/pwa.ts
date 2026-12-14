@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { trackFunnel } from './funnel';
 
 /**
  * "Add Iris to your home screen" support.
@@ -18,12 +19,10 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(fn => fn());
 
 const STORE_KEY = 'iris-pwa-prompt';
-const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_SHOWS = 3;
 
-type PromptState = { shows: number; last: number; installed?: boolean };
+type PromptState = { installed?: boolean };
 function readState(): PromptState {
-  try { return { shows: 0, last: 0, ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') }; } catch { return { shows: 0, last: 0 }; }
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
 }
 function writeState(s: PromptState) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* private mode */ }
@@ -38,6 +37,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => {
     deferred = null;
     writeState({ ...readState(), installed: true });
+    trackFunnel('pwa_installed', platform());
     notify();
   });
 }
@@ -46,6 +46,24 @@ const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 export const isIOS = /iPhone|iPad|iPod/i.test(ua) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const isAndroid = /Android/i.test(ua);
 export const isPhone = isIOS || isAndroid;
+const platform = () => (isIOS ? 'ios' : isAndroid ? 'android' : 'desktop');
+
+/**
+ * Counts people who have Iris on their home screen: opened from there, once a day per person.
+ * iPhones report no install event, so this is how they are counted (and anyone who installed
+ * before tracking began, the next time they open it).
+ */
+export function trackStandaloneOpen(userId?: string | null) {
+  if (!isStandalone()) return;
+  try {
+    const key = `iris-pwa-open:${userId ?? 'anon'}`;
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem(key) === today) return;
+    localStorage.setItem(key, today);
+  } catch { /* private mode: log it anyway */ }
+  trackFunnel('pwa_open', platform(), userId);
+}
+
 /** Instagram, Facebook, LinkedIn, etc. open links in their own browser, which can't add to the home screen. */
 export const inAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Line\/|Snapchat|Twitter|musical_ly|TikTok|; wv\)/i.test(ua);
 
@@ -90,37 +108,22 @@ export async function promptInstall(): Promise<boolean> {
   return outcome === 'accepted';
 }
 
-/** Whether the Home sheet should open now: phones only, at most 3 times, a week apart. */
+// Once per visit (each time the site is loaded), not on every page change.
+let askedThisVisit = false;
+
+/** Phones, every visit, until Iris is on the home screen. */
 export function shouldAutoShow(): boolean {
-  if (!isPhone || installMode() === 'none') return false;
-  const s = readState();
-  if (s.installed || s.shows >= MAX_SHOWS) return false;
-  return Date.now() - s.last > SNOOZE_MS;
+  if (askedThisVisit || !isPhone || installMode() === 'none') return false;
+  // Chrome offering to install again means an earlier install was removed.
+  return !readState().installed || !!deferred;
 }
 
 export function markShown() {
-  const s = readState();
-  writeState({ ...s, shows: s.shows + 1, last: Date.now() });
+  askedThisVisit = true;
 }
 
-// ─── Moments ─────────────────────────────────────────────────────────────────
-//
-// Two one-time nudges on phones, separate from the Home sheet's weekly count:
-//   pre-auth    — on the sign-in / sign-up page, before the account exists.
-//                 On iPhone this is the best moment: signing up inside the
-//                 home-screen app means they never have to sign in twice.
-//   post-signup — the first time they see their jobs.
-export type InstallMoment = 'pre-auth' | 'post-signup';
-const MOMENT_KEY = (m: InstallMoment) => `iris-pwa-moment:${m}`;
-
-export function shouldShowMoment(m: InstallMoment): boolean {
-  if (!isPhone || installMode() === 'none' || readState().installed) return false;
-  try { return !localStorage.getItem(MOMENT_KEY(m)); } catch { return false; }
-}
-
-export function markMomentShown(m: InstallMoment) {
-  try { localStorage.setItem(MOMENT_KEY(m), String(Date.now())); } catch { /* private mode */ }
-}
+/** Changes the wording of the sheet. */
+export type InstallMoment = 'pre-auth';
 
 /**
  * A link that leaves Instagram / LinkedIn / Facebook's built-in browser for

@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Copy, Ellipsis, EllipsisVertical, Share, SquarePlus } from 'lucide-react';
 import { Modal } from '@web/ui/Modal';
+import { trackFunnel } from '@web/lib/funnel';
 import { useToast } from '@web/ui/Toast';
-import { isIOS, markMomentShown, markShown, openInBrowserHref, promptInstall, shouldAutoShow, shouldShowMoment, useInstall, type InstallMoment } from '@web/lib/pwa';
+import { isIOS, markShown, openInBrowserHref, promptInstall, shouldAutoShow, useInstall, type InstallMoment } from '@web/lib/pwa';
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return <li><span className="install-n">{n}</span><span>{children}</span></li>;
@@ -29,9 +30,7 @@ export function InstallSheet({ open, onClose, moment }: { open: boolean; onClose
     ? 'This app’s built-in browser can’t add Iris to your home screen. Open it in your browser in one tap.'
     : moment === 'pre-auth'
       ? 'Add Iris first, then sign up from your home screen. It opens in one tap, full screen, like an app — nothing to download.'
-      : moment === 'post-signup'
-        ? 'Your jobs are ready. Add Iris so new matches are one tap away, full screen, like an app.'
-        : 'Open Iris in one tap, full screen, just like an app. Nothing to download.';
+      : 'Open Iris in one tap, full screen, just like an app. Nothing to download.';
   const later = moment === 'pre-auth' ? 'Continue in browser' : 'Not now';
   const browserHref = mode === 'in-app' ? openInBrowserHref() : null;
 
@@ -76,18 +75,16 @@ export function InstallSheet({ open, onClose, moment }: { open: boolean; onClose
   );
 }
 
-/**
- * Opens the sheet automatically on phones. Without a moment: at most 3 times,
- * a week apart. With a moment (pre-auth, post-signup): once each, ever.
- * Never once installed or already running from the home screen.
- */
+/** Opens the sheet by itself on phones, once each visit, until Iris is on the home screen. */
 export function AutoInstallSheet({ moment, delayMs = 1500 }: { moment?: InstallMoment; delayMs?: number } = {}) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (moment ? !shouldShowMoment(moment) : !shouldAutoShow()) return;
+    if (!shouldAutoShow()) return;
     const t = setTimeout(() => {
-      if (moment) markMomentShown(moment); else markShown();
+      if (!shouldAutoShow()) return;
+      markShown();
       setOpen(true);
+      trackFunnel('pwa_prompt_shown', moment ?? 'app');
     }, delayMs);
     return () => clearTimeout(t);
   }, [moment, delayMs]);

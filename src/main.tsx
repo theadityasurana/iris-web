@@ -7,7 +7,7 @@ import { AuthProvider } from '@web/auth/AuthProvider';
 import { ToastProvider } from '@web/ui/Toast';
 import { App } from '@web/App';
 // Registers the install-prompt listener before anything mounts (Chrome fires it once, early).
-import '@web/lib/pwa';
+import { trackStandaloneOpen } from '@web/lib/pwa';
 import { capturePromoFromUrl } from '@web/lib/promo';
 import '@web/styles/app.css';
 import '@web/styles/onboarding.css';
@@ -19,6 +19,8 @@ import '@web/styles/earn.css';
 // Apply the saved theme before first paint. "System" is the absence of a saved value.
 // Light by default for everyone (the device's dark mode is ignored); dark only if chosen in Settings.
 document.documentElement.setAttribute('data-theme', 'light');
+
+trackStandaloneOpen();
 
 // Makes /app installable as a desktop app (Chrome/Edge "Install", Safari "Add to Dock").
 if ('serviceWorker' in navigator) {

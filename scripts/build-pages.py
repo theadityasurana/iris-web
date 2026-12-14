@@ -292,6 +292,10 @@ SHEETS = [
     ("Mumbai & Pune", "India", "1-vMRzU1ZTNQrJyV6GsJr9GVWFMtXSzws5FrZ3I_ONs0", ["mumbai-pune-jobs.csv"]),
     ("Hyderabad", "India", "1GdRo_4SA-61HA4hZbnZm7-bzDj0NL2hD0wP_R5opZ4k", ["hyderabad-jobs.csv"]),
 ]
+# Filled by hand (static values, no CSV here): counts are from the sheet itself, 9 Dec 2026.
+NONTECH = ("India · non-tech roles", "1mozixChhK1QX6jDefGue4AltnPenXKu5jeLpcVgcvmA", 2837,
+           ["Product", "Sales & BD", "Growth & marketing", "Finance"],
+           "Consulting · Business analyst · Operations · Customer success · HR · Project & program · Legal · Design · Freelance & AI")
 US_CITIES = sorted({t["city"] for t in json.loads((SHEETS_DIR / "us" / "tabs.json").read_text())})
 
 
@@ -332,6 +336,16 @@ for name, region, sid, files in SHEETS:
     <div class="sh-dom">{"".join(f"<span>{e(d)}</span>" for d in top)}</div>
     <div class="sh-peek" aria-label="Preview of the {e(name)} sheet"><table><thead><tr><th>Company</th><th>Role</th><th></th></tr></thead><tbody>{rows}</tbody></table><div class="fade"></div></div>
     <a class="pill sh-go" href="https://docs.google.com/spreadsheets/d/{sid}/" target="_blank" rel="noopener" data-sheet="{e(name)}">Open the {e(name.split(' ·')[0])} sheet →</a>
+  </article>""")
+
+name, sid, jobs, top, more = NONTECH
+all_jobs += jobs
+cards.append(f"""<article class="sh">
+    <div class="sh-top"><span class="sh-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><h3>{e(name)}</h3><span class="sh-reg">India · Google Sheet</span></div></div>
+    <div class="sh-num"><div><b>{nice(jobs)}</b><span>open jobs</span></div><div><b>13</b><span>role tabs</span></div></div>
+    <p class="cities">{e(more)}</p>
+    <div class="sh-dom">{"".join(f"<span>{e(d)}</span>" for d in top)}</div>
+    <a class="pill sh-go" href="https://docs.google.com/spreadsheets/d/{sid}/" target="_blank" rel="noopener" data-sheet="{e(name)}">Open the non-tech sheet →</a>
   </article>""")
 
 JL_CSS = """
@@ -391,7 +405,7 @@ page("job-lists", f"Free Job Lists: {nice(all_jobs)} Open Jobs in Google Sheets 
 <section class="wrap jl-hero">
   <div class="alarm"><i></i>Your competition already has these</div>
   <h1 class="big">Start applying before your <em>competition does.</em></h1>
-  <p class="lede">Free Google Sheets of fresh openings, sorted by city and domain, with a direct apply link on every row. No sign-up needed. Just open one and start applying.</p>
+  <p class="lede">Free Google Sheets of fresh openings, sorted by city, domain and role, with a direct apply link on every row. No sign-up needed. Just open one and start applying.</p>
   <div class="tot"><div><b>{nice(all_jobs)}</b><span>open jobs in these sheets</span></div><div><b>{nice(len(all_companies))}</b><span>companies hiring</span></div><div><b>{6 + len(US_CITIES)}</b><span>cities</span></div></div>
   <div class="behind">
     <h2>Other job seekers are already applying from these sheets. <em>Every day you wait, you fall further behind.</em></h2>
