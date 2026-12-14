@@ -357,8 +357,7 @@ function Brief({ data, avatar, busy, error, onBack, onFinish }: { data: Onboardi
           <div className="t-overline muted">Our read on you</div>
           <p>
             {data.firstName || 'You'}, you're {levelText ? <mark>{levelText}</mark> : 'starting out'}
-            {roles.length > 0 && <> and looking for <mark>{joinList(roles)}</mark> roles</>}
-            {data.location && <> around <mark>{data.location}</mark></>}.
+            {roles.length > 0 && <> and looking for <mark>{joinList(roles)}</mark> roles</>}.
           </p>
         </div>
 
