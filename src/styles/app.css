@@ -515,12 +515,20 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px
 .mail-reader { overflow-y: auto; min-width: 0; }
 /* Free plan: the mail is there but blurred, with the way to unlock it on top. */
 .mail.locked > :is(aside, section, .mail-lock) { grid-row: 1; }
+.mail.locked > .mail-folders { grid-column: 1; }
+.mail.locked > .mail-list { grid-column: 2; }
+.mail.locked > .mail-reader { grid-column: 3; }
 .mail.locked > :is(.mail-list, .mail-reader) { filter: blur(7px); user-select: none; overflow: hidden; }
 .locked-preview { padding: 32px; }
 .locked-preview h2 { margin-bottom: 20px; }
 .locked-preview i { display: block; height: 11px; margin-bottom: 14px; border-radius: 6px; background: var(--ink-4); opacity: .5; }
 .mail-lock { grid-column: 2 / -1; z-index: 2; display: flex; align-items: flex-start; justify-content: center; padding: 22dvh 16px 16px; }
-@media (max-width: 1180px) { .mail-lock { grid-column: 1 / -1; } }
+/* Matches the Inbox breakpoints: folders drop out at 1100px, the reader at 900px. */
+@media (max-width: 1100px) {
+  .mail.locked > .mail-list { grid-column: 1; }
+  .mail.locked > .mail-reader { grid-column: 2; }
+  .mail-lock { grid-column: 1 / -1; }
+}
 .mail-lock-card { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 380px; padding: 28px 26px; text-align: center; border-radius: var(--r-4); background: var(--field); box-shadow: var(--shadow-3); }
 .mail-lock-card > svg { width: 22px; height: 22px; }
 .mail-lock-card .btn { margin-top: 6px; }
