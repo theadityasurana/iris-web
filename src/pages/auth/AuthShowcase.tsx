@@ -28,7 +28,7 @@ export function AuthShowcase() {
   if (!wide) return null;
   return (
     <div className="au-video">
-      <video ref={video} src="/media/iris-launch.mp4" poster="/media/iris-launch-poster.webp" autoPlay muted loop playsInline preload="metadata" />
+      <video ref={video} src="/media/iris-launch-panel.mp4" poster="/media/iris-launch-poster.webp" autoPlay muted loop playsInline preload="metadata" />
       <button type="button" className="au-sound" onClick={toggle}>
         {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}{muted ? 'Sound on' : 'Mute'}
       </button>
