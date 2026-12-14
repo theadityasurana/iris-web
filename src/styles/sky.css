@@ -79,8 +79,8 @@
 @media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.card, .tile, .bj-card, .pl-card:not(.pop)) { background: rgba(255,255,255,.93); } }
 
 /* Inbox columns have no card around them, so give each pane its own frosted fill. */
-:root[data-theme='light'] :is(.mail-folders, .mail-list, .mail-reader) { background: rgba(255,255,255,.82); }
-@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.mail-folders, .mail-list, .mail-reader) { background: rgba(255,255,255,.82); } }
+:root[data-theme='light'] :is(.mail-list, .mail-reader) { background: rgba(255,255,255,.82); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.mail-list, .mail-reader) { background: rgba(255,255,255,.82); } }
 
 /* Back links sit straight on the sky, where grey text washes out: give them a solid pill. */
 :root[data-theme='light'] .crumb { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.93); color: var(--ink); }
@@ -96,7 +96,7 @@
 :root[data-theme='light'] :is(.p-card, .p-nav, .p-hero, .ig-card, .faq-card, .table-card, .log) { background-color: #fff; box-shadow: var(--lift); }
 :root[data-theme='light'] :is(.ia-numbers > div, .ia-section .card) { background: #f6f7fb; box-shadow: inset 0 0 0 1px rgba(30,45,80,.1), 0 6px 14px -8px rgba(30,45,80,.3); }
 :root[data-theme='light'] .ia-numbers > div { padding: 22px 12px; border-radius: var(--r-3); text-align: center; }
-:root[data-theme='light'] :is(.mail-folders, .mail-list, .mail-reader) { background: #fff; }
+:root[data-theme='light'] :is(.mail-list, .mail-reader) { background: #fff; }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) { --lift: 0 0 0 1px rgba(30,45,80,.1), 0 4px 0 -1px #c6cede, 0 12px 18px -8px rgba(20,32,64,.32), 0 30px 50px -18px rgba(20,32,64,.55); --lift-sm: 0 0 0 1px rgba(30,45,80,.16), 0 3px 0 -1px #c2cadb, 0 10px 18px -8px rgba(20,32,64,.45); --ink-3: #555b6b; }
   :root:not([data-theme='dark']) :is(.card, .tile, .bj-card, .pl-card:not(.pop), .summary-card, .action-card, .queue-upsell) { background-color: #fff; box-shadow: var(--lift); }
@@ -107,7 +107,7 @@
   :root:not([data-theme='dark']) :is(.p-card, .p-nav, .p-hero, .ig-card, .faq-card, .table-card, .log) { background-color: #fff; box-shadow: var(--lift); }
   :root:not([data-theme='dark']) :is(.ia-numbers > div, .ia-section .card) { background: #f6f7fb; box-shadow: inset 0 0 0 1px rgba(30,45,80,.1), 0 6px 14px -8px rgba(30,45,80,.3); }
   :root:not([data-theme='dark']) .ia-numbers > div { padding: 22px 12px; border-radius: var(--r-3); text-align: center; }
-  :root:not([data-theme='dark']) :is(.mail-folders, .mail-list, .mail-reader) { background: #fff; }
+  :root:not([data-theme='dark']) :is(.mail-list, .mail-reader) { background: #fff; }
 }
 /* Phones: less padding inside the sections. */
 @media (max-width: 640px) { :root:not([data-theme='dark']) :is(.page-head, .ia-lead, .ia-section:not(.ia-two), .ia-two > *, .fc-section, .px-section, .account-body, .search-section, .page > .job-detail) { padding: 16px; } }
