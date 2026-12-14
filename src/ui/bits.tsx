@@ -36,7 +36,8 @@ export function CompanyLogo({ name, url, website, size }: { name: string; url?: 
             const img = e.currentTarget;
             // DuckDuckGo answers an unknown domain with a 48px grey arrow: show the initial instead.
             if (src.includes('duckduckgo.com') && img.naturalWidth === 48) setI(n => n + 1);
-            else if (img.naturalWidth <= 16 && i < candidates.length - 1) setI(n => n + 1);
+            // Google answers an unknown domain with a 16px globe: never worth showing, even as the last option.
+            else if (img.naturalWidth <= 16) setI(n => n + 1);
           }} />
       ) : (
         <span className="initial">{(name || '?').trim().charAt(0).toUpperCase()}</span>
