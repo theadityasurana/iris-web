@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Inbox as InboxIcon, Star, Send, Archive, PenSquare, Search, ArrowLeft, Reply, Forward, Trash2, MailOpen, ShieldCheck, Lock } from 'lucide-react';
+import { Inbox as InboxIcon, Star, Send, Archive, PenSquare, Search, ArrowLeft, Reply, Forward, Trash2, MailOpen, ShieldCheck, Mail } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Modal, ConfirmModal } from '@web/ui/Modal';
@@ -9,7 +9,9 @@ import { Empty, SkeletonList, SkeletonRows, Avatar, timeAgo } from '@web/ui/bits
 import { isValidEmail } from '@web/lib/validate';
 import { useIsFreeUser } from '@web/ui/QueueUpsell';
 import { useSubscription } from '@web/lib/queries';
-import { useWebPlan } from '@web/lib/webBilling';
+import { PLAN_CONFIGS, type WebPricingRegion } from '@/lib/billing';
+import { welcomeEmailRow } from '@/lib/profile-mapping';
+import { useWebPlan, useRegion } from '@web/lib/webBilling';
 import {
   getOrCreateProxyEmail, fetchInboundEmails, fetchThreadMessages,
   computeThreadId, markInboundRead, toggleStarInbound, toggleStarSent, archiveInbound, archiveSent,
@@ -227,6 +229,12 @@ const PLACEHOLDERS: Thread[] = [0, 1, 2, 3, 4].map(i => ({
   latest: { kind: 'inbound', data: { id: `locked-${i}`, from_name: 'Recruiting team', from_email: '', subject: 'About your application', body_text: 'Thanks for applying. We would like to talk about next steps.', received_at: '' } as InboundEmail },
 }));
 
+/** The lowest real price per application for this region: the cheapest 3-month plan, rounded up. */
+function perApply(region: WebPricingRegion) {
+  const low = Math.min(...PLAN_CONFIGS.map(p => p.pricing[region].quarterly / (p.creditsPerMonth * 3)));
+  return region === 'IN' ? `₹${Math.ceil(low - 0.01)}` : `$${(Math.ceil(low * 100) / 100).toFixed(2)}`;
+}
+
 export default function Inbox() {
   const { userId, profile } = useAuth();
   const navigate = useNavigate();
@@ -278,6 +286,9 @@ export default function Inbox() {
   // Locked mail stays on screen, blurred, and can't be focused or clicked.
   const shut = (el: HTMLElement | null) => { el?.toggleAttribute('inert', locked); };
   const loading = isLoading || !planKnown;
+  // The welcome letter Iris puts in every new inbox is not mail that "landed".
+  const waiting = items.filter(m => m.kind === 'inbound' && m.data.from_email !== welcomeEmailRow('', '', '', '').from_email).length;
+  const { data: region = 'INTL' } = useRegion();
   const rows: Thread[] = locked && !threads.length ? PLACEHOLDERS : threads;
 
   return (
@@ -344,10 +355,13 @@ export default function Inbox() {
       {locked && (
         <div className="mail-lock">
           <section className="mail-lock-card">
-            <Lock aria-hidden="true" />
-            <h2 className="t-heading">Upgrade to unlock recruiter emails</h2>
-            <p className="t-callout soft">Interview invites, tasks and offers from recruiters land here. Upgrade to read them.</p>
-            <Link to="/app/plans" className="btn">Upgrade</Link>
+            <span className="mail-lock-icon"><Mail aria-hidden="true" />{waiting > 0 && <b className="num">{waiting > 99 ? '99+' : waiting}</b>}</span>
+            <h2>{waiting > 0 ? 'Your emails have landed' : 'Your inbox is ready'}</h2>
+            <p>{waiting > 0
+              ? `${waiting === 1 ? '1 email is' : `${waiting} emails are`} waiting for you. Upgrade to open ${waiting === 1 ? 'it' : 'them'} and carry on.`
+              : 'Replies from the companies you apply to will land here. Upgrade to open them when they arrive.'}</p>
+            <Link to="/app/plans" className="btn lg">Upgrade from {perApply(region)} per application</Link>
+            <small>Lowest rate, on a 3-month plan.</small>
           </section>
         </div>
       )}
