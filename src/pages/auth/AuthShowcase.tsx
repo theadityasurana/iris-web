@@ -27,11 +27,16 @@ export function AuthShowcase() {
 
   if (!wide) return null;
   return (
-    <div className="au-video">
-      <video ref={video} src="/media/iris-launch-panel.mp4" poster="/media/iris-launch-poster.webp" autoPlay muted loop playsInline preload="metadata" />
-      <button type="button" className="au-sound" onClick={toggle}>
-        {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}{muted ? 'Sound on' : 'Mute'}
-      </button>
+    <div className="au-wrap">
+      <div className="au-card">
+        <div className="au-head">
+          <p>Find the job. Iris handles the application.</p>
+          <button type="button" className="au-sound" onClick={toggle}>
+            {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}{muted ? 'Sound on' : 'Mute'}
+          </button>
+        </div>
+        <video ref={video} src="/media/iris-launch-panel.mp4" poster="/media/iris-launch-poster.webp" autoPlay muted loop playsInline preload="metadata" />
+      </div>
     </div>
   );
 }

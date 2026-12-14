@@ -108,7 +108,7 @@
 
 /* Stand-in page while the resume is being read. */
 .ob-resume-sk { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; padding: 28px 24px; border-radius: var(--r-3); background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.ob-resume-sk .sk { display: block; height: 10px; }
+.ob-resume-sk .sk { display: block; height: 10px; background: linear-gradient(90deg, #e3e7ef 0%, #f3f5f9 40%, #e3e7ef 100%); background-size: 300% 100%; }
 .ob-resume-sk .name { align-self: center; width: 44%; height: 18px; }
 .ob-resume-sk .sub { align-self: center; width: 64%; }
 .ob-resume-sk-part { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
