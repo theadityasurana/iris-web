@@ -170,7 +170,17 @@ function StepResume({ data, update, onSkipResume, onBusy }: { data: OnboardingDa
             </button>
           </>
         )}
-        {(picked || savedPath) && <div className="ob-resume-preview"><ResumePreview file={picked} path={picked ? null : savedPath} fileName={picked?.name ?? savedPath ?? ''} /></div>}
+        {/* While it is being read: the outline of a page, not the page itself. */}
+        {parsing ? (
+          <div className="ob-resume-sk" aria-hidden="true">
+            <span className="sk name" /><span className="sk sub" />
+            {[0, 1, 2].map(n => (
+              <div key={n} className="ob-resume-sk-part">
+                <span className="sk head" /><span className="sk" /><span className="sk" /><span className="sk short" />
+              </div>
+            ))}
+          </div>
+        ) : (picked || savedPath) && <div className="ob-resume-preview"><ResumePreview file={picked} path={picked ? null : savedPath} fileName={picked?.name ?? savedPath ?? ''} /></div>}
       </Block>
       <Block label="What describes you best?">
         <div className="ob-types">
