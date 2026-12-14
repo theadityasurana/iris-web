@@ -3,7 +3,7 @@
 .pf.wide { max-width: 1180px; }
 :root[data-theme='dark'] .pf { --pf-bg: var(--surface); --pf-line: var(--line); --pf-soft: var(--surface-2); }
 
-.pf-panel, .pf-head, .pf-tabs { background: var(--pf-bg); border: 1px solid var(--pf-line); box-shadow: 0 1px 2px rgba(20, 30, 60, .04), 0 14px 34px -24px rgba(20, 30, 60, .35); }
+.pf-panel, .pf-head, .pf-tabs { background: var(--pf-bg); border: 1px solid var(--pf-line); box-shadow: var(--lift, 0 1px 2px rgba(20, 30, 60, .04), 0 14px 34px -24px rgba(20, 30, 60, .35)); }
 .pf-panel { border-radius: 20px; overflow: hidden; min-width: 0; }
 .pf-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 12px; }
 .pf-panel-head h2 { font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; }
