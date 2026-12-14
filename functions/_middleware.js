@@ -42,6 +42,8 @@ const TRY_FREE = 'Try for free ' + ARROW_SVG;
  * the Forward button (web_inbox_forward). Passed to the page as window.IRIS_SWITCHES.
  */
 const PAGE_SWITCHES = ['web_inbox_reply', 'web_inbox_compose', 'web_inbox_forward'];
+/** Unlike the others, off until switched on: blurs the web Inbox for free users with an upgrade button. */
+const OPT_IN_SWITCHES = ['web_inbox_lock'];
 
 // All switches, read at most once a minute per worker. A missing row or a failed read means on.
 let switchCache = { map: {}, at: 0 };
@@ -68,7 +70,10 @@ export async function onRequest(context) {
   if (context.request.method !== 'GET' || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   const map = await switches(context.env);
   const storesOn = map.app_store_buttons !== false;
-  const pageFlags = Object.fromEntries(PAGE_SWITCHES.map(k => [k, map[k] !== false]));
+  const pageFlags = Object.fromEntries([
+    ...PAGE_SWITCHES.map(k => [k, map[k] !== false]),
+    ...OPT_IN_SWITCHES.map(k => [k, map[k] === true]),
+  ]);
   const pageScript = `<script>window.IRIS_SWITCHES=${JSON.stringify(pageFlags)}</script>`;
   const rw = new HTMLRewriter()
     .on('head', { element(el) { el.append(storesOn ? pageScript : pageScript + HIDE_STORES_CSS, { html: true }); } });
