@@ -10,6 +10,8 @@ import { ConfirmModal } from '@web/ui/Modal';
 import { ResumePreview } from '@web/ui/ResumePreview';
 import { useToast } from '@web/ui/Toast';
 import { Empty, formatDate } from '@web/ui/bits';
+import { Panel } from './parts';
+import '@web/styles/profile.css';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const LIVE = new Set(['pending', 'processing']);
@@ -89,57 +91,67 @@ export default function Resumes() {
     setRemoving(f);
   }
 
-  return (
-    <div className="page wide rm">
-      <div className="page-head">
-        <div>
-          <h1 className="t-title">Resume manager</h1>
-          <p>See your resumes, and choose which one Iris applies with.</p>
-        </div>
-        <button className="btn" disabled={uploading || (atLimit && !replacing)} onClick={() => input.current?.click()}>
-          {uploading ? <span className="spinner" /> : <Upload />}{uploading ? 'Uploading…' : replacing ? 'Replace resume' : 'Add resume'}
-        </button>
-      </div>
-      <input ref={input} type="file" hidden accept=".pdf,.doc,.docx" onChange={e => { upload(e.target.files?.[0]); e.target.value = ''; }} />
+  const choose = () => input.current?.click();
+  const drop = (big: boolean) => (
+    <button type="button" className={`pf-drop ${big ? 'big' : ''} ${over ? 'over' : ''}`} onClick={choose} disabled={uploading}
+      onDragOver={(e: DragEvent) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={(e: DragEvent) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files?.[0]); }}>
+      {uploading ? <span className="spinner" /> : <Upload size={20} />}
+      <b>{uploading ? 'Uploading…' : replacing ? 'Replace your resume' : files.length ? 'Add a resume' : 'Upload your resume'}</b>
+      <span>Drag it here, or click to choose. PDF or Word, up to 5 MB.</span>
+    </button>
+  );
 
-      {isLoading ? (
-        <div className="rm-grid" role="status" aria-label="Loading resumes"><div className="sk" style={{ height: 180, borderRadius: 22 }} /><div className="sk" style={{ height: 520, borderRadius: 22 }} /></div>
-      ) : isError ? (
-        <div className="card"><Empty icon={FileText} title="We couldn’t load your resumes" body="Check your connection and try again." action={<button className="btn" onClick={() => refetch()}>Try again</button>} /></div>
-      ) : files.length === 0 ? (
-        <button type="button" className={`ob-drop ${over ? 'over' : ''}`} onClick={() => input.current?.click()}
-          onDragOver={(e: DragEvent) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-          onDrop={(e: DragEvent) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files?.[0]); }}>
-          <Upload /><b>Upload your resume</b><span className="t-callout muted">Drag it here, or click to choose. PDF or Word, up to 5 MB.</span>
-        </button>
-      ) : (
-        <div className="rm-grid">
-          <aside className="rm-list">
-            <div className="t-overline muted rm-count">{files.length > limit ? `${files.length} resumes` : `${files.length} of ${limit} used`}</div>
-            {files.map(f => {
-              const isDefault = f.path === activePath;
-              return (
-                <article key={f.path} className={`card rm-item ${f.path === selected ? 'on' : ''}`}>
-                  <button className="rm-open" aria-pressed={f.path === selected} onClick={() => setSelected(f.path)}>
-                    <FileText size={20} />
-                    <span className="grow"><b className="ellipsis">{f.name}</b><small>{f.uploadedAt ? `Added ${formatDate(f.uploadedAt)}` : 'Resume'}</small></span>
-                    {isDefault && <span className="badge green"><Check size={11} />Default</span>}
-                  </button>
-                  <div className="rm-actions">
-                    {!isDefault && <button className="btn outline sm" onClick={() => makeDefault(f)}>Set as default</button>}
-                    <button className="icon-btn" title="Open in a new tab" aria-label={`Open ${f.name}`} onClick={() => open(f)}><ExternalLink size={16} /></button>
-                    {!isDefault && <button className="icon-btn danger-text" title="Delete" aria-label={`Delete ${f.name}`} onClick={() => askRemove(f)}><Trash2 size={16} /></button>}
-                  </div>
-                </article>
-              );
-            })}
-            {atLimit && !replacing && <p className="t-caption muted">Your plan includes {limit} resume{limit === 1 ? '' : 's'}. Delete one to add another.</p>}
-          </aside>
-          <section className="rm-preview" aria-label="Resume preview">
-            {current && <ResumePreview path={current.path} fileName={current.fileName} mime={current.mime} onOpen={() => open(current)} />}
-          </section>
-        </div>
-      )}
+  return (
+    <div className="page wide">
+      <div className="pf wide">
+        <section className="pf-head">
+          <div className="grow">
+            <h1>Resume manager</h1>
+            <p>See your resumes, and choose which one Iris applies with.</p>
+          </div>
+          <div className="pf-actions">
+            <button className="btn sm" disabled={uploading || (atLimit && !replacing)} onClick={choose}>
+              {uploading ? <span className="spinner" /> : <Upload />}{uploading ? 'Uploading…' : replacing ? 'Replace resume' : 'Add resume'}
+            </button>
+          </div>
+        </section>
+        <input ref={input} type="file" hidden accept=".pdf,.doc,.docx" onChange={e => { upload(e.target.files?.[0]); e.target.value = ''; }} />
+
+        {isLoading ? (
+          <div className="pf-resumes" role="status" aria-label="Loading resumes"><div className="sk" style={{ height: 180, borderRadius: 20 }} /><div className="sk" style={{ height: 520, borderRadius: 20 }} /></div>
+        ) : isError ? (
+          <Panel><Empty icon={FileText} title="We couldn’t load your resumes" body="Check your connection and try again." action={<button className="btn" onClick={() => refetch()}>Try again</button>} /></Panel>
+        ) : files.length === 0 ? drop(true) : (
+          <div className="pf-resumes">
+            <aside>
+              <Panel title="Your resumes" sub={files.length > limit ? `${files.length} resumes` : `${files.length} of ${limit} used`}>
+                {files.map(f => {
+                  const isDefault = f.path === activePath;
+                  return (
+                    <article key={f.path} className={`pf-file ${f.path === selected ? 'on' : ''}`}>
+                      <button className="pf-file-open" aria-pressed={f.path === selected} onClick={() => setSelected(f.path)}>
+                        <span className="pf-file-icon"><FileText size={18} /></span>
+                        <span className="grow"><b className="ellipsis">{f.name}</b><small>{f.uploadedAt ? `Added ${formatDate(f.uploadedAt)}` : 'Resume'}</small></span>
+                        {isDefault && <span className="badge green"><Check size={11} />Default</span>}
+                      </button>
+                      <div className="pf-file-actions">
+                        {!isDefault && <button className="btn outline sm" onClick={() => makeDefault(f)}>Set as default</button>}
+                        <button className="icon-btn" title="Open in a new tab" aria-label={`Open ${f.name}`} onClick={() => open(f)}><ExternalLink size={16} /></button>
+                        {!isDefault && <button className="icon-btn danger-text" title="Delete" aria-label={`Delete ${f.name}`} onClick={() => askRemove(f)}><Trash2 size={16} /></button>}
+                      </div>
+                    </article>
+                  );
+                })}
+              </Panel>
+              {!atLimit || replacing ? drop(false) : <p className="t-caption muted">Your plan includes {limit} resume{limit === 1 ? '' : 's'}. Delete one to add another.</p>}
+            </aside>
+            <section className="pf-panel pf-preview" aria-label="Resume preview">
+              {current && <ResumePreview path={current.path} fileName={current.fileName} mime={current.mime} onOpen={() => open(current)} />}
+            </section>
+          </div>
+        )}
+      </div>
       <ConfirmModal open={!!removing} onClose={() => setRemoving(null)} onConfirm={confirmRemove} title="Delete this resume?" body={removing ? `${removing.name} will be removed from your account.` : ''} confirmLabel="Delete" danger />
     </div>
   );

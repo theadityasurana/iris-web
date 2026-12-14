@@ -14,26 +14,22 @@ export function PushSettings() {
       ? 'Notifications are blocked for this site. Allow them in your browser’s site settings.'
       : on ? 'You’ll hear about new matching jobs on this device.' : 'Get told when new matching jobs land.';
   return (
-    <section className="p-card" style={{ marginTop: 16 }}>
-      <div className="row gap-12" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h3 className="p-card-title">Job notifications</h3>
-          <p className="t-callout muted">{note}</p>
-        </div>
-        {(state === 'default' || state === 'granted') && (
-          <Switch
-            checked={on}
-            label="Job notifications"
-            onChange={async (next) => {
-              if (busy) return;
-              setBusy(true);
-              if (next) setState(await enablePush().catch(() => pushState()));
-              else { await disablePush().catch(() => {}); setState('default'); }
-              setBusy(false);
-            }}
-          />
-        )}
-      </div>
-    </section>
+    <div className="pf-row">
+      <span className="pf-label">Job notifications</span>
+      <div className="pf-value">{note}</div>
+      {state === 'default' || state === 'granted' ? (
+        <Switch
+          checked={on}
+          label="Job notifications"
+          onChange={async (next) => {
+            if (busy) return;
+            setBusy(true);
+            if (next) setState(await enablePush().catch(() => pushState()));
+            else { await disablePush().catch(() => {}); setState('default'); }
+            setBusy(false);
+          }}
+        />
+      ) : <span />}
+    </div>
   );
 }

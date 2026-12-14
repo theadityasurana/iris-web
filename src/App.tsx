@@ -38,7 +38,6 @@ const FreeCredits = lazy(() => import('@web/pages/plans/FreeCredits'));
 const Earn = lazy(() => import('@web/pages/earn/Earn'));
 const OutOfSwipes = lazy(() => import('@web/pages/upgrade/OutOfSwipes'));
 const Settings = lazy(() => import('@web/pages/settings/Settings'));
-const Help = lazy(() => import('@web/pages/settings/Help'));
 const InboxSettingsPage = lazy(() => import('@web/pages/settings/InboxSettingsPage'));
 
 /** The Tracker page was removed: old links open the Inbox. */
@@ -123,7 +122,7 @@ export function App() {
           <Route path="/app/earn" element={<Earn />} />
           <Route path="/app/settings" element={<Settings />} />
           <Route path="/app/settings/inbox" element={<InboxSettingsPage />} />
-          <Route path="/app/help" element={<Help />} />
+          <Route path="/app/help" element={<Navigate to="/app/profile#account" replace />} />
         </Route>
 
         <Route path="/app" element={<Navigate to="/app/home" replace />} />

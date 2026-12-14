@@ -3,7 +3,7 @@ import { isPhone, isStandalone, promptInstall, useInstall } from '@web/lib/pwa';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
-  Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, LifeBuoy, Gift,
+  Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, Gift,
   PanelLeft, ClipboardList, Menu, X, LogOut, Compass, Plug, FileText,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
@@ -34,7 +34,6 @@ const YOU: NavEntry[] = [
 ];
 const ACCOUNT: NavEntry[] = [
   { to: '/app/free-credits', label: 'Free credits', icon: Gift },
-  { to: '/app/help', label: 'Help', icon: LifeBuoy },
 ];
 const TABS: NavEntry[] = [
   { to: '/app/home', label: 'Home', icon: Home },
@@ -59,7 +58,6 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/plans/, 'Plans'],
   [/^\/app\/free-credits/, 'Free credits'],
   [/^\/app\/earn/, 'Earn money'],
-  [/^\/app\/help/, 'Help'],
   [/^\/app\/companies/, 'Company'],
 ];
 
