@@ -55,7 +55,7 @@ const STAGES = [
   { icon: Search, tab: 'Find', title: 'Iris finds what fits', body: 'It watches company career pages and ranks new roles against your resume.', rows: [['Senior Frontend Engineer · Stripe', '92%'], ['Product Engineer · Linear', '88%'], ['Data Engineer · Notion', '84%']] },
   { icon: FileText, tab: 'Prep', title: 'Your resume, tuned to the role', body: 'Keywords and requirements come from the job description. Your experience stays yours.', rows: [['Keywords matched', '12 of 14'], ['ATS score', '94 / 100'], ['Tailoring level', 'Honest']] },
   { icon: Send, tab: 'Apply', title: 'Every field, filled in', body: 'Iris completes the company’s own form, attaches your resume and submits.', rows: [['Your details', 'Filled'], ['Resume', 'Attached'], ['Screening questions', 'Answered']] },
-  { icon: Inbox, tab: 'Track', title: 'Replies find their application', body: 'Confirmations and recruiter emails land in one inbox, and your tracker updates itself.', rows: [['Stripe', 'Interview'], ['Anthropic', 'Replied'], ['Vercel', 'Received']] },
+  { icon: Inbox, tab: 'Track', title: 'Replies find their application', body: 'Confirmations and recruiter emails land in one inbox, sorted by stage.', rows: [['Stripe', 'Interview'], ['Anthropic', 'Replied'], ['Vercel', 'Received']] },
 ];
 
 export function Stages() {

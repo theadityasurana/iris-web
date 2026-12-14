@@ -79,7 +79,7 @@ export default function Applications() {
       <div className="page-head">
         <div>
           <h1 className="t-title">Applications</h1>
-          <p>Everything Iris has sent, and how each submission is going. Replies land in Tracker.</p>
+          <p>Everything Iris has sent, and how each submission is going. Replies land in your Inbox.</p>
         </div>
       </div>
 

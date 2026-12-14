@@ -57,7 +57,7 @@ export function QueueUpsell({ waiting = 0 }: { waiting?: number }) {
   );
 }
 
-/** Mail that counts as a company replying (same set the Tracker lists). */
+/** Mail that counts as a company replying (replies from people, not promotions or codes). */
 const REPLY_TABS = new Set<CategoryTab>(['Primary', 'Updates', 'Reminder', 'Onboarding', 'Assessment', 'Interview', 'Job Offers', 'Rejection']);
 
 /** The user's own reply rate, projected onto Starter's volume. Null until there's enough to say. */

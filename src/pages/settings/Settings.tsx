@@ -125,7 +125,7 @@ function ApplySettings() {
       <section className="p-card" style={{ marginTop: 24 }}>
         <div className="t-overline muted">Apply email</div>
         <p className="mono-accent">{email}</p>
-        <p className="t-callout muted">Applications go out from this address, and replies land in your Tracker.</p>
+        <p className="t-callout muted">Applications go out from this address, and replies land in your Inbox.</p>
         <Link to="/app/settings/inbox" className="btn outline sm" style={{ marginTop: 12 }}><Mail />Inbox and forwarding</Link>
         {password && (
           <>

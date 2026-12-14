@@ -190,7 +190,7 @@
 .banner.red { background: var(--danger-soft); color: var(--danger); }
 .banner .grow { color: inherit; }
 
-/* free-queue upsell (Applications, Tracker) */
+/* free-queue upsell (Applications) */
 .queue-upsell { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 18px; border-radius: var(--r-3); background: var(--brand-soft); color: var(--brand-ink); }
 .queue-upsell-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); flex-shrink: 0; }
 .queue-upsell-icon svg { width: 18px; height: 18px; }
@@ -199,10 +199,9 @@
 .queue-upsell .btn { flex-shrink: 0; }
 @media (max-width: 560px) { .queue-upsell { flex-wrap: wrap; } .queue-upsell .btn { width: 100%; justify-content: center; } }
 
-/* reply-rate projection (Tracker, Inbox) */
+/* reply-rate projection (Inbox) */
 .reply-upsell { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-3); background: var(--brand-soft); color: var(--brand-ink); font-size: 13.5px; line-height: 1.45; }
 .reply-upsell svg { flex-shrink: 0; margin-top: 2px; }
-.tracker-reply-upsell { margin: 0 0 18px; }
 .inbox-reply-upsell { margin-top: 14px; }
 .reply-upsell:hover { filter: brightness(0.98); }
 

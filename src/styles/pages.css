@@ -1,4 +1,4 @@
-/* Page-level components shared by Home, Jobs, Search, Applications, Tracker, Profile, Account. */
+/* Page-level components shared by Home, Jobs, Search, Applications, Profile, Account. */
 .hero-card { position: relative; overflow: hidden; border-radius: var(--r-5); background: #2c2318; color: #fdf9f0; min-height: 320px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-2); }
 .hero-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
 .hero-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(35, 26, 14, 0.25), rgba(35, 26, 14, 0.68)); }
@@ -18,7 +18,7 @@
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; }
 .tile { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-4); overflow: hidden; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-2); transition: box-shadow 0.18s var(--ease), transform 0.18s var(--ease); }
 .tile:hover { box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-3); transform: translateY(-1px); }
-.tile-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; min-height: 104px; background: var(--card-head); }
+.tile-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px; min-height: 92px; background: var(--card-head); }
 .tile-company { display: block; font-weight: 500; font-size: 16px; }
 .tile-company:hover { text-decoration: underline; }
 .tile-score { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
@@ -91,25 +91,11 @@
 .table-row + .table-row { border-top: 1px solid var(--line); }
 a.table-row:hover { background: var(--surface-2); }
 .table-row.live { background: color-mix(in srgb, var(--ok-soft) 45%, transparent); }
-.tracker-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; margin-bottom: 20px; }
-.tracker-top .summary-card { margin-bottom: 0; }
-.inbox-address { display: flex; flex-direction: column; gap: 12px; justify-content: center; min-width: 0; }
-.address-copy { display: flex; align-items: center; gap: 8px; max-width: 100%; font-family: var(--mono); font-size: 14px; text-align: left; }
-.tracker-tabs { margin-bottom: 16px; }
-.tracker-panes { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); min-height: 520px; overflow: hidden; }
-.tracker-list { border-right: 1px solid var(--line); overflow-y: auto; max-height: 70dvh; }
-.tracker-reader { min-width: 0; overflow-y: auto; max-height: 70dvh; }
 .mail { height: calc(100dvh - 64px); }
 .bars span { background: var(--brand); }
 
 @media (max-width: 900px) {
   .mail { height: auto; min-height: calc(100dvh - 56px); }
-  .tracker-top { grid-template-columns: minmax(0, 1fr); }
-  .tracker-panes { grid-template-columns: minmax(0, 1fr); min-height: 320px; }
-  .tracker-list { border-right: 0; max-height: none; }
-  .tracker-reader { display: none; max-height: none; }
-  .tracker-panes.has-thread .tracker-list { display: none; }
-  .tracker-panes.has-thread .tracker-reader { display: block; }
 }
 @media (max-width: 720px) {
   .summary-card { padding: 22px 20px; }
