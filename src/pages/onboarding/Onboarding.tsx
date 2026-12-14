@@ -8,7 +8,7 @@ import { useLightTheme } from '@web/lib/useLightTheme';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Upload, FileCheck2, GraduationCap, Repeat, BriefcaseBusiness, Check, Eye, EyeOff, WandSparkles,
-  Plus, X, Zap, TrendingUp, Star, BarChart3, Laptop, Leaf, BookOpen, Shuffle, ChevronDown,
+  Plus, X, Zap, TrendingUp, Star, BarChart3, Laptop, Leaf, BookOpen, Shuffle,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
@@ -230,42 +230,26 @@ function StepAbout({ data, update }: { data: OnboardingData; update: Update }) {
   );
 }
 
-/** True on phone-width screens; follows rotation and resizes. */
-function useNarrow(maxWidth = 640) {
-  const query = `(max-width: ${maxWidth}px)`;
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia?.(query);
-    if (!mq) return;
-    const on = () => setNarrow(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [query]);
-  return narrow;
-}
-
 function StepRoles({ data, update }: { data: OnboardingData; update: Update }) {
   const [custom, setCustom] = useState('');
-  const narrow = useNarrow();
-  // On phones the roles open right under the category tapped (an accordion),
-  // instead of below all 16 categories where people had to scroll to find them.
-  const catRefs = useRef(new Map<string, HTMLDivElement>());
-  const [justOpened, setJustOpened] = useState<string | null>(null);
-  useEffect(() => {
-    if (!justOpened) return;
-    const el = catRefs.current.get(justOpened);
-    if (el && el.getBoundingClientRect().top < 72) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    setJustOpened(null);
-  }, [justOpened]);
-  const toggleCat = (key: string) => {
-    const on = data.desiredRoleCategories.includes(key);
-    if (!on) setJustOpened(key);
-    const remove = on ? new Set(CATEGORY_ROLES[key] ?? []) : null;
-    update({
-      desiredRoleCategories: on ? data.desiredRoleCategories.filter(c => c !== key) : [...data.desiredRoleCategories, key],
-      desiredRoles: remove ? data.desiredRoles.filter(r => !remove.has(r)) : data.desiredRoles,
-    });
+  // A category swaps the list for its own roles, rather than opening them underneath.
+  const [open, setOpen] = useState<string | null>(null);
+  const view = useRef<HTMLDivElement>(null);
+  const show = (key: string | null) => {
+    setOpen(key);
+    requestAnimationFrame(() => { if ((view.current?.getBoundingClientRect().top ?? 0) < 0) view.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   };
+  const openCat = (key: string) => {
+    if (!data.desiredRoleCategories.includes(key)) update({ desiredRoleCategories: [...data.desiredRoleCategories, key] });
+    show(key);
+  };
+  // Leaving a category with nothing picked means it was only looked at.
+  const back = () => {
+    if (open && !(CATEGORY_ROLES[open] ?? []).some(r => data.desiredRoles.includes(r)))
+      update({ desiredRoleCategories: data.desiredRoleCategories.filter(c => c !== open) });
+    show(null);
+  };
+  const openLabel = ROLE_CATEGORIES.find(c => c.key === open)?.label;
   const toggleRole = (r: string) => update({ desiredRoles: data.desiredRoles.includes(r) ? data.desiredRoles.filter(x => x !== r) : [...data.desiredRoles, r] });
   const addCustom = () => {
     const r = custom.trim();
@@ -278,41 +262,24 @@ function StepRoles({ data, update }: { data: OnboardingData; update: Update }) {
     <>
       <h1>What roles are you looking for?</h1>
       <p>Pick categories, then the specific roles. The more specific, the better your matches.</p>
-      {narrow ? (
-        <Block label="Categories">
-          <div className="ob-cats">
-            {ROLE_CATEGORIES.map(c => {
-              const on = data.desiredRoleCategories.includes(c.key);
-              const roles = CATEGORY_ROLES[c.key] ?? [];
-              const picked = roles.filter(r => data.desiredRoles.includes(r)).length;
-              return (
-                <div key={c.key} className={`ob-cat ${on ? 'on' : ''}`} ref={el => { if (el) catRefs.current.set(c.key, el); else catRefs.current.delete(c.key); }}>
-                  <button type="button" className="ob-cat-head" aria-expanded={on} onClick={() => toggleCat(c.key)}>
-                    <span className="ob-cat-check" aria-hidden="true">{on && <Check size={14} />}</span>
-                    <span className="ob-cat-name">{c.label}</span>
-                    {on && <small>{picked ? `${picked} selected` : 'Pick roles'}</small>}
-                    <ChevronDown size={18} className="ob-cat-chev" aria-hidden="true" />
-                  </button>
-                  {on && (
-                    <div className="ob-pills ob-cat-roles">
-                      {roles.map(r => <button type="button" key={r} className={`ob-pill ${data.desiredRoles.includes(r) ? 'on' : ''}`} onClick={() => toggleRole(r)}>{r}</button>)}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+      <div ref={view} className="ob-block ob-view">
+        {open ? (
+          <div key={open} className="ob-view-in">
+            <button type="button" className="ob-back" onClick={back}><ArrowLeft size={15} />All categories</button>
+            <div className="ob-label"><span>{openLabel}</span><small>{(CATEGORY_ROLES[open] ?? []).filter(r => data.desiredRoles.includes(r)).length} picked</small></div>
+            <div className="ob-pills">{(CATEGORY_ROLES[open] ?? []).map(r => <button type="button" key={r} className={`ob-pill ${data.desiredRoles.includes(r) ? 'on' : ''}`} aria-pressed={data.desiredRoles.includes(r)} onClick={() => toggleRole(r)}>{r}</button>)}</div>
           </div>
-        </Block>
-      ) : (
-        <Block label="Categories">
-          <div className="ob-pills">{ROLE_CATEGORIES.map(c => <button type="button" key={c.key} className={`ob-pill ${data.desiredRoleCategories.includes(c.key) ? 'on' : ''}`} onClick={() => toggleCat(c.key)}>{c.label}</button>)}</div>
-        </Block>
-      )}
-      {!narrow && data.desiredRoleCategories.map(key => (
-        <Block key={key} label={ROLE_CATEGORIES.find(c => c.key === key)?.label}>
-          <div className="ob-pills">{(CATEGORY_ROLES[key] ?? []).map(r => <button type="button" key={r} className={`ob-pill ${data.desiredRoles.includes(r) ? 'on' : ''}`} onClick={() => toggleRole(r)}>{r}</button>)}</div>
-        </Block>
-      ))}
+        ) : (
+          <div className="ob-view-in">
+            <div className="ob-label"><span>Categories</span><small>Tap one to see its roles</small></div>
+            <div className="ob-pills">{ROLE_CATEGORIES.map(c => {
+              const picked = (CATEGORY_ROLES[c.key] ?? []).filter(r => data.desiredRoles.includes(r)).length;
+              const on = data.desiredRoleCategories.includes(c.key);
+              return <button type="button" key={c.key} className={`ob-pill ${on ? 'on' : ''}`} onClick={() => openCat(c.key)}>{c.label}{picked > 0 && <span className="ob-count">{picked}</span>}</button>;
+            })}</div>
+          </div>
+        )}
+      </div>
       {extras.length > 0 && <Block label="Your additions"><div className="ob-pills">{extras.map(r => <button type="button" key={r} className="ob-pill on" onClick={() => toggleRole(r)}>{r} <X size={13} style={{ display: 'inline', verticalAlign: -2 }} /></button>)}</div></Block>}
       <Block label="Add a role" hint={`${data.desiredRoles.length} selected`}>
         <div className="input-wrap" style={{ display: 'flex', gap: 8 }}>
