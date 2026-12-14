@@ -149,8 +149,10 @@ export default function FirstJob() {
             <li><span>2</span>It submits on the company’s own job portal.</li>
             <li><span>3</span>You follow it under Applications.</li>
           </ol>
-          <button className="btn lg block fj-cta" disabled={!ready || applying} onClick={apply}>{applying ? <><span className="spinner" />Sending to your agent</> : <>Apply with agent<ArrowRight /></>}</button>
-          <button className="btn outline block fj-skip" disabled={!ready || applying} onClick={skip}>Not for me, show another</button>
+          <div className="fj-btns">
+            <button className="btn lg block fj-cta" disabled={!ready || applying} onClick={apply}>{applying ? <><span className="spinner" />Sending to your agent</> : <>Apply with agent<ArrowRight /></>}</button>
+            <button className="btn outline block fj-skip" disabled={!ready || applying} onClick={skip}>Not for me, show another</button>
+          </div>
           <p className="fj-note">This is a real application and uses one credit.</p>
           <Link to="/app/home" className="link t-caption">Go to my dashboard</Link>
         </div>
