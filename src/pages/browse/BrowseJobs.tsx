@@ -307,6 +307,12 @@ export default function BrowseJobs() {
         {freeUser && matchCount > 0 && <Link to="/app/plans" className="btn sm bj-bulk" title="Iris auto-apply comes with every plan"><Lock size={14} />Auto-apply to all {matchCount}{moreMatches ? '+' : ''} matching roles</Link>}
       </div>
 
+      {onScreen.length > 0 && (
+        <div className="section-title bj-oneclick">
+          <h2 className="t-title">Apply to these jobs in a single click</h2>
+        </div>
+      )}
+
       {personal ? (
         mine.cards.length === 0 && !mineError ? (
           <div className="tile-grid" role="status" aria-label="Loading jobs">{Array.from({ length: 4 }, (_, i) => <JobTileSkeleton key={i} />)}</div>
