@@ -72,7 +72,7 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 
 SHORT = {"board": "helps you find listings and be found.", "tool": "helps with parts of the process."}
 
-NOTE = '<p class="note">Iris is our product, so we are not neutral. Descriptions of other products reflect what they publish; features and prices change, so check their sites before deciding. Spotted something out of date? Email <a href="mailto:Aditya@nextquark.in">Aditya@nextquark.in</a>.</p>'
+NOTE = '<p class="note">Iris is our product, so we are not neutral. Descriptions of other products reflect what they publish; features and prices change, so check their sites before deciding. Spotted something out of date? Email <a href="mailto:support@nextquark.in">support@nextquark.in</a>.</p>'
 END = f'<section class="end"><h2>Swipe right. We’ll handle the application.</h2><p>Start free with no card. Your first application can go in today.</p><a class="pill" href="{SIGNUP}">Try Iris free</a></section>'
 
 

@@ -206,7 +206,7 @@ em { font-style: italic; }
 @media (max-width: 720px) { .table-row { grid-template-columns: minmax(0, 1fr) auto; } }
 
 /* ── Browse jobs ── */
-.bj-hero { max-width: 960px; margin: 16px auto 0; text-align: center; }
+.bj-hero { max-width: 960px; margin: 16px auto 0; padding: 40px 32px 32px; text-align: center; border-radius: var(--r-5); background: #fff; box-shadow: var(--lift, var(--shadow-3)); }
 /* Morning-sky backdrop behind the Browse header; the rest of the page is unchanged. */
 .page.bj { position: relative; isolation: isolate; }
 .page.bj::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -24px; height: 520px; border-radius: 0 0 28px 28px; background: url(/media/auth-clouds-poster.webp) 50% 30% / cover no-repeat, #a9c8ea; -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent); mask-image: linear-gradient(180deg, #000 50%, transparent); }
@@ -257,6 +257,7 @@ a.bj-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(-
 .bj-go { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .bj-more { display: flex; justify-content: center; margin-top: 26px; }
 @media (max-width: 640px) {
+  .bj-hero { padding: 24px 16px 20px; border-radius: var(--r-4); }
   .bj-search { border-radius: var(--r-4); }
   .bj-loc { border-left: 0; border-top: 1px solid var(--line); flex-basis: 100%; }
   .bj-field { flex-basis: 100%; }

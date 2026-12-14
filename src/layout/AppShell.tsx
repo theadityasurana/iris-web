@@ -11,6 +11,7 @@ import { useUnreadMail } from '@web/lib/queries';
 import { useCredits } from '@web/lib/webBilling';
 import { FreePlanCard } from '@web/ui/QueueUpsell';
 import { Avatar, Logo } from '@web/ui/bits';
+import { StoreBadges } from '@web/ui/StoreBadges';
 import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
 import { EarnIntro } from '@web/ui/EarnIntro';
 import { trackFunnel } from '@web/lib/funnel';
@@ -64,23 +65,6 @@ const TITLES: [RegExp, string][] = [
 const COLLAPSE_KEY = 'iris-sidebar-collapsed';
 const readCollapsed = () => { try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; } };
 
-const APP_STORE = 'https://apps.apple.com/in/app/nextquark/id6761863089';
-const PLAY_STORE = 'https://play.google.com/store/apps/details?id=app.rork.hireswipe_v3_clone_ceuofke';
-
-function AppleMark() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.27-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 3 .72 1.24-.02 2.02-1.12 2.78-2.23.88-1.28 1.24-2.52 1.26-2.58-.03-.01-2.4-.92-2.42-3.68zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z" /></svg>;
-}
-function PlayMark() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3.6 2.2 13.4 12 3.6 21.8c-.36-.2-.6-.6-.6-1.06V3.26c0-.46.24-.86.6-1.06z" fill="#00d7fe" />
-      <path d="M16.7 8.7 4.63 2.19c-.35-.19-.73-.16-1.03.01L13.4 12l3.3-3.3z" fill="#32bb76" />
-      <path d="M16.7 15.3 13.4 12 3.6 21.8c.3.17.68.2 1.03.01L16.7 15.3z" fill="#f43249" />
-      <path d="M20.42 10.82 16.7 8.7 13.4 12l3.3 3.3 3.72-2.12c.73-.42.73-1.47 0-1.88z" fill="#ffd400" />
-    </svg>
-  );
-}
-
 function LiveInterviews() {
   const n = useLiveCount('interviews');
   return (
@@ -115,37 +99,12 @@ function GetTheApp() {
   return (
     <div className="get-app">
       <div className="get-app-label nav-text">Get the mobile app</div>
-      <div className="get-app-btns">
-        <a href={APP_STORE} target="_blank" rel="noopener" className="store-badge" title="Download on the App Store" aria-label="Download on the App Store">
-          <AppleMark /><span className="nav-text"><small>Download on the</small><b>App Store</b></span>
-        </a>
-        <a href={PLAY_STORE} target="_blank" rel="noopener" className="store-badge" title="Get it on Google Play" aria-label="Get it on Google Play">
-          <PlayMark /><span className="nav-text"><small>GET IT ON</small><b>Google Play</b></span>
-        </a>
-      </div>
+      <div className="get-app-btns"><StoreBadges /></div>
     </div>
   );
 }
 
-type Theme = 'light' | 'dark';
-function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      const saved = localStorage.getItem('iris-theme-v2');
-      if (saved === 'light' || saved === 'dark') return saved;
-    } catch { /* private mode */ }
-    return 'light';
-  });
-  const toggle = () => setTheme(current => {
-    const next: Theme = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('iris-theme-v2', next); } catch { /* private mode */ }
-    return next;
-  });
-  return { theme, toggle };
-}
-
-function ThemeAndSignOut({ onSignOut, busy }: { theme?: Theme; onToggle?: () => void; onSignOut: () => void; busy: boolean }) {
+function SignOut({ onSignOut, busy }: { onSignOut: () => void; busy: boolean }) {
   return (
     <>
       <button className="nav-item" onClick={onSignOut} disabled={busy} title="Sign out">
@@ -205,7 +164,6 @@ function EarnChip() {
 export function AppShell() {
   const { profile, logout } = useAuth();
   const navigate = useNavigate();
-  const { theme, toggle: toggleTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const signOut = async () => {
     setSigningOut(true);
@@ -241,7 +199,7 @@ export function AppShell() {
           <GetTheApp />
           <hr className="nav-rule" />
           <NavItems items={ACCOUNT} unread={unread} />
-          <ThemeAndSignOut theme={theme} onToggle={toggleTheme} onSignOut={signOut} busy={signingOut} />
+          <SignOut onSignOut={signOut} busy={signingOut} />
           <Link to="/app/profile" className="me" title={profile?.name || 'Your profile'}>
             <Avatar src={profile?.avatar} name={profile?.name} />
             <span className="nav-text ellipsis">{profile?.name || 'Your profile'}</span>
@@ -280,7 +238,7 @@ export function AppShell() {
             <EarnNav source="more-sheet" onNavigate={() => setMoreOpen(false)} />
             <NavItems items={[WORK[2], WORK[5], WORK[6], ...YOU, ...ACCOUNT]} unread={unread} onNavigate={() => setMoreOpen(false)} />
             <hr className="nav-rule" />
-            <ThemeAndSignOut theme={theme} onToggle={toggleTheme} onSignOut={signOut} busy={signingOut} />
+            <SignOut onSignOut={signOut} busy={signingOut} />
             <GetTheApp />
           </div>
         </div>

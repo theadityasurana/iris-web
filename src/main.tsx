@@ -18,9 +18,7 @@ import '@web/styles/earn.css';
 
 // Apply the saved theme before first paint. "System" is the absence of a saved value.
 // Light by default for everyone (the device's dark mode is ignored); dark only if chosen in Settings.
-let savedTheme: string | null = null;
-try { savedTheme = localStorage.getItem('iris-theme-v2'); } catch { /* private mode */ }
-document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', 'light');
 
 // Makes /app installable as a desktop app (Chrome/Edge "Install", Safari "Add to Dock").
 if ('serviceWorker' in navigator) {

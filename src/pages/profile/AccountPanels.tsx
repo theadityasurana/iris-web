@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Eye, EyeOff, FileText, LogOut, Mail, Moon, Shield, Smartphone, SquarePlus, Sun, Trash2 } from 'lucide-react';
+import { Check, Eye, EyeOff, FileText, LogOut, Mail, Shield, SquarePlus, Trash2 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useEntitlements, useSubscription, useTransactions } from '@web/lib/queries';
 import { useCredits, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
@@ -11,29 +11,15 @@ import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { PushSettings } from '@web/ui/PushSettings';
+import { StoreBadges } from '@web/ui/StoreBadges';
 import { Panel, Row } from './parts';
 
-const SUPPORT = 'Aditya@nextquark.in';
+const SUPPORT = 'support@nextquark.in';
 const STYLES = [
   { value: 'off', label: 'Off', note: 'Sends your resume exactly as uploaded.' },
   { value: 'honest', label: 'Honest', note: 'Reorders and emphasises the experience relevant to each job.' },
   { value: 'aggressive', label: 'Aggressive', note: 'Stretches to match the job requirements as closely as possible.' },
 ] as const;
-const THEME_KEY = 'iris-theme-v2';
-
-function useTheme() {
-  // Light unless the user picked Dark here; the device setting is ignored.
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try { if (localStorage.getItem(THEME_KEY) === 'dark') return 'dark'; } catch { /* private mode */ }
-    return 'light';
-  });
-  useEffect(() => {
-    try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-  return [theme, setTheme] as const;
-}
-
 export function ApplyPanel() {
   const { profileRow, userId, saveProfile, refetchProfile } = useAuth();
   const toast = useToast();
@@ -125,7 +111,6 @@ export function AccountPanels() {
   const { logout, deleteAccount } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const [theme, setTheme] = useTheme();
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -140,19 +125,12 @@ export function AccountPanels() {
   const signOut = async () => { setSigningOut(true); await logout(); navigate('/app/sign-in', { replace: true }); };
   return (
     <>
-      <Panel title="Preferences">
-        <Row label="Appearance">
-          <div className="pf-seg" role="group" aria-label="Theme">
-            <button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')}><Sun size={14} />Light</button>
-            <button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')}><Moon size={14} />Dark</button>
-          </div>
-        </Row>
+      <Panel title="App and notifications">
         <PushSettings />
         <Row label="Mobile app">
           <div className="row gap-8 wrap">
             {installMode !== 'none' && <button className="btn sm" onClick={() => setInstallOpen(true)}><SquarePlus />Add to home screen</button>}
-            <a className="btn outline sm" href="https://apps.apple.com/in/app/nextquark/id6761863089" target="_blank" rel="noopener"><Smartphone />App Store</a>
-            <a className="btn outline sm" href="https://play.google.com/store/apps/details?id=app.rork.hireswipe_v3_clone_ceuofke" target="_blank" rel="noopener"><Smartphone />Google Play</a>
+            <StoreBadges />
           </div>
         </Row>
       </Panel>

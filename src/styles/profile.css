@@ -93,6 +93,10 @@
 .pf-drop.over, .pf-drop:hover { border-color: var(--brand); }
 .pf-preview { padding: 12px; }
 
+/* Store badges keep their wording even when the sidebar is collapsed. */
+.shell .pf .store-badge { padding: 6px 14px; justify-content: flex-start; }
+.shell .pf .store-badge .nav-text { display: flex; }
+
 @media (max-width: 900px) {
   .pf-resumes { grid-template-columns: minmax(0, 1fr); }
   .pf-resumes > aside { position: static; }

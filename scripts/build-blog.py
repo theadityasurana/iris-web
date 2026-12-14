@@ -533,7 +533,7 @@ def write_simple_pages():
 <h2>How we write</h2>
 <ul><li>We describe Iris as it works today, including its limits.</li><li>We link to sources for outside facts and avoid statistics we cannot trace.</li><li>Comparisons reflect what each company publishes. Features and prices change, so check their site before deciding.</li><li>We are the makers of Iris, so our comparisons are not neutral. We say so.</li></ul>
 <h2>Contact</h2>
-<p>Found a mistake? Email <a href="mailto:Aditya@nextquark.in">Aditya@nextquark.in</a> and we will fix it.</p></main>""",
+<p>Found a mistake? Email <a href="mailto:support@nextquark.in">support@nextquark.in</a> and we will fix it.</p></main>""",
         extra_head=jsonld({"@context": "https://schema.org", "@type": "Organization", "name": "The Iris Team", "url": SITE + AUTHOR_URL, "parentOrganization": ORG})))
     credits = json.loads((ROOT / "docs" / "image-credits.json").read_text())
     items = "".join(
