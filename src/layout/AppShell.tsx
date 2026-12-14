@@ -4,7 +4,7 @@ import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
   Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, Gift,
-  PanelLeft, ClipboardList, Menu, X, LogOut, Plug, FileText, Sheet,
+  PanelLeft, ClipboardList, Menu, X, LogOut, FileText, Sheet,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useUnreadMail } from '@web/lib/queries';
@@ -31,7 +31,6 @@ const YOU: NavEntry[] = [
   { to: '/app/profile', label: 'Profile', icon: User },
   { to: '/app/resumes', label: 'Resume manager', icon: FileText },
   { to: '/app/saved', label: 'Saved jobs', icon: Bookmark },
-  { to: '/app/integrations', label: 'Integrations', icon: Plug },
   // A static page outside the app: opens in a new tab.
   { to: '/job-lists/', label: 'Free resources', icon: Sheet, page: true },
 ];
@@ -47,7 +46,6 @@ const TABS: NavEntry[] = [
 
 const TITLES: [RegExp, string][] = [
   [/^\/app\/home/, 'Home'],
-  [/^\/app\/integrations/, 'Integrations'],
   [/^\/app\/jobs\/search/, 'Search'],
   [/^\/app\/jobs/, 'Jobs'],
   [/^\/app\/applications/, 'Applications'],

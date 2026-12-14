@@ -15,7 +15,6 @@ const IosMaintenance = lazy(() => import('@web/pages/auth/IosMaintenance'));
 const Onboarding = lazy(() => import('@web/pages/onboarding/Onboarding'));
 const FirstJob = lazy(() => import('@web/pages/onboarding/FirstJob'));
 const BrowseJobs = lazy(() => import('@web/pages/browse/BrowseJobs'));
-const Integrations = lazy(() => import('@web/pages/integrations/Integrations'));
 
 const Search = lazy(() => import('@web/pages/jobs/Search'));
 const Jobs = lazy(() => import('@web/pages/jobs/Jobs'));
@@ -103,7 +102,6 @@ export function App() {
           <Route path="/app/home" element={<BrowseJobs />} />
           <Route path="/app/jobs" element={<Jobs />} />
           <Route path="/app/browse" element={<BrowseMoved />} />
-          <Route path="/app/integrations" element={<Integrations />} />
           <Route path="/app/jobs/search" element={<Search />} />
           <Route path="/app/tracker" element={<TrackerMoved />} />
           <Route path="/app/jobs/:id" element={<JobDetailsPage />} />
