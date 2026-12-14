@@ -92,12 +92,12 @@ export default function Resumes() {
   }
 
   const choose = () => input.current?.click();
-  const drop = (big: boolean) => (
-    <button type="button" className={`pf-drop ${big ? 'big' : ''} ${over ? 'over' : ''}`} onClick={choose} disabled={uploading}
+  const drop = () => (
+    <button type="button" className={`pf-drop big ${over ? 'over' : ''}`} onClick={choose} disabled={uploading}
       onDragOver={(e: DragEvent) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e: DragEvent) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files?.[0]); }}>
       {uploading ? <span className="spinner" /> : <Upload size={20} />}
-      <b>{uploading ? 'Uploading…' : replacing ? 'Replace your resume' : files.length ? 'Add a resume' : 'Upload your resume'}</b>
+      <b>{uploading ? 'Uploading…' : 'Upload your resume'}</b>
       <span>Drag it here, or click to choose. PDF or Word, up to 5 MB.</span>
     </button>
   );
@@ -122,7 +122,7 @@ export default function Resumes() {
           <div className="pf-resumes" role="status" aria-label="Loading resumes"><div className="sk" style={{ height: 180, borderRadius: 20 }} /><div className="sk" style={{ height: 520, borderRadius: 20 }} /></div>
         ) : isError ? (
           <Panel><Empty icon={FileText} title="We couldn’t load your resumes" body="Check your connection and try again." action={<button className="btn" onClick={() => refetch()}>Try again</button>} /></Panel>
-        ) : files.length === 0 ? drop(true) : (
+        ) : files.length === 0 ? drop() : (
           <div className="pf-resumes">
             <aside>
               <Panel title="Your resumes" sub={files.length > limit ? `${files.length} resumes` : `${files.length} of ${limit} used`}>
@@ -144,7 +144,7 @@ export default function Resumes() {
                   );
                 })}
               </Panel>
-              {!atLimit || replacing ? drop(false) : <p className="t-caption muted">Your plan includes {limit} resume{limit === 1 ? '' : 's'}. Delete one to add another.</p>}
+              {atLimit && !replacing && <p className="t-caption muted">Your plan includes {limit} resume{limit === 1 ? '' : 's'}. Delete one to add another.</p>}
             </aside>
             <section className="pf-panel pf-preview" aria-label="Resume preview">
               {current && <ResumePreview path={current.path} fileName={current.fileName} mime={current.mime} onOpen={() => open(current)} />}

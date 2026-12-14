@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { companyLogoCandidates } from '@/lib/jobs';
 import { usePatience, type PatienceContext } from '@/lib/patience';
@@ -28,17 +28,20 @@ export function CompanyLogo({ name, url, website, size }: { name: string; url?: 
   const [i, setI] = useState(0);
   useEffect(() => setI(0), [candidates]);
   const src = candidates[i];
+  const img = useRef<HTMLImageElement>(null);
+  const check = (el: HTMLImageElement) => {
+    if (!src) return;
+    // DuckDuckGo answers an unknown domain with a 48px grey arrow: show the initial instead.
+    if (src.includes('duckduckgo.com') && el.naturalWidth === 48) setI(n => n + 1);
+    // Google answers an unknown domain with a 16px globe: never worth showing, even as the last option.
+    else if (el.naturalWidth <= 16) setI(n => n + 1);
+  };
+  // A cached picture can finish before onLoad is listening, so look again once it's on screen.
+  useEffect(() => { const el = img.current; if (el?.complete && el.naturalWidth > 0) check(el); }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`logo ${size ?? ''}`}>
       {src ? (
-        <img src={src} alt="" loading="lazy" onError={() => setI(n => n + 1)}
-          onLoad={e => {
-            const img = e.currentTarget;
-            // DuckDuckGo answers an unknown domain with a 48px grey arrow: show the initial instead.
-            if (src.includes('duckduckgo.com') && img.naturalWidth === 48) setI(n => n + 1);
-            // Google answers an unknown domain with a 16px globe: never worth showing, even as the last option.
-            else if (img.naturalWidth <= 16) setI(n => n + 1);
-          }} />
+        <img key={src} ref={img} src={src} alt="" loading="lazy" onError={() => setI(n => n + 1)} onLoad={e => check(e.currentTarget)} />
       ) : (
         <span className="initial">{(name || '?').trim().charAt(0).toUpperCase()}</span>
       )}

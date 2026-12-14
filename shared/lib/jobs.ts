@@ -127,7 +127,8 @@ export type { BatchFetchParams, JobsFetchFailure };
 // favicon service at its largest size (by domain) → (in <CompanyLogo>, on
 // error) DuckDuckGo's icon service → an initial-letter badge.
 
-const companyDomains = new Map<string, string>();
+// Companies with no website saved whose "<name>.com" guess is the wrong site.
+const companyDomains = new Map<string, string>([['certa', 'certa.ai']]);
 const companyKey = (name: string) => (name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** "https://hightouch.com/careers" / "Clipboard.com" → "hightouch.com" / "clipboard.com". */
