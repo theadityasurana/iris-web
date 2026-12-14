@@ -88,50 +88,57 @@ export default function FirstJob() {
 
   return (
     <div className="fj">
-      <div className="fj-inner">
-        <h1 className="fj-title">{ready ? 'Your agent picked one to start with.' : 'Your agent is choosing your first job.'}</h1>
-        <p className="fj-sub">{ready && more > 0 ? <><b className="num">{more}</b> more matched jobs are lined up behind it.</> : 'Reading your profile against today’s live roles.'}</p>
+      {/* One sheet: what happens on the left, the job itself on the right. Stacks on phones. */}
+      <div className="fj-sheet">
+        <div className="fj-head">
+          <span className="fj-badge">{ready && more > 0 ? <><b className="num">{more}</b> more matches waiting</> : 'Your first match'}</span>
+          <h1 className="fj-title">{ready ? 'Your agent picked one to start with.' : 'Your agent is choosing your first job.'}</h1>
+          <p className="fj-sub">{ready ? 'Tap apply and Iris does the form for you.' : 'Reading your profile against today’s live roles.'}</p>
+        </div>
 
         <article className={`fj-card ${ready ? 'ready' : ''}`} aria-busy={!ready}>
           {ready && job ? (
             <>
               <header>
-                <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} />
+                <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} size="lg" />
                 <div className="grow"><b className="ellipsis">{job.companyName}</b>{job.industry && <div className="t-caption muted ellipsis">{job.industry}</div>}</div>
               </header>
-              <div className="fj-body">
-                <h2 className="tile-title">{job.jobTitle}</h2>
-                <div className="tile-tags">
-                  <span><MapPin />{job.location}</span>
-                  <span><Globe2 />{MODE[job.locationType] ?? 'On-site'}</span>
-                  {salary && <span><Banknote />{salary}</span>}
-                  {exp && <span><GraduationCap />{exp}</span>}
+              <h2 className="fj-role">{job.jobTitle}</h2>
+              <dl className="fj-facts">
+                <div><dt><MapPin />Location</dt><dd>{job.location}</dd></div>
+                <div><dt><Globe2 />Work style</dt><dd>{MODE[job.locationType] ?? 'On-site'}</dd></div>
+                {salary && <div><dt><Banknote />Salary</dt><dd>{salary}</dd></div>}
+                {exp && <div><dt><GraduationCap />Level</dt><dd>{exp}</dd></div>}
+              </dl>
+              {why.length > 0 && (
+                <div className="fj-why">
+                  <div className="t-overline muted">Why this one</div>
+                  <ul>{why.map(w => <li key={w}><span><Check size={12} /></span>{w}</li>)}</ul>
                 </div>
-                {why.length > 0 && (
-                  <div className="fj-why">
-                    <div className="t-overline muted">Why this one</div>
-                    <ul>{why.map(w => <li key={w}><Check size={14} />{w}</li>)}</ul>
-                  </div>
-                )}
-              </div>
+              )}
             </>
           ) : (
             <div aria-hidden="true">
-              <header><div className="sk" style={{ width: 42, height: 42, borderRadius: '50%' }} /><div className="grow stack gap-6"><div className="sk" style={{ height: 15, width: '48%' }} /><div className="sk" style={{ height: 10, width: '26%' }} /></div></header>
-              <div className="fj-body">
-                <div className="sk" style={{ height: 22, width: '66%' }} />
-                <div className="row gap-6" style={{ marginTop: 14 }}><div className="sk" style={{ height: 28, width: 96, borderRadius: 99 }} /><div className="sk" style={{ height: 28, width: 76, borderRadius: 99 }} /></div>
-                <div className="fj-think"><span className="spinner" /><span className="t-overline">Choosing your first</span><span className="t-overline muted">Thinking</span></div>
-                <div className="fj-lined"><div className="t-callout soft">Picking the one to start with…</div>{[92, 78, 58, 84, 88, 70].map(w => <div key={w} className="sk" style={{ height: 9, width: `${w}%` }} />)}</div>
-              </div>
+              <header><div className="sk" style={{ width: 56, height: 56, borderRadius: 14 }} /><div className="grow stack gap-6"><div className="sk" style={{ height: 15, width: '48%' }} /><div className="sk" style={{ height: 10, width: '26%' }} /></div></header>
+              <div className="sk" style={{ height: 26, width: '72%', marginTop: 22 }} />
+              <div className="fj-facts">{[0, 1, 2, 3].map(n => <div key={n} className="sk" style={{ height: 56, borderRadius: 14 }} />)}</div>
+              <div className="fj-think"><span className="spinner" /><span className="t-callout soft">Picking the one to start with…</span></div>
+              <div className="stack gap-6">{[92, 78, 58].map(w => <div key={w} className="sk" style={{ height: 10, width: `${w}%` }} />)}</div>
             </div>
           )}
         </article>
 
-        <button className="btn lg block fj-cta" disabled={!ready || applying} onClick={apply}>{applying ? <><span className="spinner" />Sending to your agent</> : <>Apply with agent<ArrowRight /></>}</button>
-        <button className="fj-skip" disabled={!ready || applying} onClick={skip}>Not for me, show another</button>
-        <p className="fj-note">This is a real application. Iris submits it to the company’s own job portal for you, using one credit.</p>
-        <Link to="/app/home" className="link t-caption">Go to my dashboard</Link>
+        <div className="fj-act">
+          <ol className="fj-steps">
+            <li><span>1</span>Iris fills in the form from your resume and answers.</li>
+            <li><span>2</span>It submits on the company’s own job portal.</li>
+            <li><span>3</span>You follow it under Applications.</li>
+          </ol>
+          <button className="btn lg block fj-cta" disabled={!ready || applying} onClick={apply}>{applying ? <><span className="spinner" />Sending to your agent</> : <>Apply with agent<ArrowRight /></>}</button>
+          <button className="btn outline block fj-skip" disabled={!ready || applying} onClick={skip}>Not for me, show another</button>
+          <p className="fj-note">This is a real application and uses one credit.</p>
+          <Link to="/app/home" className="link t-caption">Go to my dashboard</Link>
+        </div>
       </div>
       {applied && <FirstApplyFallback onDone={() => navigate('/app/home')} />}
       <FirstApplyShow />
