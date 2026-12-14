@@ -226,6 +226,9 @@ export function ThreadView({ threadId, proxy, onBack }: { threadId: string; prox
   );
 }
 
+/** Free-plan Inbox lock (blur + upgrade card). Off for now: set to true to bring it back. */
+const LOCK_FREE_INBOX = false;
+
 /** What a locked, still-empty mailbox shows behind the blur. */
 const PLACEHOLDERS: Thread[] = [0, 1, 2, 3, 4].map(i => ({
   id: `locked-${i}`, count: 1, unread: false, starred: false,
@@ -243,7 +246,7 @@ export default function Inbox() {
   const web = useWebPlan();
   const freeUser = useIsFreeUser();
   const planKnown = !sub.isLoading && !web.isLoading;
-  const locked = planKnown && !!sub.data && freeUser;
+  const locked = LOCK_FREE_INBOX && planKnown && !!sub.data && freeUser;
   const openThread = planKnown && !locked && threadId ? decodeURIComponent(threadId) : null;
   const [folder, setFolder] = useState<Folder>('inbox');
   const [category, setCategory] = useState<CategoryTab | 'All'>('All');
