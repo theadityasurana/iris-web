@@ -4,7 +4,7 @@ import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
   Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, Gift,
-  PanelLeft, ClipboardList, Menu, X, LogOut, Plug, FileText,
+  PanelLeft, ClipboardList, Menu, X, LogOut, Plug, FileText, Sheet,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useUnreadMail } from '@web/lib/queries';
@@ -16,7 +16,7 @@ import { FirstApplyShow } from '@web/pages/jobs/FirstApplyShow';
 import { EarnIntro } from '@web/ui/EarnIntro';
 import { trackFunnel } from '@web/lib/funnel';
 
-type NavEntry = { to: string; label: string; icon: ComponentType<{ size?: number }>; badge?: 'mail'; end?: boolean };
+type NavEntry = { to: string; label: string; icon: ComponentType<{ size?: number }>; badge?: 'mail'; end?: boolean; page?: boolean };
 
 const WORK: NavEntry[] = [
   { to: '/app/home', label: 'Home', icon: Home },
@@ -31,6 +31,8 @@ const YOU: NavEntry[] = [
   { to: '/app/resumes', label: 'Resume manager', icon: FileText },
   { to: '/app/saved', label: 'Saved jobs', icon: Bookmark },
   { to: '/app/integrations', label: 'Integrations', icon: Plug },
+  // A static page outside the app: opens in a new tab.
+  { to: '/job-lists/', label: 'Free resources', icon: Sheet, page: true },
 ];
 const ACCOUNT: NavEntry[] = [
   { to: '/app/free-credits', label: 'Free credits', icon: Gift },
@@ -126,7 +128,12 @@ function CreditsPill() {
 function NavItems({ items, unread, onNavigate }: { items: NavEntry[]; unread: number; onNavigate?: () => void }) {
   return (
     <nav className="nav-group">
-      {items.map(({ to, label, icon: Icon, badge }) => (
+      {items.map(({ to, label, icon: Icon, badge, page }) => page ? (
+        <a key={to} href={to} target="_blank" rel="noopener" title={label} onClick={onNavigate} className="nav-item">
+          <Icon size={17} />
+          <span className="nav-text">{label}</span>
+        </a>
+      ) : (
         <NavLink key={to} to={to} title={label} onClick={onNavigate} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <Icon size={17} />
           <span className="nav-text">{label}</span>
