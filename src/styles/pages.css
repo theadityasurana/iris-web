@@ -99,6 +99,15 @@ a.table-row:hover { background: var(--surface-2); }
 .tracker-panes { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); min-height: 520px; overflow: hidden; }
 .tracker-list { border-right: 1px solid var(--line); overflow-y: auto; max-height: 70dvh; }
 .tracker-reader { min-width: 0; overflow-y: auto; max-height: 70dvh; }
+.tracker-locked { position: relative; }
+.tracker-locked .tracker-panes { filter: blur(7px); pointer-events: none; user-select: none; }
+.tracker-locked-reader { padding: 28px; }
+.tracker-locked-reader h2 { margin-bottom: 20px; }
+.tracker-locked-reader i { display: block; height: 11px; margin-bottom: 14px; border-radius: 6px; background: var(--ink-4); opacity: .5; }
+.tracker-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tracker-lock-card { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 380px; padding: 26px 24px; text-align: center; border-radius: var(--r-4); background: var(--field); box-shadow: var(--shadow-3); }
+.tracker-lock-card > svg { width: 22px; height: 22px; }
+.tracker-lock-card .btn { margin-top: 6px; }
 .mail { height: calc(100dvh - 64px); }
 .bars span { background: var(--brand); }
 

@@ -46,6 +46,8 @@ export default function ApplicationDetails() {
   const stamps = parseTimestamps(raw.progress_timestamps);
   const submitted = DONE.includes(data.status);
   const liveUrl: string | null = raw.live_url || null;
+  // Recordings can only be watched while Iris is filling the form.
+  const live = !submitted && (data.status === 'processing' || (data.status === 'pending' && !!liveUrl));
 
   const copyOtp = async () => {
     if (!data.verificationOtp) return;
@@ -57,7 +59,7 @@ export default function ApplicationDetails() {
     <div className="page narrow">
       <button className="crumb" onClick={() => navigate(-1)}><ArrowLeft />Applications</button>
 
-      <header className="row gap-16">
+      <header className="card pad row gap-16">
         <CompanyLogo name={data.job.companyName} url={data.job.companyLogo} website={data.website} size="lg" />
         <div className="grow">
           <div className="t-callout muted">{data.job.companyName}</div>
@@ -96,13 +98,13 @@ export default function ApplicationDetails() {
       )}
 
       <div className="action-cards section">
-        <button className="action-card" onClick={() => setLiveOpen(true)}>
+        <button className="action-card" onClick={() => setLiveOpen(true)} disabled={!live}>
           <MonitorPlay />
           <div>
             <div className="t-sub">{submitted ? 'Replay the application' : 'Watch Iris apply'}</div>
-            <div className="t-caption muted">{submitted ? 'See the form as it was filled in' : 'Live view of the form being filled'}</div>
+            <div className="t-caption muted">{submitted ? 'Recording has expired' : live ? 'Live view of the form being filled' : 'Recording will be available soon'}</div>
           </div>
-          {!submitted && <span className="badge red" style={{ marginLeft: 'auto' }}>Live</span>}
+          {live && <span className="badge red" style={{ marginLeft: 'auto' }}>Live</span>}
         </button>
         <Link className="action-card" to={`/app/jobs/${raw.job_id}?hideApply=true`}>
           <FileText />
@@ -124,11 +126,11 @@ export default function ApplicationDetails() {
         </ol>
       </div>
 
-      <Modal open={liveOpen} onClose={() => setLiveOpen(false)} title={submitted ? 'Application replay' : 'Watching Iris apply'} wide>
-        {liveUrl ? (
+      <Modal open={liveOpen} onClose={() => setLiveOpen(false)} title={submitted ? 'Application submitted' : 'Watching Iris apply'} wide>
+        {submitted ? (
+          <Empty icon={CheckCircle2} title="Submitted" body="The recording has expired." />
+        ) : liveUrl ? (
           <div className="live-frame"><iframe src={liveUrl} title="Live application" allow="fullscreen" /></div>
-        ) : submitted ? (
-          <Empty icon={CheckCircle2} title="Submitted" body="This application was completed before a recording was available." />
         ) : (
           <div className="empty"><span className="spinner" style={{ width: 22, height: 22 }} /><p className="t-callout">Waiting for the browser session to start. This page checks every few seconds.</p></div>
         )}

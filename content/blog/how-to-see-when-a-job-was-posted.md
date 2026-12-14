@@ -40,7 +40,7 @@ Not every old listing is suspicious. Some roles are hard to fill, some companies
 - **Old but still on the company site:** apply if it's a strong fit, and try to find a contact.
 - **Not on the company site at all:** skip it, or contact the company first. Our guide to spotting job scams explains why.
 
-Iris sorts your feed using its own data, and each job card shows when it was posted. You can filter by how recently a role was posted using the filters on the Jobs page.
+Iris sorts your feed using its own data. You can filter by how recently a role was posted using the filters on the Jobs page.
 
 ## Frequently asked questions
 

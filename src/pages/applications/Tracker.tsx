@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Mail, MailOpen, Search } from 'lucide-react';
+import { Copy, Lock, Mail, MailOpen, Search } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Empty, SkeletonList, timeAgo } from '@web/ui/bits';
 import { ThreadView } from '@web/pages/inbox/Inbox';
-import { useApplications } from '@web/lib/queries';
-import { useCredits } from '@web/lib/webBilling';
+import { useApplications, useSubscription } from '@web/lib/queries';
+import { useCredits, useWebPlan } from '@web/lib/webBilling';
 import { QueueUpsell, ReplyRateUpsell, STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
 import { computeThreadId, fetchInboundEmails, getOrCreateProxyEmail, type InboundEmail } from '@/lib/resend';
 import { classifyEmail, type CategoryTab } from '@/lib/mail-classify';
@@ -51,6 +51,12 @@ export default function Tracker() {
   const freeUser = useIsFreeUser();
   const { freeLimit } = useCredits();
   const waiting = apps.filter(a => a.status === 'pending' || a.status === 'processing').length;
+  // Wait for the plan before showing mail, so paid users never flash the lock
+  // and free users never flash the replies. A failed plan lookup leaves it open.
+  const sub = useSubscription();
+  const web = useWebPlan();
+  const planKnown = !sub.isLoading && !web.isLoading;
+  const locked = planKnown && !!sub.data && freeUser;
 
   return (
     <div className="page wide">
@@ -88,9 +94,10 @@ export default function Tracker() {
         {STAGES.map(s => <button key={s.key} className={stage === s.key ? 'on' : ''} aria-pressed={stage === s.key} onClick={() => setStage(s.key)}>{s.label} <span className="num">{count(s.key)}</span></button>)}
       </div>
 
+      {locked ? <LockedMail replies={replies.map(r => r.data)} /> : (
       <div className={`card tracker-panes ${open ? 'has-thread' : ''}`}>
         <div className="tracker-list">
-          {isLoading ? <SkeletonList n={5} /> : list.length === 0 ? (
+          {isLoading || !planKnown ? <SkeletonList n={5} /> : list.length === 0 ? (
             <Empty icon={MailOpen} title={replies.length ? 'Nothing here' : 'No replies yet'} body={replies.length ? undefined : freeUser ? `Replies come from volume. Free sends ${freeLimit} a cycle; Starter sends ${STARTER_APPS} a month.` : 'When a company writes back, it lands here.'} action={!replies.length && freeUser ? <Link to="/app/plans" className="btn sm">See plans</Link> : undefined} />
           ) : list.map(({ data: m }) => {
             const id = m.thread_id || computeThreadId(m.subject);
@@ -103,8 +110,42 @@ export default function Tracker() {
           })}
         </div>
         <div className="tracker-reader">
-          {open ? <ThreadView threadId={open} proxy={proxy} onBack={() => select(null)} /> : <div className="reader-empty t-callout muted">Select a thread to read it.</div>}
+          {open && planKnown ? <ThreadView threadId={open} proxy={proxy} onBack={() => select(null)} /> : <div className="reader-empty t-callout muted">Select a thread to read it.</div>}
         </div>
+      </div>
+      )}
+    </div>
+  );
+}
+
+/** Free users see the mailbox blurred, with the way to unlock it on top. */
+function LockedMail({ replies }: { replies: InboundEmail[] }) {
+  const rows = replies.length
+    ? replies.slice(0, 6).map(m => ({ id: m.id, who: m.from_name || m.from_email, subject: m.subject || '(no subject)' }))
+    : [0, 1, 2, 3].map(i => ({ id: String(i), who: 'Recruiting team', subject: 'About your application' }));
+  return (
+    <div className="tracker-locked">
+      <div className="card tracker-panes" aria-hidden="true">
+        <div className="tracker-list">
+          {rows.map(r => (
+            <div key={r.id} className="thread">
+              <div className="t-callout ellipsis who">{r.who}</div>
+              <div className="t-callout ellipsis subj">{r.subject}</div>
+            </div>
+          ))}
+        </div>
+        <div className="tracker-reader tracker-locked-reader">
+          <h2 className="t-heading">{rows[0].subject}</h2>
+          {[92, 78, 86, 60, 88, 72, 40].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}
+        </div>
+      </div>
+      <div className="tracker-lock">
+        <section className="tracker-lock-card">
+          <Lock aria-hidden="true" />
+          <h2 className="t-heading">Upgrade to unlock recruiter emails</h2>
+          <p className="t-callout soft">Interview invites, tasks and offers from recruiters land here. Upgrade to read them.</p>
+          <Link to="/app/plans" className="btn">Upgrade</Link>
+        </section>
       </div>
     </div>
   );

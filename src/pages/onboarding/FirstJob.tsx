@@ -29,7 +29,6 @@ function reasons(job: Job, roles: string[], skills: string[]) {
   const shared = (job.skills ?? []).filter(s => have.has(s.toLowerCase())).slice(0, 3);
   if (shared.length) out.push(`Asks for skills on your resume: ${shared.join(', ')}.`);
   if (job.locationType === 'remote') out.push('You can do this one remotely.');
-  if (job.postedDate) out.push(`Posted ${job.postedDate}, so you can be early.`);
   return out.slice(0, 3);
 }
 

@@ -129,15 +129,10 @@
     var grid = $('grid'), moreBox = $('more');
     var KEYS = ['q', 'loc', 'level', 'mode', 'type', 'days'];
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    function ago(v) {
-      var d = new Date(v); if (!v || isNaN(d)) return '';
-      var days = Math.floor((Date.now() - d.getTime()) / 864e5);
-      return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 30 ? days + 'd ago' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
     function domain(j) { return String(j.website || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0] || String(j.company).toLowerCase().replace(/[^a-z0-9]/g, '') + '.com'; }
     function card(j, i) {
       var tags = [j.experience, j.type].concat(j.skills || []).filter(Boolean).slice(0, 5).map(function(t) { return '<span>' + esc(t) + '</span>'; }).join('');
-      var sub = [ago(j.posted), j.ats].filter(Boolean).join(' · ');
+      var sub = j.ats || '';
       return '<a class="card t' + (i % 5) + '" href="/app/jobs/' + encodeURIComponent(j.id) + '">' +
         '<div class="top"><span class="ell">' + esc(j.location || 'Location open') + '</span>' + (j.salary ? '<b class="pay ell">' + esc(j.salary) + '</b>' : '') + '</div>' +
         '<h2 class="title">' + esc(j.title) + '</h2><div class="tags">' + tags + '</div>' +

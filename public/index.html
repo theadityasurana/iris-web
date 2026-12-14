@@ -1345,21 +1345,8 @@
       if (job.location) bits.push(String(job.location).trim());
       if (job.type) bits.push(String(job.type));
       if (job.experience) bits.push(job.experience);
-      var posted = postedLabel(job.posted_at);
-      if (posted) bits.push(posted);
       // "Internship · Internship" when type and level say the same thing.
       return bits.filter(function(b, i) { return b && bits.findIndex(function(x) { return String(x).toLowerCase() === String(b).toLowerCase(); }) === i; }).join(' · ');
-    }
-
-    function postedLabel(v) {
-      if (!v) return '';
-      var d = new Date(v);
-      if (isNaN(d)) return 'Posted ' + v;
-      var days = Math.floor((Date.now() - d.getTime()) / 86400000);
-      if (days <= 0) return 'Posted today';
-      if (days === 1) return 'Posted yesterday';
-      if (days < 30) return 'Posted ' + days + ' days ago';
-      return 'Posted ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
 
     // The job on a phone, the same card as in the app. Anything a job doesn't have is left out.
@@ -1370,9 +1357,7 @@
       var mode = text.indexOf('remote') > -1 ? 'Remote' : text.indexOf('hybrid') > -1 ? 'Hybrid' : 'On-site';
       var exp = job.experience && !/^(null|not specified)$/i.test(job.experience) ? job.experience : '';
       var pay = job.salary_range && !/undisclosed/i.test(job.salary_range) ? job.salary_range : '';
-      var posted = postedLabel(job.posted_at).replace(/^Posted /, '');
-      posted = posted ? posted.charAt(0).toUpperCase() + posted.slice(1) : '';
-      var chips = [[company.industry, '#ede9fe', '#5b34c9'], [company.company_type, '#dcfce7', '#1c7a43'], [job.type, '#ffedd5', '#b4560f'], [mode, '#f1f0ee', '#4e4a41'], [exp, '#dbeafe', '#2159b5'], [posted, '#f1f0ee', '#4e4a41'], [pay, '#f1f0ee', '#4e4a41'], [job.education_level, '#dbeafe', '#2159b5']]
+      var chips = [[company.industry, '#ede9fe', '#5b34c9'], [company.company_type, '#dcfce7', '#1c7a43'], [job.type, '#ffedd5', '#b4560f'], [mode, '#f1f0ee', '#4e4a41'], [exp, '#dbeafe', '#2159b5'], [pay, '#f1f0ee', '#4e4a41'], [job.education_level, '#dbeafe', '#2159b5']]
         .filter(function(c) { return c[0]; })
         .map(function(c) { return '<span style="background:' + c[1] + ';color:' + c[2] + '">' + esc(c[0]) + '</span>'; }).join('');
       var skills = (Array.isArray(job.skills) ? job.skills : typeof job.skills === 'string' ? job.skills.split(',') : [])
@@ -1421,7 +1406,7 @@
     function fetchJob(jobId) {
       var id = String(jobId || '').trim();
       if (!id) return Promise.resolve(null);
-      var sel = 'id,company_name,company_initial,title,location,type,experience,salary_range,posted_at,company_website,description,skills,education_level';
+      var sel = 'id,company_name,company_initial,title,location,type,experience,salary_range,company_website,description,skills,education_level';
       var url = SUPABASE_URL + '/rest/v1/jobs?id=eq.' + encodeURIComponent(id) + '&select=' + sel + '&limit=1';
       return fetch(url, { headers: HEADERS })
         .then(function(r) { return r.json().then(function(rows) { return { ok: r.ok, rows: rows }; }); })

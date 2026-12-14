@@ -8,8 +8,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Lock, MapPin, RotateCcw, Search, WifiOff, X, Zap } from 'lucide-react';
-import { CompanyLogo, Empty, timeAgo } from '@web/ui/bits';
+import { Lock, MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-react';
+import { CompanyLogo, Empty } from '@web/ui/bits';
 import { useAuth } from '@web/auth/AuthProvider';
 import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
 import { applyVisaFit } from '../jobs/visaFit';
@@ -23,7 +23,7 @@ import { nearFromProfile } from '@/lib/feed-home';
 import { readServerJobCache } from '@/lib/server-job-cache';
 import type { Job } from '@/types';
 
-interface Card { id: string; title: string; company: string; website: string | null; location: string; type: string | null; experience: string | null; salary: string | null; posted: string | null; postedText?: string; skills: string[]; ats: string | null }
+interface Card { id: string; title: string; company: string; website: string | null; location: string; type: string | null; experience: string | null; salary: string | null; skills: string[]; ats: string | null }
 interface Page { jobs: Card[]; hasMore: boolean; fixed: boolean }
 
 const GROUPS = [
@@ -46,7 +46,7 @@ const toCard = (j: Job): Card => ({
   id: j.id, title: j.jobTitle, company: j.companyName, website: j.companyWebsite ?? null,
   location: j.location, type: j.employmentType || null,
   experience: j.experienceLevel && j.experienceLevel !== 'Not specified' ? j.experienceLevel : null,
-  salary: j.salaryRangeRaw || null, posted: null, postedText: j.postedDate || undefined,
+  salary: j.salaryRangeRaw || null,
   skills: j.skills ?? [], ats: atsOf(j.portalUrl),
 });
 const PERSONAL_PAGE = 24;
@@ -77,12 +77,6 @@ async function fetchPage(qs: string): Promise<Page> {
   return res.json();
 }
 
-/** Posted in the last 24 hours. */
-const isFresh = (posted: string | null) => {
-  const t = posted ? new Date(posted).getTime() : NaN;
-  return Number.isFinite(t) && Date.now() - t < 24 * 3600_000;
-};
-
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onApply: () => void; busy: boolean }) {
@@ -93,7 +87,6 @@ function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onAp
         {job.salary && <b className="bj-pay ellipsis">{job.salary}</b>}
       </div>
       <h2 className="bj-title">{job.title}</h2>
-      {isFresh(job.posted) && <span className="bj-fresh"><Zap size={12} />New today · early applicants get seen first</span>}
       <div className="bj-tags">
         {job.experience && <span>{job.experience}</span>}
         {job.type && <span>{job.type}</span>}
@@ -101,7 +94,7 @@ function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onAp
       </div>
       <div className="bj-foot">
         <CompanyLogo name={job.company} website={job.website} size="sm" />
-        <div className="grow"><b className="ellipsis">{job.company}</b><small className="ellipsis">{[job.postedText ?? (job.posted && timeAgo(job.posted)), job.ats].filter(Boolean).join(' · ')}</small></div>
+        <div className="grow"><b className="ellipsis">{job.company}</b>{job.ats && <small className="ellipsis">{job.ats}</small>}</div>
         <button type="button" className="btn sm bj-apply" disabled={busy} onClick={e => { e.preventDefault(); e.stopPropagation(); onApply(); }}>Apply</button>
       </div>
     </Link>

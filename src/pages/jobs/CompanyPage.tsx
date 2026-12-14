@@ -40,7 +40,7 @@ export default function CompanyPage() {
               <Link key={j.id} to={`/app/jobs/${j.id}`} className="list-row">
                 <div className="grow">
                   <div className="t-sub ellipsis">{j.jobTitle}</div>
-                  <div className="t-callout muted ellipsis">{j.location} · {j.employmentType} · {j.postedDate}</div>
+                  <div className="t-callout muted ellipsis">{j.location} · {j.employmentType}</div>
                 </div>
               </Link>
             ))}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { displayMatchScore } from '@/lib/match-scoring';
 import { Link } from 'react-router-dom';
-import { MapPin, Briefcase, Clock, Users, Building2, ExternalLink, GraduationCap, Banknote, Globe2, Bookmark, Sparkles } from 'lucide-react';
+import { MapPin, Briefcase, Users, Building2, ExternalLink, GraduationCap, Banknote, Globe2, Bookmark, Sparkles } from 'lucide-react';
 import type { Job } from '@/types';
 import { CompanyLogo, formatSalary } from '@web/ui/bits';
 
@@ -57,7 +57,6 @@ export function JobFacts({ job }: { job: Job }) {
       <span><Briefcase />{job.employmentType}</span>
       {job.experienceLevel && job.experienceLevel !== 'Not specified' && <span><GraduationCap />{job.experienceLevel}</span>}
       {salary && <span><Banknote />{salary}</span>}
-      <span><Clock />{job.postedDate}</span>
     </div>
   );
 }
@@ -85,7 +84,6 @@ export function JobTile({ job, onSave, onPass, onApply, busy }: { job: Job; onSa
       </header>
       <div className="tile-body">
         <h3 className="tile-title"><Link to={`/app/jobs/${job.id}`}>{job.jobTitle}</Link></h3>
-        <p className="t-caption muted">Posted {job.postedDate}</p>
         <div className="tile-tags">
           <span><MapPin />{job.location}</span>
           <span><Globe2 />{MODE[job.locationType] ?? 'On-site'}</span>

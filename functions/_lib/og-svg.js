@@ -41,17 +41,6 @@ export function wrap(font, text, size, max) {
 
 const skillList = v => (Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : []).map(clean).filter(Boolean);
 
-function postedLabel(v) {
-  const t = new Date(v).getTime();
-  if (!v || Number.isNaN(t)) return '';
-  const days = Math.floor((Date.now() - t) / 864e5);
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 30) return `${days} days ago`;
-  const months = Math.floor(days / 30);
-  return months === 1 ? '1 month ago' : `${months} months ago`;
-}
-
 function workMode(job) {
   const text = `${job.type ?? ''} ${job.location ?? ''}`.toLowerCase();
   return text.includes('remote') ? 'Remote' : text.includes('hybrid') ? 'Hybrid' : 'On-site';
@@ -67,7 +56,6 @@ export function jobChips(job, company = {}) {
     [clean(job.type), '#ffedd5', '#b4560f'],
     [workMode(job), '#f1f0ee', '#4e4a41'],
     [experience, '#dbeafe', '#2159b5'],
-    [postedLabel(job.posted_at), '#f1f0ee', '#4e4a41'],
     [salary, '#f1f0ee', '#4e4a41'],
     [clean(job.education_level), '#dbeafe', '#2159b5'],
   ].filter(c => c[0]);

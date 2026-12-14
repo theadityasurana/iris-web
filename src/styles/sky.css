@@ -81,3 +81,7 @@
 /* Inbox columns have no card around them, so give each pane its own frosted fill. */
 :root[data-theme='light'] :is(.mail-folders, .mail-list, .mail-reader) { background: rgba(255,255,255,.82); }
 @media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.mail-folders, .mail-list, .mail-reader) { background: rgba(255,255,255,.82); } }
+
+/* Back links sit straight on the sky, where grey text washes out: give them a solid pill. */
+:root[data-theme='light'] .crumb { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.93); color: var(--ink); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .crumb { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.93); color: var(--ink); } }
