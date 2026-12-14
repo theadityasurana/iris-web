@@ -15,7 +15,7 @@ export function Logo({ size = 30 }: { size?: number }) {
 }
 
 /** Company logo with the app's provider chain, ending in an initial badge. */
-export function CompanyLogo({ name, url, website, size }: { name: string; url?: string | null; website?: string | null; size?: 'sm' | 'lg' }) {
+export function CompanyLogo({ name, url, website, size }: { name: string; url?: string | null; website?: string | null; size?: 'sm' | 'lg' | 'xl' }) {
   const candidates = useMemo(() => {
     const list = companyLogoCandidates(name || '', url && url.startsWith('http') ? url : null, website);
     if (url && url.startsWith('http') && !list.includes(url)) list.unshift(url);
@@ -32,7 +32,12 @@ export function CompanyLogo({ name, url, website, size }: { name: string; url?: 
     <div className={`logo ${size ?? ''}`}>
       {src ? (
         <img src={src} alt="" loading="lazy" onError={() => setI(n => n + 1)}
-          onLoad={e => { const img = e.currentTarget; if (img.naturalWidth <= 16 && i < candidates.length - 1) setI(n => n + 1); }} />
+          onLoad={e => {
+            const img = e.currentTarget;
+            // DuckDuckGo answers an unknown domain with a 48px grey arrow: show the initial instead.
+            if (src.includes('duckduckgo.com') && img.naturalWidth === 48) setI(n => n + 1);
+            else if (img.naturalWidth <= 16 && i < candidates.length - 1) setI(n => n + 1);
+          }} />
       ) : (
         <span className="initial">{(name || '?').trim().charAt(0).toUpperCase()}</span>
       )}

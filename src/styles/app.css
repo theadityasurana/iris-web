@@ -143,6 +143,9 @@
 .logo img { width: 68%; height: 68%; object-fit: contain; }
 .logo.lg { width: 56px; height: 56px; border-radius: 14px; }
 .logo.sm { width: 32px; height: 32px; border-radius: 8px; }
+.logo.xl { width: 76px; height: 76px; border-radius: 18px; }
+.logo.xl img { width: 80%; height: 80%; }
+.logo.xl .initial { font-size: 30px; }
 .logo .initial { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
 .avatar.lg { width: 84px; height: 84px; }
@@ -199,6 +202,7 @@
 /* reply-rate projection (Tracker, Inbox) */
 .reply-upsell { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-3); background: var(--brand-soft); color: var(--brand-ink); font-size: 13.5px; line-height: 1.45; }
 .reply-upsell svg { flex-shrink: 0; margin-top: 2px; }
+.tracker-reply-upsell { margin: 0 0 18px; }
 .inbox-reply-upsell { margin-top: 14px; }
 .reply-upsell:hover { filter: brightness(0.98); }
 
@@ -326,20 +330,18 @@
 .jc-chips > .green { background: #dcfce7; color: #1c7a43; }
 .jc-chips > .amber { background: #ffedd5; color: #b4560f; }
 .jc-chips > .blue { background: #dbeafe; color: #2159b5; }
-.job-card h4, .tile-more h4 { margin-bottom: 8px; font-size: 13px; font-weight: 600; }
-.jc-points { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.job-card h4, .tile-body h4 { margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+.jc-points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
 .jc-points li { position: relative; padding-left: 14px; }
 .jc-points li::before { content: ''; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
 .jc-about p { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); white-space: pre-line; }
 .tile-place { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 13px; color: var(--ink-3); }
 .tile-place svg { width: 13px; height: 13px; flex-shrink: 0; }
-/* Grid cards share one height per row: the text fills whatever is left and fades out. */
-.tile-body { display: flex; flex-direction: column; gap: 12px; }
+/* Grid cards keep one compact size; the details scroll inside. */
+.tile.job-tile { height: 350px; }
+.tile-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.tile-body > * { flex-shrink: 0; }
 .tile-body .tile-place { margin-top: -6px; }
-.tile-more { flex: 1 1 250px; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); }
-.tile-more > * { flex-shrink: 0; }
-.tile-more .jc-points li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tile-more .jc-about p { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .job-card .fit { padding: 14px; border-radius: var(--r-3); background: var(--surface-2); }
 .deck-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--r-5); }
 .stamp { position: absolute; top: 22px; z-index: 3; padding: 4px 12px; border-radius: 8px; font-weight: 800; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; border: 2px solid; opacity: 0; transition: opacity 0.12s; pointer-events: none; background: var(--surface); }

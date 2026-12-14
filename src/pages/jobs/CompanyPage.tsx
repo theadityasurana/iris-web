@@ -15,7 +15,7 @@ export default function CompanyPage() {
   return (
     <div className="page narrow">
       <button className="crumb" onClick={() => navigate(-1)}><ArrowLeft />Back</button>
-      <header className="row gap-16" style={{ alignItems: 'center' }}>
+      <header className="card pad row gap-16" style={{ alignItems: 'center' }}>
         <CompanyLogo name={company} url={info?.logo_url} website={info?.website} size="lg" />
         <div className="grow">
           <h1 className="t-title">{info?.name || company}</h1>

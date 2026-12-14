@@ -55,17 +55,17 @@ em { font-style: italic; }
 .ia-mini { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 28px 0 0; }
 .ia-mini dd { margin: 0; font-family: var(--serif); font-size: 28px; line-height: 1.1; }
 .ia-mini dt { margin-top: 4px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-.ia-term { border-radius: var(--r-4); overflow: hidden; background: #17140f; color: #e9e3d6; box-shadow: var(--shadow-3); font-family: var(--mono); font-size: 12.5px; min-width: 0; }
-.ia-term-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.ia-term-bar span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
-.ia-term-bar b { margin-left: 8px; font-weight: 500; }
-.ia-term-bar em { margin-left: auto; font-style: normal; opacity: 0.55; font-size: 11px; }
+.ia-term { border-radius: var(--r-4); overflow: hidden; background: var(--field); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-3); font-family: var(--mono); font-size: 12.5px; min-width: 0; }
+.ia-term-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.ia-term-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+.ia-term-bar b { margin-left: 8px; font-weight: 600; }
+.ia-term-bar em { margin-left: auto; font-style: normal; color: var(--ink-3); font-size: 11px; }
 .ia-term-body { height: 244px; padding: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
-.ia-term-line { display: flex; align-items: baseline; gap: 10px; animation: rise 0.3s var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ia-tag { flex-shrink: 0; padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(255, 255, 255, 0.1); }
-.ia-tag.APL { background: #b9a4f8; color: #17140f; }
-.ia-tag.OUT { background: #7fcea5; color: #17140f; }
-.ia-term-cursor { width: 8px; height: 15px; background: #e9e3d6; animation: ia-blink 1s steps(2) infinite; }
+.ia-term-line { display: flex; flex-shrink: 0; align-items: baseline; gap: 10px; animation: rise 0.3s var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ia-tag { flex-shrink: 0; padding: 1px 6px; border-radius: 4px; font-size: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ia-tag.APL { background: #5536c4; color: #fff; box-shadow: none; }
+.ia-tag.OUT { background: #1c7a43; color: #fff; box-shadow: none; }
+.ia-term-cursor { flex-shrink: 0; width: 8px; height: 15px; background: var(--ink); animation: ia-blink 1s steps(2) infinite; }
 @keyframes ia-blink { 50% { opacity: 0; } }
 .ia-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start; }
 .ia-two > * { min-width: 0; }
@@ -246,11 +246,11 @@ a.bj-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(-
 .bj-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0; max-height: 58px; overflow: hidden; }
 .bj-tags span { max-width: 100%; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bj-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); min-width: 0; }
-.bj-foot .grow { min-width: 0; }
-.bj-foot b, .bj-foot small { display: block; }
-.bj-foot b { font-weight: 600; font-size: 14px; }
-.bj-foot small { color: var(--ink-3); font-size: 12px; }
-.bj-apply { flex-shrink: 0; }
+.bj-apply { flex: 1; }
+.bj-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-width: 0; }
+.bj-brand .grow { min-width: 0; }
+.bj-brand b { font-weight: 600; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.bj-brand small { display: block; margin-top: 2px; color: var(--ink-3); font-size: 12.5px; }
 .bj-grid .apply-flip, .bj-grid .apply-flip-front { height: 100%; }
 .bj-grid .apply-flip-front > .bj-card { height: 100%; }
 .bj-grid .apply-flip-back { border-radius: var(--r-4); }

@@ -109,13 +109,13 @@ function JobChips({ job }: { job: Job }) {
   ];
   return (
     <div className="jc-chips">
-      {chips.map(([label, tone, Icon]) => label && label !== 'null' ? <span key={`${tone}-${label}`} className={tone}>{Icon && <Icon />}{label}</span> : null)}
+      {chips.map(([label, tone, Icon]) => label && !/^(null|unknown|other|not specified)$/i.test(label) ? <span key={`${tone}-${label}`} className={tone}>{Icon && <Icon />}{label}</span> : null)}
     </div>
   );
 }
 
 /** The written part of a card: requirements first, then skills, benefits and the role itself. */
-function CardSections({ job, limit }: { job: Job; limit?: number }) {
+function CardSections({ job }: { job: Job }) {
   const points = highlights(job);
   // Without listed requirements the bullets come from this same text, so don't print it twice.
   const about = job.requirements.length || !points.length ? wholeSentences(real(job.description)) : '';
@@ -125,7 +125,7 @@ function CardSections({ job, limit }: { job: Job; limit?: number }) {
       {points.length > 0 && (
         <section>
           <h4>{job.requirements.length ? 'Requirements' : 'Highlights'}</h4>
-          <ul className="jc-points">{points.slice(0, limit ?? 20).map((r, i) => <li key={i}>{r}</li>)}</ul>
+          <ul className="jc-points">{points.slice(0, 20).map((r, i) => <li key={i}>{r}</li>)}</ul>
         </section>
       )}
       {job.skills.length > 0 && (
@@ -137,7 +137,7 @@ function CardSections({ job, limit }: { job: Job; limit?: number }) {
       {job.benefits.length > 0 && (
         <section>
           <h4>Benefits</h4>
-          <div className="jc-tags">{job.benefits.slice(0, limit ?? 20).map(b => <span key={b}>{b}</span>)}</div>
+          <div className="jc-tags">{job.benefits.map(b => <span key={b}>{b}</span>)}</div>
         </section>
       )}
       {about && (
@@ -159,9 +159,9 @@ function CardSections({ job, limit }: { job: Job; limit?: number }) {
 /** Feed card: used by Home and the Jobs grid. */
 export function JobTile({ job, onSave, onPass, onApply, busy }: { job: Job; onSave: () => void; onPass: () => void; onApply: () => void; busy?: boolean }) {
   return (
-    <article className="tile">
+    <article className="tile job-tile">
       <header className="tile-head">
-        <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} />
+        <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} size="xl" />
         <div className="grow">
           <Link to={`/app/companies/${encodeURIComponent(job.companyName)}`} className="tile-company ellipsis">{job.companyName}</Link>
           {job.industry && <div className="t-caption muted ellipsis">{job.industry}</div>}
@@ -171,7 +171,7 @@ export function JobTile({ job, onSave, onPass, onApply, busy }: { job: Job; onSa
         <h3 className="tile-title"><Link to={`/app/jobs/${job.id}`}>{job.jobTitle}</Link></h3>
         <div className="tile-place"><MapPin />{job.location}</div>
         <JobChips job={job} />
-        <div className="tile-more"><CardSections job={job} limit={4} /></div>
+        <CardSections job={job} />
       </div>
       <footer className="tile-actions">
         <button className="btn outline" onClick={onSave} disabled={busy}><Bookmark />Save</button>
@@ -184,9 +184,9 @@ export function JobTile({ job, onSave, onPass, onApply, busy }: { job: Job; onSa
 
 export function JobTileSkeleton() {
   return (
-    <div className="tile" aria-hidden="true">
+    <div className="tile job-tile" aria-hidden="true">
       <div className="tile-head">
-        <div className="sk" style={{ width: 42, height: 42, borderRadius: 11, flexShrink: 0 }} />
+        <div className="sk" style={{ width: 76, height: 76, borderRadius: 18, flexShrink: 0 }} />
         <div className="grow stack gap-6"><div className="sk" style={{ height: 15, width: '60%' }} /><div className="sk" style={{ height: 11, width: '38%' }} /></div>
         <div className="sk" style={{ width: 44, height: 30 }} />
       </div>
@@ -205,7 +205,7 @@ export function JobCard({ job }: { job: Job }) {
   return (
     <article className="job-card">
       <header className="row gap-12">
-        <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} size="lg" />
+        <CompanyLogo name={job.companyName} url={job.companyLogo} website={job.companyWebsite} size="xl" />
         <div className="grow">
           <div className="t-callout muted ellipsis">{job.companyName}</div>
           <h2 className="t-heading clamp-2" style={{ marginTop: 2 }}>{job.jobTitle}</h2>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Inbox as InboxIcon, Star, Send, Archive, PenSquare, Copy, Search, ArrowLeft, Reply, Forward, Trash2, MailOpen, Settings2, ShieldCheck, Lock } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
@@ -15,7 +15,7 @@ import {
   computeThreadId, markInboundRead, toggleStarInbound, toggleStarSent, archiveInbound, archiveSent,
   deleteInboundEmail, deleteSentEmail, sendEmailViaResend, forwardEmail, type InboundEmail, type SentEmail,
 } from '@/lib/resend';
-import { classifyEmail, type CategoryTab, type MailItem } from '@/lib/mail-classify';
+import { classifyEmail, DEFAULT_CATEGORY_TABS, type CategoryTab, type MailItem } from '@/lib/mail-classify';
 
 /** Dashboard switches (Settings → Switches), set on the page by functions/_middleware.js. Missing = on. */
 const pageSwitch = (key: 'web_inbox_reply' | 'web_inbox_compose' | 'web_inbox_forward') =>
@@ -28,19 +28,6 @@ const FOLDERS: { key: Folder; label: string; icon: typeof InboxIcon }[] = [
   { key: 'sent', label: 'Sent', icon: Send },
   { key: 'archived', label: 'Archived', icon: Archive },
 ];
-
-/** Where each application stands, going by the mail it drew. */
-type Stage = 'conversation' | 'interview' | 'task' | 'offer' | 'rejected' | 'codes' | 'other';
-const STAGES: { key: Stage; label: string; always?: boolean }[] = [
-  { key: 'conversation', label: 'In conversation', always: true }, { key: 'interview', label: 'Interview', always: true },
-  { key: 'task', label: 'Task', always: true }, { key: 'offer', label: 'Offer', always: true },
-  { key: 'rejected', label: 'Rejected', always: true }, { key: 'codes', label: 'OTP codes' }, { key: 'other', label: 'Other' },
-];
-const STAGE_OF: Partial<Record<CategoryTab, Stage>> = {
-  Primary: 'conversation', Updates: 'conversation', Reminder: 'conversation', Onboarding: 'conversation',
-  Assessment: 'task', Interview: 'interview', 'Job Offers': 'offer', Rejection: 'rejected', OTP: 'codes',
-};
-const stageOf = (m: MailItem): Stage => STAGE_OF[classifyEmail(m)] ?? 'other';
 
 interface Thread { id: string; latest: MailItem; count: number; unread: boolean; starred: boolean }
 
@@ -250,9 +237,6 @@ export default function Inbox() {
   const toast = useToast();
   const navigate = useNavigate();
   const { threadId } = useParams();
-  const [params] = useSearchParams();
-  // ?thread= is how old Tracker links arrive.
-  const linked = threadId ? decodeURIComponent(threadId) : params.get('thread');
   // Wait for the plan before showing mail, so paid users never flash the lock
   // and free users never flash the mail. A failed plan lookup leaves it open.
   const sub = useSubscription();
@@ -260,9 +244,9 @@ export default function Inbox() {
   const freeUser = useIsFreeUser();
   const planKnown = !sub.isLoading && !web.isLoading;
   const locked = planKnown && !!sub.data && freeUser;
-  const openThread = planKnown && !locked ? linked : null;
+  const openThread = planKnown && !locked && threadId ? decodeURIComponent(threadId) : null;
   const [folder, setFolder] = useState<Folder>('inbox');
-  const [stage, setStage] = useState<Stage | 'All'>('All');
+  const [category, setCategory] = useState<CategoryTab | 'All'>('All');
   const [q, setQ] = useState('');
   const [composeOpen, setComposeOpen] = useState(false);
 
@@ -287,22 +271,22 @@ export default function Inbox() {
     },
   });
 
-  const stages = useMemo(() => {
-    const counts = new Map<Stage, number>();
-    if (folder === 'inbox') for (const m of items) counts.set(stageOf(m), (counts.get(stageOf(m)) ?? 0) + 1);
-    return STAGES.filter(t => t.always || counts.has(t.key)).map(t => ({ ...t, n: counts.get(t.key) ?? 0 }));
+  const categories = useMemo(() => {
+    const counts = new Map<CategoryTab, number>();
+    if (folder === 'inbox') for (const m of items) { const c = classifyEmail(m); counts.set(c, (counts.get(c) ?? 0) + 1); }
+    return DEFAULT_CATEGORY_TABS.filter(c => counts.has(c)).map(c => ({ c, n: counts.get(c)! }));
   }, [items, folder]);
 
   const threads = useMemo(() => {
     const ql = q.trim().toLowerCase();
     const filtered = items.filter(m => {
-      if (folder === 'inbox' && stage !== 'All' && stageOf(m) !== stage) return false;
+      if (folder === 'inbox' && category !== 'All' && classifyEmail(m) !== category) return false;
       if (!ql) return true;
       const d = m.data as InboundEmail & SentEmail;
       return [d.subject, d.from_email, d.from_name, d.to_email, d.body_text].some(v => (v || '').toLowerCase().includes(ql));
     });
     return groupThreads(filtered);
-  }, [items, folder, stage, q]);
+  }, [items, folder, category, q]);
 
   const copy = async () => { if (proxy) { await navigator.clipboard.writeText(proxy).catch(() => {}); toast('Address copied'); } };
   const go = (id: string | null) => navigate(id ? `/app/inbox/${encodeURIComponent(id)}` : '/app/inbox');
@@ -319,7 +303,7 @@ export default function Inbox() {
         {pageSwitch('web_inbox_compose') && <button className="btn block" onClick={() => setComposeOpen(true)} disabled={!proxy || locked}><PenSquare />Compose</button>}
         <nav className="nav-group" style={pageSwitch('web_inbox_compose') ? { marginTop: 14 } : undefined}>
           {FOLDERS.map(({ key, label, icon: Icon }) => (
-            <button key={key} className={`nav-item ${folder === key ? 'active' : ''}`} onClick={() => { setFolder(key); setStage('All'); go(null); }}><Icon />{label}</button>
+            <button key={key} className={`nav-item ${folder === key ? 'active' : ''}`} onClick={() => { setFolder(key); setCategory('All'); go(null); }}><Icon />{label}</button>
           ))}
         </nav>
         <div className="proxy-card">
@@ -334,16 +318,16 @@ export default function Inbox() {
       <section className="mail-list" ref={shut}>
         <div className="mail-list-head">
           <div className="mobile-folders segmented">
-            {FOLDERS.map(f => <button key={f.key} className={folder === f.key ? 'on' : ''} onClick={() => { setFolder(f.key); setStage('All'); }}>{f.label}</button>)}
+            {FOLDERS.map(f => <button key={f.key} className={folder === f.key ? 'on' : ''} onClick={() => { setFolder(f.key); setCategory('All'); }}>{f.label}</button>)}
           </div>
           <div className="input-wrap"><Search /><input className="input" placeholder="Search mail" value={q} onChange={e => setQ(e.target.value)} style={{ height: 38 }} /></div>
-          {folder === 'inbox' && (
-            <div className="cat-tabs" role="group" aria-label="Filter by stage">
-              <button className={`chip ${stage === 'All' ? 'on' : ''}`} aria-pressed={stage === 'All'} onClick={() => setStage('All')}>All</button>
-              {stages.map(t => <button key={t.key} className={`chip ${stage === t.key ? 'on' : ''}`} aria-pressed={stage === t.key} onClick={() => setStage(t.key)}>{t.label}<span className="num" style={{ opacity: 0.6 }}>{t.n}</span></button>)}
+          {folder === 'inbox' && categories.length > 1 && (
+            <div className="cat-tabs">
+              <button className={`chip ${category === 'All' ? 'on' : ''}`} onClick={() => setCategory('All')}>All</button>
+              {categories.map(({ c, n }) => <button key={c} className={`chip ${category === c ? 'on' : ''}`} onClick={() => setCategory(c)}>{c}<span className="num" style={{ opacity: 0.6 }}>{n}</span></button>)}
             </div>
           )}
-          {stage === 'codes' && (
+          {category === 'OTP' && (
             <div className="otp-disclaimer">
               <ShieldCheck size={15} />
               <span>Iris automatically handles OTPs during applications — you don't need to do anything.</span>

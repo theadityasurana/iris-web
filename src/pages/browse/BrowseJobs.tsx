@@ -82,6 +82,10 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onApply: () => void; busy: boolean }) {
   return (
     <Link to={`/app/jobs/${encodeURIComponent(job.id)}`} className={`bj-card ${TINTS[index % TINTS.length]}`}>
+      <div className="bj-brand">
+        <CompanyLogo name={job.company} website={job.website} size="xl" />
+        <div className="grow"><b className="clamp-2">{job.company}</b>{job.ats && <small className="ellipsis">{job.ats}</small>}</div>
+      </div>
       <div className="bj-top">
         <span className="ellipsis"><MapPin size={12} />{job.location || 'Location open'}</span>
         {job.salary && <b className="bj-pay ellipsis">{job.salary}</b>}
@@ -93,8 +97,6 @@ function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onAp
         {job.skills.slice(0, 3).map(s => <span key={s}>{s}</span>)}
       </div>
       <div className="bj-foot">
-        <CompanyLogo name={job.company} website={job.website} size="sm" />
-        <div className="grow"><b className="ellipsis">{job.company}</b>{job.ats && <small className="ellipsis">{job.ats}</small>}</div>
         <button type="button" className="btn sm bj-apply" disabled={busy} onClick={e => { e.preventDefault(); e.stopPropagation(); onApply(); }}>Apply</button>
       </div>
     </Link>

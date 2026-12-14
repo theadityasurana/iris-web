@@ -81,7 +81,7 @@ const FAQS = [
   { q: 'Will my applications sound robotic?', a: 'Iris uses your real experience and reshapes it for each role. You choose how far it goes, from your original resume to a stronger tailoring.' },
   { q: 'How many applications does Iris send per day?', a: 'Up to the daily limit you choose in Controls, from 1 to 10. Each one uses a credit.' },
   { q: 'Do I need to upload a resume?', a: 'Yes. Your resume is how Iris understands your strengths and fills in applications. PDF or DOCX both work.' },
-  { q: 'Can I see what Iris sent?', a: 'Yes. Every application appears under Applications, and replies land in your Inbox.' },
+  { q: 'Can I see what Iris sent?', a: 'Yes. Every application appears under Applications, and replies land in your Tracker.' },
   { q: 'Which plans include Iris?', a: 'Starter, Pro and Ultra plans bought in the Iris mobile app.' },
 ];
 
@@ -129,8 +129,8 @@ function Terminal() {
   useEffect(() => {
     if (reduceMotion()) return;
     const t = setInterval(() => {
-      setLines(prev => [...prev.slice(-5), { ...FEED[n.current % FEED.length], id: n.current }]);
-      n.current++;
+      const id = n.current++;   // read once: a background tab runs these updates late, in a batch
+      setLines(prev => [...prev.slice(-5), { ...FEED[id % FEED.length], id }]);
     }, 1500);
     return () => clearInterval(t);
   }, []);

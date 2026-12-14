@@ -3,7 +3,7 @@ import { isPhone, isStandalone, promptInstall, useInstall } from '@web/lib/pwa';
 import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
-  Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, Settings, LifeBuoy, Gift,
+  Home, BriefcaseBusiness, Send, Mail, Sparkles, User, Bookmark, CreditCard, Settings, LifeBuoy, Gift,
   PanelLeft, ChevronLeft, ChevronRight, ClipboardList, Menu, X, LogOut, Compass, Plug, FileText,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
@@ -22,6 +22,7 @@ const WORK: NavEntry[] = [
   { to: '/app/jobs', label: 'Jobs', icon: BriefcaseBusiness },
   { to: '/app/browse', label: 'Browse all jobs', icon: Compass },
   { to: '/app/applications', label: 'Applications', icon: ClipboardList },
+  { to: '/app/tracker', label: 'Tracker', icon: Send },
   { to: '/app/inbox', label: 'Inbox', icon: Mail, badge: 'mail' },
   { to: '/app/iris', label: 'Iris auto-apply', icon: Sparkles },
 ];
@@ -51,6 +52,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/jobs\/search/, 'Search'],
   [/^\/app\/jobs/, 'Jobs'],
   [/^\/app\/applications/, 'Applications'],
+  [/^\/app\/tracker/, 'Tracker'],
   [/^\/app\/inbox/, 'Inbox'],
   [/^\/app\/iris/, 'Iris auto-apply'],
   [/^\/app\/resumes/, 'Resume manager'],
