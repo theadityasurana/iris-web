@@ -49,10 +49,6 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
       </div>
       <aside className="auth-aside">
         <AuthShowcase />
-        <div className="auth-quote">
-          <p className="t-overline">One account, app and web</p>
-          <p className="auth-line">Find the job. Iris handles the application.</p>
-        </div>
       </aside>
     </div>
   );
