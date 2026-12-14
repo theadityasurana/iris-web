@@ -361,7 +361,6 @@ export default function Inbox() {
               ? `${waiting === 1 ? '1 email is' : `${waiting} emails are`} waiting for you. Upgrade to open ${waiting === 1 ? 'it' : 'them'} and carry on.`
               : 'Replies from the companies you apply to will land here. Upgrade to open them when they arrive.'}</p>
             <Link to="/app/plans" className="btn lg">Upgrade from {perApply(region)} per application</Link>
-            <small>Lowest rate, on a 3-month plan.</small>
           </section>
         </div>
       )}

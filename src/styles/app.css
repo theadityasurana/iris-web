@@ -532,7 +532,6 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px
 .mail-lock-card h2 { margin-top: 8px; font-family: var(--serif); font-size: 38px; font-weight: 500; line-height: 1.12; }
 .mail-lock-card p { max-width: 420px; font-size: 17px; line-height: 1.5; color: #55554f; }
 .mail-lock-card .btn { margin-top: 10px; min-height: 54px; padding: 0 30px; font-size: 16.5px; }
-.mail-lock-card small { font-size: 13px; color: #8a8a84; }
 @media (max-width: 640px) {
   .mail-lock-card { padding: 32px 20px 26px; gap: 12px; }
   .mail-lock-card h2 { font-size: 29px; }
