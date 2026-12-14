@@ -134,3 +134,6 @@
   :root:not([data-theme='dark']) :is(.tile, .bj-card, .pl-card, .action-card):not(.feed-ghost):hover { transform: translateY(-4px); }
   :root:not([data-theme='dark']) :is(.tile, .bj-card, .pl-card, .action-card) { transition: transform .18s ease; }
 }
+
+/* Pop-ups are fully solid: the page behind must not show through. */
+:root[data-theme='light'] :is(.modal, .install-sheet, .more-sheet, .notify-popup) { background: #fff; }

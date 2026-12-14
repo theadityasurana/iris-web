@@ -109,3 +109,8 @@
   .more-sheet .nav-item { min-height: 46px; }
 }
 @media (max-width: 380px) { .credits-pill .credits-label { display: none; } .credits-pill { padding-right: 5px; } }
+
+/* Phones: the header has no room for the page name (the logo and tab bar already say where you are). */
+@media (max-width: 520px) {
+  .topbar-title { visibility: hidden; }
+}
