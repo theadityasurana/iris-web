@@ -8,8 +8,7 @@ import { useLightTheme } from '@web/lib/useLightTheme';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Upload, FileCheck2, GraduationCap, Repeat, BriefcaseBusiness, Check, Eye, EyeOff, WandSparkles,
-  Plus, X, Zap, TrendingUp, Star, BarChart3, Laptop, Leaf, BookOpen, Shuffle,
-} from 'lucide-react';
+  Plus, X, Zap, TrendingUp, Star, BarChart3, Laptop, Leaf, BookOpen, Shuffle, MapPin, Briefcase } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Avatar, Logo } from '@web/ui/bits';
@@ -345,45 +344,58 @@ const joinList = (items: string[]) => items.length <= 1 ? items.join('') : `${it
 function Brief({ data, avatar, busy, error, onBack, onFinish }: { data: OnboardingData; avatar?: string | null; busy: boolean; error: string; onBack: () => void; onFinish: () => void }) {
   const name = `${data.firstName} ${data.lastName}`.trim() || 'You';
   const level = LEVELS.find(l => l[0] === data.experienceLevel);
+  // Some level names already end in "Level" ("Entry Level"), so don't say it twice.
+  const levelText = level && `${level[1].toLowerCase().replace(' & ', ' and ').replace(/ level$/, '')} level`;
   const roles = data.desiredRoles.slice(0, 3);
   const latest = data.workExperience?.[0];
   const goal = GOALS.find(g => g.key === data.goal);
-  const skills = (data.skills ?? []).slice(0, 6);
-  const today = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const skills = (data.skills ?? []).slice(0, 10);
   return (
     <div className="brief-page">
-      <div className="brief-read">
-        <div className="t-overline muted">Our read on you</div>
-        <p>
-          {data.firstName || 'You'}, you're {level ? <mark>{level[1].toLowerCase().replace(' & ', ' and ')} level</mark> : 'starting out'}
-          {roles.length > 0 && <> and looking for <mark>{joinList(roles)}</mark> roles</>}
-          {data.location && <> around <mark>{data.location}</mark></>}.
-        </p>
-      </div>
-      <article className="brief">
-        <div className="brief-head t-overline"><span>Your brief</span><span>{today}</span></div>
-        <div className="brief-who">
-          <Avatar src={typeof data.profilePicture === 'string' ? data.profilePicture : avatar} name={name} size="lg" />
-          <div><h2>{name}</h2>{data.location && <div className="t-overline muted" style={{ marginTop: 4 }}>{data.location}</div>}</div>
+      <div className="brief">
+        <div className="brief-read">
+          <div className="t-overline muted">Our read on you</div>
+          <p>
+            {data.firstName || 'You'}, you're {levelText ? <mark>{levelText}</mark> : 'starting out'}
+            {roles.length > 0 && <> and looking for <mark>{joinList(roles)}</mark> roles</>}
+            {data.location && <> around <mark>{data.location}</mark></>}.
+          </p>
         </div>
-        {latest?.title && <div className="brief-row"><span className="t-overline">Is</span><span>{latest.title}{latest.company ? ` at ${latest.company}` : ''}</span></div>}
-        <div className="brief-row"><span className="t-overline">Wants</span><span>{data.desiredRoles.join(' · ') || 'Not set yet'}</span></div>
-        {goal && <div className="brief-row"><span className="t-overline">Goal</span><span>{goal.label}</span></div>}
-        {skills.length > 0 && (
-          <div className="brief-skills">
-            <div className="t-overline muted" style={{ marginBottom: 10 }}>Skills from your resume</div>
-            <div className="chips">{skills.map(s => <span key={s.name} className="chip static">{s.name}</span>)}</div>
+
+        <article className="brief-card" aria-label="Your brief">
+          <div className="brief-who">
+            <Avatar src={typeof data.profilePicture === 'string' ? data.profilePicture : avatar} name={name} size="lg" />
+            <div>
+              <h2>{name}</h2>
+              {data.location && <div className="brief-place"><MapPin size={14} />{data.location}</div>}
+            </div>
           </div>
-        )}
-        <div className="brief-tear" />
-        <div className="t-overline muted">A note from the founder</div>
-        <p className="brief-note">I built Iris because job hunting shouldn't feel like a full-time job. Swipe right on what excites you, and we handle the rest.</p>
-        <p className="t-callout muted" style={{ marginTop: 8 }}>Aditya Surana, founder</p>
-      </article>
-      <div className="brief-cta">
-        {error && <div className="banner red" role="alert">{error}</div>}
-        <button className="btn lg block" onClick={onFinish} disabled={busy}>{busy ? <><span className="spinner" />Setting up your feed</> : <>Continue<ArrowRight /></>}</button>
-        <button className="btn ghost block" onClick={onBack} disabled={busy}><ArrowLeft />Back and edit</button>
+          <div className="brief-facts">
+            {latest?.title && <div className="brief-fact"><Briefcase /><div><span className="t-overline">Now</span><b>{latest.title}{latest.company ? ` at ${latest.company}` : ''}</b></div></div>}
+            {goal && <div className="brief-fact"><goal.icon /><div><span className="t-overline">Goal</span><b>{goal.label}</b></div></div>}
+          </div>
+          <div className="brief-block">
+            <span className="t-overline">Looking for</span>
+            <div className="chips">{data.desiredRoles.length ? data.desiredRoles.map(r => <span key={r} className="brief-role">{r}</span>) : <span className="muted">Not set yet</span>}</div>
+          </div>
+          {skills.length > 0 && (
+            <div className="brief-block">
+              <span className="t-overline">Skills from your resume</span>
+              <div className="chips">{skills.map(k => <span key={k.name} className="brief-skill">{k.name}</span>)}</div>
+            </div>
+          )}
+        </article>
+
+        <figure className="brief-note">
+          <blockquote>I built Iris because job hunting shouldn't feel like a full-time job. Swipe right on what excites you, and we handle the rest.</blockquote>
+          <figcaption>Aditya Surana, founder</figcaption>
+        </figure>
+
+        <div className="brief-cta">
+          {error && <div className="banner red" role="alert">{error}</div>}
+          <button className="btn lg block" onClick={onFinish} disabled={busy}>{busy ? <><span className="spinner" />Setting up your feed</> : <>Continue<ArrowRight /></>}</button>
+          <button className="btn ghost block" onClick={onBack} disabled={busy}><ArrowLeft />Back and edit</button>
+        </div>
       </div>
     </div>
   );
