@@ -290,8 +290,8 @@
 .auth-foot { text-align: center; }
 .auth-aside { position: sticky; top: 16px; height: calc(100dvh - 32px); margin: 16px 16px 16px 0; border-radius: var(--r-5); overflow: hidden; background: radial-gradient(90% 60% at 80% 0%, #3b3470 0%, transparent 70%), radial-gradient(70% 55% at 0% 100%, #24456b 0%, transparent 70%), #12131c; box-shadow: var(--shadow-3); }
 /* Launch video, whole frame (never cropped: it has text cards), above the headline. */
-.au-video { position: absolute; inset: 24px 24px 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; container-type: size; }
-.au-video video { width: min(100cqw, calc((100cqh - 50px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 18px; background: #000; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.65); }
+.au-video { position: absolute; inset: 0 0 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; container-type: size; }
+.au-video video { width: 100%; aspect-ratio: 16 / 9; max-height: calc(100cqh - 50px); object-fit: contain; }
 .au-sound { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .au-sound:hover { background: rgba(255, 255, 255, 0.24); }
 .auth-quote { position: absolute; z-index: 1; left: 40px; right: 40px; bottom: 36px; color: #fff; }
