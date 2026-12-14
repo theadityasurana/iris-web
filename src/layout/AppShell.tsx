@@ -4,7 +4,7 @@ import { useLiveCount } from '@web/lib/liveStats';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
   Home, BriefcaseBusiness, Mail, Sparkles, User, Bookmark, CreditCard, Gift,
-  PanelLeft, ClipboardList, Menu, X, LogOut, Compass, Plug, FileText,
+  PanelLeft, ClipboardList, Menu, X, LogOut, Plug, FileText,
 } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useUnreadMail } from '@web/lib/queries';
@@ -21,7 +21,6 @@ type NavEntry = { to: string; label: string; icon: ComponentType<{ size?: number
 const WORK: NavEntry[] = [
   { to: '/app/home', label: 'Home', icon: Home },
   { to: '/app/jobs', label: 'Jobs', icon: BriefcaseBusiness },
-  { to: '/app/browse', label: 'Browse all jobs', icon: Compass },
   { to: '/app/applications', label: 'Applications', icon: ClipboardList },
   { to: '/app/inbox', label: 'Inbox', icon: Mail, badge: 'mail' },
   { to: '/app/iris', label: 'Iris auto-apply', icon: Sparkles },
@@ -45,7 +44,6 @@ const TABS: NavEntry[] = [
 
 const TITLES: [RegExp, string][] = [
   [/^\/app\/home/, 'Home'],
-  [/^\/app\/browse/, 'Browse all jobs'],
   [/^\/app\/integrations/, 'Integrations'],
   [/^\/app\/jobs\/search/, 'Search'],
   [/^\/app\/jobs/, 'Jobs'],
@@ -236,7 +234,7 @@ export function AppShell() {
         <div className="more-sheet-wrap" onClick={() => setMoreOpen(false)}>
           <div className="more-sheet" onClick={e => e.stopPropagation()}>
             <EarnNav source="more-sheet" onNavigate={() => setMoreOpen(false)} />
-            <NavItems items={[WORK[2], WORK[5], WORK[6], ...YOU, ...ACCOUNT]} unread={unread} onNavigate={() => setMoreOpen(false)} />
+            <NavItems items={[...WORK.filter(w => !TABS.some(t => t.to === w.to)), ...YOU, ...ACCOUNT]} unread={unread} onNavigate={() => setMoreOpen(false)} />
             <hr className="nav-rule" />
             <SignOut onSignOut={signOut} busy={signingOut} />
             <GetTheApp />

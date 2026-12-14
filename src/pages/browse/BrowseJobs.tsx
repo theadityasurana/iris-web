@@ -8,8 +8,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Lock, MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-react';
+import { ArrowRight, Lock, MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-react';
 import { CompanyLogo, Empty } from '@web/ui/bits';
+import { AutoInstallSheet } from '@web/ui/InstallSheet';
 import { useAuth } from '@web/auth/AuthProvider';
 import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
 import { applyVisaFit } from '../jobs/visaFit';
@@ -148,7 +149,8 @@ export default function BrowseJobs() {
   const [offset, setOffset] = useState(0);
   const [extra, setExtra] = useState<Card[]>([]);
 
-  const qs = params.toString();
+  const filterKeys = ['q', 'loc', ...GROUPS.map(g => g.key as string)];
+  const qs = new URLSearchParams([...params].filter(([k]) => filterKeys.includes(k))).toString();
   useEffect(() => { setOffset(0); setExtra([]); }, [qs]);
 
   // Signed in, desired roles set, nothing typed or filtered: jobs picked for them.
@@ -292,8 +294,17 @@ export default function BrowseJobs() {
   const matchCount = personal ? mine.cards.length : jobs.length;
   const moreMatches = personal ? mine.hasMore : !!hasMore;
 
+  // Free plan: the "more roles match you" card under the list.
+  const listed = personal ? mine.cards : jobs;
+  const logos = [...new Map(listed.slice(shown).concat(listed).map(j => [j.company, j])).values()].slice(0, 5);
+  // Headline count: 300–399, fixed per person so it doesn't jump on refresh.
+  let hash = 0;
+  for (const c of userId ?? 'iris') hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  const gateCount = 300 + (hash % 100);
+
   return (
     <div className="page wide bj">
+      <AutoInstallSheet />
       <header className="bj-hero">
         <div className="t-overline muted">Browse all jobs</div>
         <h1 className="t-hero">{openJobs.toLocaleString('en-US')} open roles. <em>Find yours.</em></h1>
@@ -353,6 +364,20 @@ export default function BrowseJobs() {
           setShown(n => n + SHOW_STEP);
           if (filtered && hasMore && shown + SHOW_STEP >= jobs.length) setOffset(o => o + 10);
         }}>{more.isFetching && shown >= jobs.length ? <span className="spinner" /> : 'Load more'}</button></div>
+      )}
+
+      {freeUser && !filtered && listed.length > 0 && (
+        <div className="feed-gate-card bj-gate">
+          <div className="t-overline">You’ve seen your top {Math.min(shown, listed.length)}</div>
+          <h3 className="t-display"><span className="num">{gateCount}</span> more roles match you</h3>
+          <p className="soft">Iris could apply to these while you sleep. Keep swiping for free, or upgrade and let your agent apply to the ones you pick.</p>
+          <div className="feed-gate-logos">{logos.map(j => <CompanyLogo key={j.company} name={j.company} website={j.website} size="sm" />)}</div>
+          {logos.length > 0 && <p className="t-caption muted">Roles at {logos.slice(0, 2).map(j => j.company).join(', ')}{logos.length > 2 ? ' and more' : ''}</p>}
+          <div className="row gap-8 wrap center" style={{ marginTop: 18 }}>
+            <Link to="/app/jobs" className="btn lg">See the full feed<ArrowRight /></Link>
+            <Link to="/app/plans" className="btn lg outline">Compare plans</Link>
+          </div>
+        </div>
       )}
     </div>
   );

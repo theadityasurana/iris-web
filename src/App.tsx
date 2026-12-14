@@ -17,7 +17,6 @@ const FirstJob = lazy(() => import('@web/pages/onboarding/FirstJob'));
 const BrowseJobs = lazy(() => import('@web/pages/browse/BrowseJobs'));
 const Integrations = lazy(() => import('@web/pages/integrations/Integrations'));
 
-const Home = lazy(() => import('@web/pages/home/Home'));
 const Search = lazy(() => import('@web/pages/jobs/Search'));
 const Jobs = lazy(() => import('@web/pages/jobs/Jobs'));
 const JobDetailsPage = lazy(() => import('@web/pages/jobs/JobDetailsPage'));
@@ -39,6 +38,11 @@ const Earn = lazy(() => import('@web/pages/earn/Earn'));
 const OutOfSwipes = lazy(() => import('@web/pages/upgrade/OutOfSwipes'));
 const Settings = lazy(() => import('@web/pages/settings/Settings'));
 const InboxSettingsPage = lazy(() => import('@web/pages/settings/InboxSettingsPage'));
+
+/** Browse all jobs is the home page now; keeps old links and their search. */
+function BrowseMoved() {
+  return <Navigate to={{ pathname: '/app/home', search: useLocation().search }} replace />;
+}
 
 /** The Tracker page was removed: old links open the Inbox. */
 function TrackerMoved() {
@@ -96,9 +100,9 @@ export function App() {
         <Route path="/app/upgrade" element={<RequireUser><OutOfSwipes /></RequireUser>} />
 
         <Route element={<RequireUser><AppShell /></RequireUser>}>
-          <Route path="/app/home" element={<Home />} />
+          <Route path="/app/home" element={<BrowseJobs />} />
           <Route path="/app/jobs" element={<Jobs />} />
-          <Route path="/app/browse" element={<BrowseJobs />} />
+          <Route path="/app/browse" element={<BrowseMoved />} />
           <Route path="/app/integrations" element={<Integrations />} />
           <Route path="/app/jobs/search" element={<Search />} />
           <Route path="/app/tracker" element={<TrackerMoved />} />
