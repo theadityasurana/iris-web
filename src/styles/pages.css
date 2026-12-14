@@ -91,34 +91,11 @@
 .table-row + .table-row { border-top: 1px solid var(--line); }
 a.table-row:hover { background: var(--surface-2); }
 .table-row.live { background: color-mix(in srgb, var(--ok-soft) 45%, transparent); }
-.tracker-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; margin-bottom: 20px; }
-.tracker-top .summary-card { margin-bottom: 0; }
-.inbox-address { display: flex; flex-direction: column; gap: 12px; justify-content: center; min-width: 0; }
-.address-copy { display: flex; align-items: center; gap: 8px; max-width: 100%; font-family: var(--mono); font-size: 14px; text-align: left; }
-.tracker-tabs { margin-bottom: 16px; }
-.tracker-panes { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); min-height: 520px; overflow: hidden; }
-.tracker-list { border-right: 1px solid var(--line); overflow-y: auto; max-height: 70dvh; }
-.tracker-reader { min-width: 0; overflow-y: auto; max-height: 70dvh; }
-.tracker-locked { position: relative; }
-.tracker-locked .tracker-panes { filter: blur(7px); pointer-events: none; user-select: none; }
-.tracker-locked-reader { padding: 28px; }
-.tracker-locked-reader h2 { margin-bottom: 20px; }
-.tracker-locked-reader i { display: block; height: 11px; margin-bottom: 14px; border-radius: 6px; background: var(--ink-4); opacity: .5; }
-.tracker-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.tracker-lock-card { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 380px; padding: 26px 24px; text-align: center; border-radius: var(--r-4); background: var(--field); box-shadow: var(--shadow-3); }
-.tracker-lock-card > svg { width: 22px; height: 22px; }
-.tracker-lock-card .btn { margin-top: 6px; }
 .mail { height: calc(100dvh - 64px); }
 .bars span { background: var(--brand); }
 
 @media (max-width: 900px) {
   .mail { height: auto; min-height: calc(100dvh - 56px); }
-  .tracker-top { grid-template-columns: minmax(0, 1fr); }
-  .tracker-panes { grid-template-columns: minmax(0, 1fr); min-height: 320px; }
-  .tracker-list { border-right: 0; max-height: none; }
-  .tracker-reader { display: none; max-height: none; }
-  .tracker-panes.has-thread .tracker-list { display: none; }
-  .tracker-panes.has-thread .tracker-reader { display: block; }
 }
 @media (max-width: 720px) {
   .summary-card { padding: 22px 20px; }

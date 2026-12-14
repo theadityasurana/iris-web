@@ -69,10 +69,95 @@ export function matchBand(score: number) {
   return { label: 'Worth applying', strong: false };
 }
 
+function splitLines(text: string): string[] {
+  return text.split(/\n+|•|·/).map(s => s.replace(/^[-*\s]+/, '').trim()).filter(s => s.length > 2);
+}
+
+// The mapper fills missing text with stock sentences; cards show only real text.
+const STOCK = /^No description available|^Please refer to the job description|is an innovative organization looking for/;
+const real = (text?: string) => (text && !STOCK.test(text) && !text.includes('is an innovative organization looking for') ? text.trim() : '');
+
+/** Stored descriptions can stop mid-word: end on the last full sentence. */
+function wholeSentences(text: string): string {
+  if (!text || /[.!?…]$/.test(text)) return text;
+  const end = Math.max(text.lastIndexOf('. '), text.lastIndexOf('.\n'));
+  return end > 80 ? text.slice(0, end + 1) : `${text}…`;
+}
+
+/** Bullet points for a card: the listed requirements, else the lines under the posting's own list heading. */
+function highlights(job: Job): string[] {
+  if (job.requirements.length) return job.requirements;
+  const lines = splitLines(real(job.detailedRequirements) || real(job.description));
+  const at = lines.findIndex(l => l.length < 80 && /requirement|qualification|responsibilit|what you|you have|you will|looking for/i.test(l));
+  const fits = (l: string) => l.length >= 25 && l.length <= 260;
+  const listed = lines.slice(at + 1).filter(fits);
+  return listed.length >= 3 ? listed : lines.flatMap(l => l.split(/(?<=[.!?])\s+(?=[A-Z])/)).filter(fits);
+}
+
+/** Every short fact we hold about the job, as coloured chips. */
+function JobChips({ job }: { job: Job }) {
+  const salary = formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryPeriod, job.salaryRangeRaw);
+  const chips: [string | undefined | null, string, typeof MapPin?][] = [
+    [job.industry, 'violet', Building2],
+    [job.companyType, 'green'],
+    [job.employmentType, 'amber', Briefcase],
+    [MODE[job.locationType] ?? 'On-site', 'plain', Globe2],
+    [job.experienceLevel !== 'Not specified' ? job.experienceLevel : null, 'blue', GraduationCap],
+    [salary, 'plain', Banknote],
+    [job.educationLevel, 'blue', GraduationCap],
+    [job.companySize, 'plain', Users],
+  ];
+  return (
+    <div className="jc-chips">
+      {chips.map(([label, tone, Icon]) => label && label !== 'null' ? <span key={`${tone}-${label}`} className={tone}>{Icon && <Icon />}{label}</span> : null)}
+    </div>
+  );
+}
+
+/** The written part of a card: requirements first, then skills, benefits and the role itself. */
+function CardSections({ job, limit }: { job: Job; limit?: number }) {
+  const points = highlights(job);
+  // Without listed requirements the bullets come from this same text, so don't print it twice.
+  const about = job.requirements.length || !points.length ? wholeSentences(real(job.description)) : '';
+  const company = real(job.companyDescription);
+  return (
+    <>
+      {points.length > 0 && (
+        <section>
+          <h4>{job.requirements.length ? 'Requirements' : 'Highlights'}</h4>
+          <ul className="jc-points">{points.slice(0, limit ?? 20).map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </section>
+      )}
+      {job.skills.length > 0 && (
+        <section>
+          <h4>Skills</h4>
+          <div className="jc-tags">{job.skills.map(s => <span key={s}>{s}</span>)}</div>
+        </section>
+      )}
+      {job.benefits.length > 0 && (
+        <section>
+          <h4>Benefits</h4>
+          <div className="jc-tags">{job.benefits.slice(0, limit ?? 20).map(b => <span key={b}>{b}</span>)}</div>
+        </section>
+      )}
+      {about && (
+        <section className="jc-about">
+          <h4>About the role</h4>
+          <p>{about}</p>
+        </section>
+      )}
+      {company && (
+        <section className="jc-about">
+          <h4>About {job.companyName}</h4>
+          <p>{company}</p>
+        </section>
+      )}
+    </>
+  );
+}
+
 /** Feed card: used by Home and the Jobs grid. */
 export function JobTile({ job, onSave, onPass, onApply, busy }: { job: Job; onSave: () => void; onPass: () => void; onApply: () => void; busy?: boolean }) {
-  const salary = formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryPeriod, job.salaryRangeRaw);
-  const exp = job.experienceLevel && job.experienceLevel !== 'Not specified' ? job.experienceLevel : null;
   return (
     <article className="tile">
       <header className="tile-head">
@@ -84,12 +169,9 @@ export function JobTile({ job, onSave, onPass, onApply, busy }: { job: Job; onSa
       </header>
       <div className="tile-body">
         <h3 className="tile-title"><Link to={`/app/jobs/${job.id}`}>{job.jobTitle}</Link></h3>
-        <div className="tile-tags">
-          <span><MapPin />{job.location}</span>
-          <span><Globe2 />{MODE[job.locationType] ?? 'On-site'}</span>
-          {salary && <span><Banknote />{salary}</span>}
-          {exp && <span><GraduationCap />{exp}</span>}
-        </div>
+        <div className="tile-place"><MapPin />{job.location}</div>
+        <JobChips job={job} />
+        <div className="tile-more"><CardSections job={job} limit={4} /></div>
       </div>
       <footer className="tile-actions">
         <button className="btn outline" onClick={onSave} disabled={busy}><Bookmark />Save</button>
@@ -127,28 +209,23 @@ export function JobCard({ job }: { job: Job }) {
         <div className="grow">
           <div className="t-callout muted ellipsis">{job.companyName}</div>
           <h2 className="t-heading clamp-2" style={{ marginTop: 2 }}>{job.jobTitle}</h2>
+          <div className="tile-place"><MapPin />{job.location}</div>
         </div>
       </header>
-      <JobFacts job={job} />
-      {job.fitWriteup && (
-        <div className="fit">
-          <div className="t-overline muted">Why it fits</div>
-          <p className="t-callout soft clamp-3" style={{ marginTop: 6 }}>{job.fitWriteup}</p>
-        </div>
-      )}
-      {job.skills.length > 0 && (
-        <div className="chips" style={{ marginTop: 'auto' }}>
-          {job.skills.slice(0, 6).map(s => <span key={s} className="chip static">{s}</span>)}
-          {job.skills.length > 6 && <span className="chip static">+{job.skills.length - 6}</span>}
-        </div>
-      )}
-      {job.relevanceTier === 'adjacent' && <div className="t-caption muted" style={{ marginTop: 10 }}>A transferable role from a neighbouring field</div>}
+      {/* Scrolls inside the card; sideways drags still swipe it. */}
+      <div className="jc-body">
+        <JobChips job={job} />
+        {job.relevanceTier === 'adjacent' && <div className="t-caption muted">A transferable role from a neighbouring field</div>}
+        {job.fitWriteup && (
+          <div className="fit">
+            <div className="t-overline muted">Why it fits</div>
+            <p className="t-callout soft" style={{ marginTop: 6 }}>{job.fitWriteup}</p>
+          </div>
+        )}
+        <CardSections job={job} />
+      </div>
     </article>
   );
-}
-
-function splitLines(text: string): string[] {
-  return text.split(/\n+|•|·/).map(s => s.replace(/^[-*\s]+/, '').trim()).filter(s => s.length > 2);
 }
 
 /** Full job information; used beside the deck and on /app/jobs/:id. */

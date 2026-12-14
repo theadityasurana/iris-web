@@ -125,6 +125,9 @@ export default function Jobs() {
     else setDrag({ x: 0, y: 0, active: false });
   };
 
+  // The browser cancels the drag when it takes over to scroll the card: put it back, swipe nothing.
+  const onPointerCancel = () => { start.current = null; setDrag({ x: 0, y: 0, active: false }); };
+
   // Grid tiles currently flipping to the "AI is applying" face, by job id.
   const [tileApplying, setTileApplying] = useState<Record<string, Exclude<ApplyPhase, null>>>({});
   const setTilePhase = (id: string, phase: ApplyPhase) => setTileApplying(prev => {
@@ -256,7 +259,7 @@ export default function Jobs() {
               <div key={job.id}
                 className={`deck-card top ${drag.active ? 'dragging' : ''}`}
                 style={{ transform }}
-                onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+                onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}>
                 <ApplyFlip phase={applyPhase} company={job.companyName}>
                   <span className={`stamp apply ${leanRight ? 'on' : ''}`}>Apply</span>
                   <span className={`stamp skip ${leanLeft ? 'on' : ''}`}>Skip</span>

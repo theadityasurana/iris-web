@@ -19,7 +19,6 @@ const Integrations = lazy(() => import('@web/pages/integrations/Integrations'));
 
 const Home = lazy(() => import('@web/pages/home/Home'));
 const Search = lazy(() => import('@web/pages/jobs/Search'));
-const Tracker = lazy(() => import('@web/pages/applications/Tracker'));
 const Jobs = lazy(() => import('@web/pages/jobs/Jobs'));
 const JobDetailsPage = lazy(() => import('@web/pages/jobs/JobDetailsPage'));
 const SavedJobs = lazy(() => import('@web/pages/jobs/SavedJobs'));
@@ -41,6 +40,11 @@ const OutOfSwipes = lazy(() => import('@web/pages/upgrade/OutOfSwipes'));
 const Settings = lazy(() => import('@web/pages/settings/Settings'));
 const Help = lazy(() => import('@web/pages/settings/Help'));
 const InboxSettingsPage = lazy(() => import('@web/pages/settings/InboxSettingsPage'));
+
+/** Tracker is part of the Inbox now; keeps old links and their open thread. */
+function TrackerMoved() {
+  return <Navigate to={`/app/inbox${useLocation().search}`} replace />;
+}
 
 /** Signed-out users go to sign-in; signed-in users without onboarding go to onboarding. */
 function RequireUser({ children }: { children: ReactNode }) {
@@ -98,7 +102,7 @@ export function App() {
           <Route path="/app/browse" element={<BrowseJobs />} />
           <Route path="/app/integrations" element={<Integrations />} />
           <Route path="/app/jobs/search" element={<Search />} />
-          <Route path="/app/tracker" element={<Tracker />} />
+          <Route path="/app/tracker" element={<TrackerMoved />} />
           <Route path="/app/jobs/:id" element={<JobDetailsPage />} />
           <Route path="/app/saved" element={<SavedJobs />} />
           <Route path="/app/companies/:name" element={<CompanyPage />} />
