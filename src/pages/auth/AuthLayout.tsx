@@ -47,7 +47,7 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
           </div>
         </div>
       </div>
-      <aside className="auth-aside" aria-hidden="true">
+      <aside className="auth-aside">
         <AuthShowcase />
         <div className="auth-quote">
           <p className="t-overline">One account, app and web</p>

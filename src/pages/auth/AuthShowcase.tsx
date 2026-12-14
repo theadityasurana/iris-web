@@ -1,34 +1,37 @@
-import type { CSSProperties } from 'react';
-import { Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 
-// Sample roles at made-up companies, to show how an application goes.
-const JOBS = [
-  { role: 'Product Designer', company: 'Northwind', place: 'Bengaluru · Hybrid' },
-  { role: 'Software Engineer', company: 'Lumen Labs', place: 'Remote' },
-  { role: 'Marketing Analyst', company: 'Harbor & Co', place: 'Mumbai · On-site' },
-];
-const STEPS = ['Résumé attached', 'Contact details filled', 'Screening questions answered', 'Submitted on the company’s site'];
+const DESKTOP = '(min-width: 901px)';
 
-const at = (s: number) => ({ '--s': `${s}s` }) as CSSProperties;
-
-/** Desktop sign-in panel: job cards that fill themselves in, then swipe right. CSS animation only. */
+/** Desktop sign-in panel: the launch video. Muted until asked; phones never download it. */
 export function AuthShowcase() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [wide, setWide] = useState(() => window.matchMedia(DESKTOP).matches);
+  const [muted, setMuted] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP);
+    const fn = () => setWide(mq.matches);
+    mq.addEventListener('change', fn);
+    return () => mq.removeEventListener('change', fn);
+  }, []);
+
+  const toggle = () => {
+    const el = video.current;
+    if (!el) return;
+    el.muted = !muted;
+    // Turning sound on plays it from the start.
+    if (muted) { el.currentTime = 0; void el.play(); }
+    setMuted(!muted);
+  };
+
+  if (!wide) return null;
   return (
-    <div className="au-stage">
-      {JOBS.map((job, i) => (
-        <div key={job.company} className="au-card" style={{ '--d': `${i * 5}s` } as CSSProperties}>
-          <div className="au-head">
-            <span className="au-logo">{job.company.charAt(0)}</span>
-            <div><b>{job.role}</b><small>{job.company} · {job.place}</small></div>
-          </div>
-          <ul>
-            {STEPS.map((step, n) => (
-              <li key={step}><span className="au-dot"><Check className="au-tick" style={at(0.9 + n * 0.65)} /></span>{step}</li>
-            ))}
-          </ul>
-          <div className="au-sent" style={at(3.6)}>Application sent</div>
-        </div>
-      ))}
+    <div className="au-video">
+      <video ref={video} src="/media/iris-launch.mp4" poster="/media/iris-launch-poster.webp" autoPlay muted loop playsInline preload="metadata" />
+      <button type="button" className="au-sound" onClick={toggle}>
+        {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}{muted ? 'Sound on' : 'Mute'}
+      </button>
     </div>
   );
 }

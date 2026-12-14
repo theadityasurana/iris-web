@@ -289,24 +289,11 @@
 .auth-body { width: 100%; max-width: 380px; margin: auto; padding: 40px 0; }
 .auth-foot { text-align: center; }
 .auth-aside { position: sticky; top: 16px; height: calc(100dvh - 32px); margin: 16px 16px 16px 0; border-radius: var(--r-5); overflow: hidden; background: radial-gradient(90% 60% at 80% 0%, #3b3470 0%, transparent 70%), radial-gradient(70% 55% at 0% 100%, #24456b 0%, transparent 70%), #12131c; box-shadow: var(--shadow-3); }
-/* Animated application cards: one 15s loop, each card takes a 5s turn (--d). */
-.au-stage { position: absolute; inset: 0 0 150px; }
-.au-card { position: absolute; left: 50%; top: 50%; width: min(380px, calc(100% - 64px)); translate: -50% -50%; padding: 24px; border-radius: 24px; background: #fff; color: #1b1a17; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.65); opacity: 0; animation: au-card 15s cubic-bezier(.3, .7, .2, 1) infinite; animation-delay: var(--d); }
-.au-head { display: flex; align-items: center; gap: 14px; }
-.au-head b { display: block; font-size: 18px; line-height: 1.25; }
-.au-head small { display: block; font-size: 13px; color: #6d675d; margin-top: 2px; }
-.au-logo { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 13px; background: #eceafc; color: #3b3470; font-weight: 700; font-size: 19px; }
-.au-card ul { list-style: none; margin: 20px 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
-.au-card li { display: flex; align-items: center; gap: 12px; }
-.au-dot { width: 22px; height: 22px; flex: none; border-radius: 50%; background: #f0eee9; display: grid; place-items: center; }
-.au-tick { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: #1f9d63; color: #fff; stroke-width: 3; opacity: 0; animation: au-in 15s ease-out infinite; animation-delay: calc(var(--d) + var(--s)); }
-.au-sent { padding: 12px; border-radius: 999px; background: #e4f6ec; color: #14764a; font-weight: 600; font-size: 14px; text-align: center; opacity: 0; animation: au-in 15s ease-out infinite; animation-delay: calc(var(--d) + var(--s)); }
-@keyframes au-card { 0% { opacity: 0; transform: translateY(36px) scale(.96); } 4% { opacity: 1; transform: none; } 30% { opacity: 1; transform: none; } 34% { opacity: 0; transform: translateX(160px) rotate(9deg); } 100% { opacity: 0; transform: translateX(160px) rotate(9deg); } }
-@keyframes au-in { 0% { opacity: 0; scale: .7; } 2% { opacity: 1; scale: 1; } 28% { opacity: 1; scale: 1; } 30%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .au-card, .au-tick, .au-sent { animation: none; }
-  .au-card:first-child, .au-card:first-child .au-tick, .au-card:first-child .au-sent { opacity: 1; }
-}
+/* Launch video, whole frame (never cropped: it has text cards), above the headline. */
+.au-video { position: absolute; inset: 24px 24px 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; container-type: size; }
+.au-video video { width: min(100cqw, calc((100cqh - 50px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 18px; background: #000; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.65); }
+.au-sound { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.au-sound:hover { background: rgba(255, 255, 255, 0.24); }
 .auth-quote { position: absolute; z-index: 1; left: 40px; right: 40px; bottom: 36px; color: #fff; }
 .auth-line { margin-top: 8px; font-family: var(--serif); font-style: italic; font-size: clamp(28px, 3vw, 40px); line-height: 1.12; }
 .or { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--ink-4); font-size: 12.5px; }
