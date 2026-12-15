@@ -1723,7 +1723,17 @@
         var noindex = document.createElement('meta'); noindex.name = 'robots'; noindex.content = 'noindex';
         document.head.appendChild(noindex);
       }
-      if (jobMatch) {
+      // Signed-in people (e.g. coming from a job sheet) skip the public preview and land on the
+      // in-app job page, with Apply and everything else. Keeps the query (utm tags etc).
+      var signedIn = false;
+      try {
+        var stored = JSON.parse(localStorage.getItem('iris-web-auth') || 'null');
+        signedIn = !!(stored && (stored.access_token || stored.refresh_token || (stored.currentSession && stored.currentSession.access_token)));
+      } catch (_) {}
+      if (jobMatch && signedIn) {
+        var jid = decodeURIComponent(jobMatch[1]).split('?')[0].split('#')[0].trim();
+        window.location.replace('/app/jobs/' + encodeURIComponent(jid) + window.location.search);
+      } else if (jobMatch) {
         // Longer than the landing page: people read the role before the store opens.
         showJobLoading();
         scheduleAfterVideo(JOB_REDIRECT_MS);
