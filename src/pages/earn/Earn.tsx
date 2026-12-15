@@ -129,8 +129,8 @@ function inviteMessage(p: EarnProfile | null, link: string, reward: number) {
   return `Job hunting? Try Iris. ${pitch}\n\n${reward} free applications with my link:\n${link}`;
 }
 
-function sheetMessage(place: string, sheetUrl: string, link: string, reward: number) {
-  return `Free Google Sheet of open jobs in ${place}, pulled straight from company career pages 👇\n${sheetUrl}\n\nWant to apply to them without filling forms? Iris applies for you. ${reward} free applications here:\n${link}`;
+function sheetMessage(what: string, sheetUrl: string, link: string, reward: number) {
+  return `Free Google Sheet of ${what}, pulled straight from company career pages 👇\n${sheetUrl}\n\nWant to apply to them without filling forms? Iris applies for you. ${reward} free applications here:\n${link}`;
 }
 
 const wa = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -331,7 +331,7 @@ export default function Earn() {
   const link = code ? `https://irisjobs.live/invite/${code}` : '';
   const message = code ? inviteMessage(data.profile, link, reward) : '';
   const s = data.stats;
-  const sheets = inAmericas ? SHARE_SHEETS : [...SHARE_SHEETS.filter(x => x.country === 'IN'), ...SHARE_SHEETS.filter(x => x.country === 'US')];
+  const sheets = inAmericas ? SHARE_SHEETS : [...SHARE_SHEETS.filter(x => x.country === 'IN'), ...SHARE_SHEETS.filter(x => x.country === 'US'), ...SHARE_SHEETS.filter(x => x.country === 'EU' || x.country === 'WORLD')];
 
   const shared = (source: string) => trackFunnel('earn_share', source, userId, code);
   async function copy(text: string, what: string, source: string) {
@@ -391,12 +391,12 @@ export default function Earn() {
             </header>
             <div className="card earn-list">
               {sheets.map(sh => {
-                const text = code ? sheetMessage(sh.place, sheetLink(sh.key as SheetKey, code), link, reward) : '';
+                const text = code ? sheetMessage(sh.what ?? `open jobs in ${sh.place}`, sheetLink(sh.key as SheetKey, code), link, reward) : '';
                 return (
                   <div key={sh.key} className="earn-row">
                     <Flag country={sh.country} />
-                    <span className="grow"><b>Jobs in {sh.place}</b><small>{sh.blurb}</small></span>
-                    <button className="icon-btn" disabled={!code} onClick={() => copy(text, sh.key, `copy-sheet:${sh.key}`)} aria-label={`Copy the ${sh.place} message`}>{copied === sh.key ? <Check size={17} /> : <Copy size={17} />}</button>
+                    <span className="grow"><b>{sh.title ?? `Jobs in ${sh.place}`}</b><small>{sh.blurb}</small></span>
+                    <button className="icon-btn" disabled={!code} onClick={() => copy(text, sh.key, `copy-sheet:${sh.key}`)} aria-label={`Copy the ${sh.title ?? sh.place} message`}>{copied === sh.key ? <Check size={17} /> : <Copy size={17} />}</button>
                     <a className={`btn sm earn-wa ${code ? '' : 'disabled'}`} href={code ? wa(text) : undefined} target="_blank" rel="noopener" onClick={() => shared(`whatsapp-sheet:${sh.key}`)}><WhatsAppMark />Share</a>
                   </div>
                 );

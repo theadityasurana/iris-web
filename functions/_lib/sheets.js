@@ -8,4 +8,6 @@ export const SHEETS = {
   delhi: 'https://docs.google.com/spreadsheets/d/1pziJXeEGhX6yQL3gSaWhfBn21PP2MlZxelj7UimFAYI/',
   'mumbai-pune': 'https://docs.google.com/spreadsheets/d/1-vMRzU1ZTNQrJyV6GsJr9GVWFMtXSzws5FrZ3I_ONs0/',
   hyderabad: 'https://docs.google.com/spreadsheets/d/1GdRo_4SA-61HA4hZbnZm7-bzDj0NL2hD0wP_R5opZ4k/',
+  europe: 'https://docs.google.com/spreadsheets/d/123NwAwEWrG5eF_KN5e4JH-VtSrprB3PVGDwNmWuRFKc/',
+  remote: 'https://docs.google.com/spreadsheets/d/1WqwUIrg9ES2_RN5vu9bIfnCojSbn-lhIzt7S7Lxdbqg/',
 };

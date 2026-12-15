@@ -296,6 +296,15 @@ SHEETS = [
 NONTECH = ("India · non-tech roles", "1mozixChhK1QX6jDefGue4AltnPenXKu5jeLpcVgcvmA", 2837,
            ["Product", "Sales & BD", "Growth & marketing", "Finance"],
            "Consulting · Business analyst · Operations · Customer success · HR · Project & program · Legal · Design · Freelance & AI")
+# Hand-filled static cards (Dec 16 2026): (name, region label, sheet id, jobs, 2nd stat number, 2nd stat label, detail line, tags, button text)
+EXTRA = [
+    ("Europe · 42 countries", "Europe", "123NwAwEWrG5eF_KN5e4JH-VtSrprB3PVGDwNmWuRFKc", 38511, "42", "countries",
+     "United Kingdom · Germany · France · Spain · Netherlands · Poland · Ireland · Italy · Sweden · Portugal · Switzerland · and 31 more",
+     ["Every country, one tab each", "Sorted by experience", "City on every role"], "Open the Europe sheet →"),
+    ("Remote jobs", "Worldwide", "1WqwUIrg9ES2_RN5vu9bIfnCojSbn-lhIzt7S7Lxdbqg", 55275, "33", "tabs",
+     "United States · Worldwide · United Kingdom · Canada · Germany · India · France · Spain · Australia · and more",
+     ["Work from anywhere", "Tabs by country", "Sorted by experience"], "Open the remote sheet →"),
+]
 US_CITIES = sorted({t["city"] for t in json.loads((SHEETS_DIR / "us" / "tabs.json").read_text())})
 
 
@@ -336,6 +345,16 @@ for name, region, sid, files in SHEETS:
     <div class="sh-dom">{"".join(f"<span>{e(d)}</span>" for d in top)}</div>
     <div class="sh-peek" aria-label="Preview of the {e(name)} sheet"><table><thead><tr><th>Company</th><th>Role</th><th></th></tr></thead><tbody>{rows}</tbody></table><div class="fade"></div></div>
     <a class="pill sh-go" href="https://docs.google.com/spreadsheets/d/{sid}/" target="_blank" rel="noopener" data-sheet="{e(name)}">Open the {e(name.split(' ·')[0])} sheet →</a>
+  </article>""")
+
+for name, region, sid, jobs, n2, l2, more, top, btn in EXTRA:
+    # not added to all_jobs: Remote can overlap the city sheets
+    cards.append(f"""<article class="sh">
+    <div class="sh-top"><span class="sh-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><h3>{e(name)}</h3><span class="sh-reg">{e(region)} · Google Sheet</span></div></div>
+    <div class="sh-num"><div><b>{nice(jobs)}</b><span>open jobs</span></div><div><b>{n2}</b><span>{l2}</span></div></div>
+    <p class="cities">{e(more)}</p>
+    <div class="sh-dom">{"".join(f"<span>{e(d)}</span>" for d in top)}</div>
+    <a class="pill sh-go" href="https://docs.google.com/spreadsheets/d/{sid}/" target="_blank" rel="noopener" data-sheet="{e(name)}">{e(btn)}</a>
   </article>""")
 
 name, sid, jobs, top, more = NONTECH
