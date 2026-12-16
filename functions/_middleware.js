@@ -46,20 +46,41 @@ const PAGE_SWITCHES = ['web_inbox_reply', 'web_inbox_compose', 'web_inbox_forwar
 const OPT_IN_SWITCHES = ['web_inbox_lock'];
 
 // All switches, read at most once a minute per worker. A missing row or a failed read means on.
-let switchCache = { map: {}, at: 0 };
+// A page must NEVER wait on the database: when Supabase is slow (heavy traffic), visitors would
+// otherwise queue behind this read on every page. So: the read has a short timeout, the last
+// good answer is served while a new one loads in the background, and only the very first
+// request of a cold worker waits (briefly) at all.
+let switchCache = { map: {}, at: 0, inflight: null };
+const SWITCH_TTL_MS = 60_000;
+const SWITCH_TIMEOUT_MS = 1500;
+const FIRST_LOAD_WAIT_MS = 600;
 
-async function switches(env) {
-  if (Date.now() - switchCache.at < 60_000 || !env.SUPABASE_SERVICE_ROLE_KEY) return switchCache.map;
-  try {
-    const res = await db(env, 'site_switches?select=key,enabled');
-    if (res.ok) {
-      const map = {};
-      for (const r of await res.json()) map[r.key] = r.enabled !== false;
-      switchCache = { map, at: Date.now() };
-    } else switchCache = { ...switchCache, at: Date.now() };
-  } catch {
-    switchCache = { ...switchCache, at: Date.now() };
+function refreshSwitches(env) {
+  if (switchCache.inflight) return switchCache.inflight;
+  switchCache.inflight = (async () => {
+    try {
+      const res = await db(env, 'site_switches?select=key,enabled', { signal: AbortSignal.timeout(SWITCH_TIMEOUT_MS) });
+      if (res.ok) {
+        const map = {};
+        for (const r of await res.json()) map[r.key] = r.enabled !== false;
+        switchCache = { ...switchCache, map };
+      }
+    } catch { /* keep the last answer */ }
+    finally { switchCache = { ...switchCache, at: Date.now(), inflight: null }; }
+  })();
+  return switchCache.inflight;
+}
+
+async function switches(env, ctx) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return switchCache.map;
+  if (Date.now() - switchCache.at < SWITCH_TTL_MS) return switchCache.map;
+  const refresh = refreshSwitches(env);
+  if (switchCache.at === 0) {
+    await Promise.race([refresh, new Promise((r) => setTimeout(r, FIRST_LOAD_WAIT_MS))]);
+    // Still no answer: serve the defaults to everyone else right now (the read finishes in the background).
+    if (switchCache.at === 0) switchCache = { ...switchCache, at: Date.now() - SWITCH_TTL_MS + 5_000 };
   }
+  if (ctx && ctx.waitUntil) ctx.waitUntil(refresh);
   return switchCache.map;
 }
 
@@ -68,7 +89,7 @@ export async function onRequest(context) {
   if (target) return Response.redirect(target, 301);
   const res = await context.next();
   if (context.request.method !== 'GET' || !(res.headers.get('content-type') || '').includes('text/html')) return res;
-  const map = await switches(context.env);
+  const map = await switches(context.env, context);
   const storesOn = map.app_store_buttons !== false;
   const pageFlags = Object.fromEntries([
     ...PAGE_SWITCHES.map(k => [k, map[k] !== false]),
