@@ -44,6 +44,12 @@ export default function JobDetailsPage() {
 
   const applied = swipedJobIds.includes(job.id) && !saved;
 
+  // Opened straight from a link (e.g. a job sheet): nothing in-app to go back to, so Back means Home.
+  const goBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1); else navigate('/app/home', { replace: true });
+  };
+
   const onApply = async () => {
     setBusy(true);
     const r = await actions.apply(job);
@@ -68,7 +74,7 @@ export default function JobDetailsPage() {
 
   return (
     <div className="page narrow">
-      <button className="crumb" onClick={() => navigate(-1)}><ArrowLeft />Back</button>
+      <button className="crumb" onClick={goBack}><ArrowLeft />Back</button>
       <JobDetail job={job} />
       {freeUser && !hideApply && !applied && <p className="upsell-note" style={{ marginTop: 16 }}>Free queue · Premium applications are sent first. <Link to="/app/plans">Skip the queue</Link></p>}
       <div className="sticky-actions">
