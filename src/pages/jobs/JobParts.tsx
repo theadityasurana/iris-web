@@ -69,8 +69,21 @@ export function matchBand(score: number) {
   return { label: 'Worth applying', strong: false };
 }
 
+/** Postings sometimes carry raw markdown: show plain text, never links or ### marks. */
+function stripMarkdown(s: string): string {
+  return s
+    .replace(/\[([^\]]*)\]\s*\(\s*https?:[^)]*\)?/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/[\[\]]/g, '')
+    .replace(/^#+\s*/, '')
+    .replace(/\*\*|__/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function splitLines(text: string): string[] {
-  return text.split(/\n+|•|·/).map(s => s.replace(/^[-*\s]+/, '').trim()).filter(s => s.length > 2);
+  return text.split(/\n+|•|·/).map(s => stripMarkdown(s).replace(/^[-*\s]+/, '').trim()).filter(s => s.length > 2);
 }
 
 // The mapper fills missing text with stock sentences; cards show only real text.

@@ -157,8 +157,9 @@ em { font-style: italic; }
 .fj-card header .logo.xl img { width: 84%; height: 84%; }
 .fj-card header .logo.xl .initial { font-size: 40px; }
 /* Requirements, skills, benefits and about, as white blocks. */
-.fj-more { display: grid; gap: 12px; margin-top: 12px; }
-.fj-more section { padding: 16px 18px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(30, 45, 80, .08); }
+.fj-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; min-width: 0; }
+.fj-more, .fj-more * { overflow-wrap: anywhere; }
+.fj-more section { min-width: 0; padding: 16px 18px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(30, 45, 80, .08); }
 .fj-more h4 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
 .fj-more .jc-points, .fj-more .jc-about p { font-size: 14.5px; }
 .fj-more .jc-tags > span { background: #f0f2f7; }
@@ -181,7 +182,9 @@ em { font-style: italic; }
   .fj { padding: 14px 12px calc(140px + env(safe-area-inset-bottom)); align-items: flex-start; }
   .fj-sheet { height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'card' 'act'; grid-template-rows: none; row-gap: 18px; padding: 14px; border-radius: 26px; }
   .fj-head { padding: 8px 6px 0; }
-  .fj-card { overflow: visible; padding: 18px; }
+  .fj-card { overflow: visible; padding: 18px; max-width: 100%; }
+  .fj-more section { padding: 14px; }
+  .fj-more .jc-points, .fj-more .jc-about p { font-size: 14px; }
   .fj-btns { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column-reverse; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -1px 0 rgba(30, 45, 80, .1), 0 -10px 24px -16px rgba(20, 32, 64, .45); }
   .fj-skip { margin-top: 0; min-height: 40px; }
   .fj-card header .logo.xl { width: 72px; height: 72px; border-radius: 18px; }
