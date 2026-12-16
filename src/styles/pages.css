@@ -267,3 +267,28 @@ input[type='range'] { width: 100%; height: 28px; accent-color: var(--brand); }
 .install-steps li { display: flex; align-items: flex-start; gap: 12px; line-height: 1.45; }
 .install-n { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); font-size: 13px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
 .install-glyph { display: inline-block; width: 17px; height: 17px; vertical-align: -3px; margin: 0 1px; color: var(--brand); }
+
+/* Daily application limit: the "come back later" card (Jobs) and banner (Home). */
+.limit-card { max-width: 640px; margin: 8px auto 0; padding: 54px 32px 46px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-5); box-shadow: var(--shadow-2); }
+.limit-orb { width: 76px; height: 76px; margin: 0 auto 24px; border-radius: 50%; display: grid; place-items: center; color: var(--brand-ink); background: radial-gradient(circle at 30% 25%, var(--brand-soft), #ddd2fb); box-shadow: 0 0 0 10px var(--brand-soft); }
+.limit-orb svg { width: 32px; height: 32px; stroke-width: 1.6; }
+.limit-title { margin: 0 0 12px; font-family: var(--serif); font-weight: 500; font-size: 36px; line-height: 1.08; letter-spacing: -0.015em; }
+.limit-body { margin: 0 auto; max-width: 400px; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+.limit-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.limit-banner { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.limit-banner-ic { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-ink); }
+.limit-banner-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.limit-banner-tx b { font-size: 16px; }
+.limit-banner-tx span { color: var(--ink-2); font-size: 14px; }
+.limit-banner .btn { margin-left: auto; flex: none; }
+.limit-dim { opacity: 0.5; pointer-events: none; }
+@media (max-width: 640px) {
+  .limit-card { padding: 34px 18px 28px; border-radius: 22px; }
+  .limit-orb { width: 64px; height: 64px; box-shadow: 0 0 0 8px var(--brand-soft); margin-bottom: 20px; }
+  .limit-title { font-size: 26px; }
+  .limit-body { font-size: 14px; }
+  .limit-btns { flex-direction: column; }
+  .limit-btns .btn { width: 100%; }
+  .limit-banner { flex-wrap: wrap; padding: 16px; }
+  .limit-banner .btn { width: 100%; margin-left: 0; }
+}

@@ -17,9 +17,10 @@ import { decrementApplicationCount } from '@/lib/subscription';
 import { useDailySwipe as consumeFreeSwipe } from '@/lib/daily-swipes';
 import { addToLiveApplicationQueue, fetchUserApplications, incrementRightSwipe, saveJob } from '@/lib/jobs';
 import { FIRST_APPLY_EVENT, type FirstApplyDetail } from '@web/pages/jobs/FirstApplyShow';
+import { recordSwipe, useSwipeCap } from '@web/lib/swipeCap';
 import type { Job } from '@/types';
 
-export type ApplyOutcome = 'applied' | 'no-credits' | 'failed';
+export type ApplyOutcome = 'applied' | 'no-credits' | 'failed' | 'capped';
 
 const firstApplyKey = (userId: string) => `iris_first_apply_seen_${userId}`;
 
@@ -39,6 +40,9 @@ export function useJobActions() {
   const { data: free } = useFreeSwipes();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  // Daily application limit (set in the NextQuark dashboard): on a break, nothing can be applied.
+  const cap = useSwipeCap();
+  const capped = cap.enabled && cap.locked;
   // Out of swipes/credits: the outcome page first; its buttons lead to /app/plans.
   const goToPlans = () => navigate('/app/upgrade');
 
@@ -60,6 +64,7 @@ export function useJobActions() {
 
   const apply = useCallback(async (job: Job): Promise<ApplyOutcome> => {
     if (!userId || !profile) return 'failed';
+    if (capped) return 'capped';
     if (webCredits <= 0 && !canApply(entitlements, freeLeft)) { goToPlans(); return 'no-credits'; }
     if (!paying) {
       const r = region ?? await qc.fetchQuery(REGION_QUERY).catch(() => 'INTL');
@@ -92,25 +97,30 @@ export function useJobActions() {
     incrementRightSwipe(job.id).catch(() => {});
     const ok = await addToLiveApplicationQueue(userId, job, profile);
     qc.invalidateQueries({ queryKey: ['user-applications', userId] });
+    if (ok) void recordSwipe(qc, userId, 'apply');
     if (ok && first) {
       const detail: FirstApplyDetail = { title: job.jobTitle, company: job.companyName, logo: job.companyLogo, website: job.companyWebsite, portalUrl: job.portalUrl };
       window.dispatchEvent(new CustomEvent(FIRST_APPLY_EVENT, { detail }));
     }
     return ok ? 'applied' : 'failed';
-  }, [userId, profile, entitlements, freeLeft, webCredits, paying, region, variant, cachedApps, addSwipedJobId, qc]);
+  }, [userId, profile, entitlements, freeLeft, webCredits, paying, region, variant, cachedApps, addSwipedJobId, qc, capped]);
 
-  const skip = useCallback((job: Job) => { addSwipedJobId(job.id); }, [addSwipedJobId]);
+  const skip = useCallback((job: Job) => {
+    addSwipedJobId(job.id);
+    if (cap.enabled) void recordSwipe(qc, userId, 'skip');
+  }, [addSwipedJobId, cap.enabled, qc, userId]);
 
   const save = useCallback(async (job: Job) => {
     addSwipedJobId(job.id);
     if (!userId) return false;
     const ok = await saveJob(userId, job.id);
     qc.invalidateQueries({ queryKey: ['saved-jobs', userId] });
+    if (cap.enabled) void recordSwipe(qc, userId, 'save');
     return ok;
-  }, [userId, addSwipedJobId, qc]);
+  }, [userId, addSwipedJobId, qc, cap.enabled]);
 
   /** Same pre-check apply() runs first; lets the UI skip the applying animation when it would just open the paywall. */
   const hasCredits = (webCredits > 0 || canApply(entitlements, freeLeft)) && !africaLocked;
 
-  return { apply, hasCredits, skip, save, entitlements, freeLeft, freeResetAt: free?.resetAt ?? 0 };
+  return { apply, hasCredits, capped, cap, skip, save, entitlements, freeLeft, freeResetAt: free?.resetAt ?? 0 };
 }

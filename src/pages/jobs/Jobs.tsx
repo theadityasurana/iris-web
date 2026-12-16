@@ -14,6 +14,7 @@ import { FiltersModal } from './FiltersModal';
 import { useCredits } from '@web/lib/webBilling';
 import { appliedMessage, STARTER_APPS, useIsFreeUser } from '@web/ui/QueueUpsell';
 import { PushCard } from '@web/ui/PushCard';
+import { LimitReached } from '@web/ui/LimitReached';
 
 type Dir = 'left' | 'right' | 'up';
 const THRESHOLD = 110;
@@ -72,7 +73,7 @@ export default function Jobs() {
       setApplyPhase(null);
       busy.current = false;
       const outcome = await pending;
-      if (outcome === 'no-credits') { feed.rewind(); return; }
+      if (outcome === 'no-credits' || outcome === 'capped') { feed.rewind(); return; }
       toast(outcome === 'applied' ? appliedMessage(job.companyName, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
       return;
     }
@@ -147,7 +148,7 @@ export default function Jobs() {
       feed.remove(target.id);
       setTilePhase(target.id, null);
       const outcome = await pending;
-      if (outcome === 'no-credits') { feed.restore(target); return; }
+      if (outcome === 'no-credits' || outcome === 'capped') { feed.restore(target); return; }
       toast(outcome === 'applied' ? appliedMessage(target.companyName, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
       return;
     }
@@ -229,7 +230,9 @@ export default function Jobs() {
         </>
       )}
 
-      {view === 'swipe' && <div className="deck-layout">
+      {actions.capped && <LimitReached cap={actions.cap} />}
+
+      {view === 'swipe' && !actions.capped && <div className="deck-layout">
         <div className="deck-col">
           <div className="deck">
             {!job && !feed.initialLoaded && <div className="job-card sk" style={{ position: 'absolute', inset: 0 }} />}

@@ -55,6 +55,7 @@ export default function JobDetailsPage() {
     const r = await actions.apply(job);
     setBusy(false);
     if (r === 'applied') toast(appliedMessage(job.companyName, freeUser));
+    else if (r === 'capped') toast(actions.cap.title, 'error');
     else if (r === 'failed') toast('Your application could not be queued', 'error');
   };
   const onSave = async () => {

@@ -16,6 +16,8 @@ import { applyVisaFit } from '../jobs/visaFit';
 import { useToast } from '@web/ui/Toast';
 import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, type ApplyPhase } from '@web/pages/jobs/JobParts';
 import { useJobActions } from '@web/pages/jobs/useJobActions';
+import { LimitBanner } from '@web/ui/LimitReached';
+import { useSwipeCap } from '@web/lib/swipeCap';
 import { useLiveCount } from '@web/lib/liveStats';
 import { appliedMessage, useIsFreeUser } from '@web/ui/QueueUpsell';
 import { getDefaultJobLevelsFromExperience } from '@/lib/feed-policy';
@@ -118,6 +120,7 @@ function useBrowseApply() {
   });
   const apply = async (card: Card) => {
     if (phase[card.id]) return;
+    if (actions.capped) return;
     if (!actions.hasCredits) { navigate('/app/upgrade'); return; }
     setPhase(card.id, 'flip');
     const pending = fetchJobById(card.id).then(j => (j ? actions.apply(j) : 'failed' as const)).catch(() => 'failed' as const);
@@ -127,7 +130,7 @@ function useBrowseApply() {
     setGone(prev => new Set(prev).add(card.id));
     setPhase(card.id, null);
     const outcome = await pending;
-    if (outcome === 'no-credits') { setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; }); return; }
+    if (outcome === 'no-credits' || outcome === 'capped') { setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; }); return; }
     toast(outcome === 'applied' ? appliedMessage(card.company, freeUser) : 'Your application could not be queued', outcome === 'applied' ? 'ok' : 'error');
     if (outcome !== 'applied') setGone(prev => { const n = new Set(prev); n.delete(card.id); return n; });
   };
@@ -141,6 +144,8 @@ function useBrowseApply() {
 
 export default function BrowseJobs() {
   const renderCard = useBrowseApply();
+  const cap = useSwipeCap();
+  const capped = cap.enabled && cap.locked;
   const openJobs = useLiveCount('jobs');
   const [params, setParams] = useSearchParams();
   const [draftQ, setDraftQ] = useState(params.get('q') ?? '');
@@ -298,6 +303,7 @@ export default function BrowseJobs() {
           ))}
         </div>
       </header>
+      {capped && <LimitBanner cap={cap} />}
 
       <div className="bj-rule">
         <span className="bj-rule-label">{filtered ? 'Your results' : 'Apply to these jobs in a single click'}</span>
@@ -312,7 +318,7 @@ export default function BrowseJobs() {
         ) : mine.cards.length === 0 ? (
           <div className="card"><Empty icon={WifiOff} title="We couldn’t load jobs" body="Check your connection and try again." action={<button className="btn" onClick={() => retryMine()}><RotateCcw />Try again</button>} /></div>
         ) : (
-          <div className="bj-grid">{mine.cards.slice(0, SHOW_STEP).map(renderCard)}</div>
+          <div className={`bj-grid ${capped ? 'limit-dim' : ''}`}>{mine.cards.slice(0, SHOW_STEP).map(renderCard)}</div>
         )
       ) : first.isLoading ? (
         <div className="bj-grid" role="status" aria-label="Loading jobs">{Array.from({ length: SHOW_STEP }, (_, i) => <div key={i} className="bj-card" aria-hidden="true"><div className="sk" style={{ height: 12, width: '50%' }} /><div className="sk" style={{ height: 24, width: '85%', marginTop: 14 }} /><div className="sk" style={{ height: 24, width: '60%', marginTop: 12, borderRadius: 99 }} /><div className="sk" style={{ height: 34, marginTop: 'auto' }} /></div>)}</div>
@@ -321,7 +327,7 @@ export default function BrowseJobs() {
       ) : jobs.length === 0 ? (
         <div className="card"><Empty icon={Search} title="No roles match that yet" body="Try fewer filters or a broader search." action={<button className="btn" onClick={clear}>Clear all</button>} /></div>
       ) : (
-        <div className={`bj-grid ${first.isFetching ? 'is-stale' : ''}`}>{jobs.slice(0, SHOW_STEP).map(renderCard)}</div>
+        <div className={`bj-grid ${first.isFetching ? 'is-stale' : ''} ${capped ? 'limit-dim' : ''}`}>{jobs.slice(0, SHOW_STEP).map(renderCard)}</div>
       )}
 
       {freeUser && !filtered && listed.length > 0 && (
