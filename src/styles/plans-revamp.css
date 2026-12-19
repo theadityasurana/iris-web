@@ -46,6 +46,7 @@
 .pl-per span { font-size: 14px; color: var(--ink-3); }
 .pl-card.pop .pl-per span, .pl-card.pop .pl-billed { color: #c9c1e6; }
 .pl-billed { margin-top: 6px; font-size: 14px; color: var(--ink-3); }
+.pl-was { margin-right: 8px; font-size: 15px; opacity: .65; text-decoration-thickness: 1.5px; }
 .pl-billed em { font-style: normal; font-weight: 600; color: var(--ok, #2f7a55); }
 .pl-card.pop .pl-billed em { color: #8fe0b0; }
 .pl-outcome { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: #efeafc; color: #3b2a8f; }

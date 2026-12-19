@@ -7,7 +7,7 @@ import { useSubscription } from '@web/lib/queries';
 import { cancelRazorpayPlan, confirmOneTime, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
-import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
+import { INR_PER_USD, PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
 import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
@@ -29,6 +29,8 @@ const INTERVIEWS_PER_APPLICATION = 1 / 25;
 const interviewsFor = (applications: number) => Math.max(1, Math.round(applications * INTERVIEWS_PER_APPLICATION));
 
 const money = (currency: string, n: number) => `${currency}${Number.isInteger(n) ? n.toLocaleString() : n.toFixed(2)}`;
+/** Indian visitors only: what the same plan costs abroad ($ list price at the display FX), shown struck out above our price. */
+const intlInInr = (plan: (typeof PLAN_CONFIGS)[number], period: 'monthly' | 'quarterly') => Math.round(plan.pricing.INTL[period] * INR_PER_USD);
 
 export default function Plans() {
   const { userId } = useAuth();
@@ -186,7 +188,7 @@ export default function Plans() {
                 {GUARANTEE_PLANS.has(plan.id) && <span className="pl-guarantee"><Check size={13} strokeWidth={2.6} />Interview guarantee</span>}
               </div>
               <div className="pl-per"><b>{money(p.currency, Math.round(perApp * 100) / 100)}</b><span>per application</span></div>
-              <div className="pl-billed">{money(p.currency, price)} billed per {per}{period === 'quarterly' && saved > 0 ? <em> · save {saved}%</em> : null}</div>
+              <div className="pl-billed">{region === 'IN' && <s className="pl-was" title="Same plan priced in dollars, converted to rupees">₹{intlInInr(plan, period).toLocaleString('en-IN')}</s>}{money(p.currency, price)} billed per {per}{period === 'quarterly' && saved > 0 ? <em> · save {saved}%</em> : null}</div>
               <div className="pl-outcome">
                 <div><b>{credits} applications ≈ {interviewsFor(credits)} interviews*</b><span>sent for you, tailored to each role</span></div>
               </div>

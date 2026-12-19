@@ -487,7 +487,8 @@
     .plan h3 span { padding: 3px 10px; border-radius: 99px; font-family: var(--sans); font-size: .72rem; color: #fff; background: #6d4ae0; }
     .plan .sub { color: var(--muted); font-size: .92rem; }
     .plan.pop .sub, .plan.pop .per { color: #c8c1b2; }
-    .plan .amt { display: flex; align-items: baseline; gap: 6px; margin-top: 16px; }
+    .plan .amt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 16px; }
+    .plan .amt .was { font-size: 1.15rem; opacity: .55; text-decoration-thickness: 1.5px; flex: 0 0 100%; }
     .plan .amt b { font-family: var(--serif); font-size: 3rem; font-weight: 500; line-height: 1; letter-spacing: -.01em; }
     .plan .per { font-size: .9rem; color: var(--muted); }
     .plan .unit { margin-top: 12px; padding: 8px 12px; border-radius: 10px; font-size: .85rem; background: var(--sunken); }
@@ -1683,7 +1684,7 @@
           var r = p[region], price = r[period], credits = p.credits * months;
           return '<article class="plan' + (p.popular ? ' pop' : '') + '"><h3>' + p.label + (p.popular ? '<span>Most popular</span>' : '') + '</h3>' +
             '<div class="sub">' + credits + ' applications per ' + (months === 3 ? 'quarter' : 'month') + '</div>' +
-            '<div class="amt"><b>' + money(r.currency, price) + '</b><span class="per">/ ' + (months === 3 ? 'quarter' : 'month') + '</span></div>' +
+            '<div class="amt">' + (region === 'IN' ? '<s class="was">₹' + Math.round(p.INTL[period] * 95.96).toLocaleString('en-IN') + '</s>' : '') + '<b>' + money(r.currency, price) + '</b><span class="per">/ ' + (months === 3 ? 'quarter' : 'month') + '</span></div>' +
             '<div class="unit">' + unit(r.currency, price / credits) + ' per application</div>' +
             '<ul>' + INCLUDED.map(function(f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
             '<a class="pill" href="https://irisjobs.live/app/sign-up">Get started</a></article>';
