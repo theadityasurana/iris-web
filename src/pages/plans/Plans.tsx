@@ -13,8 +13,43 @@ import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras
 import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
 import { ExitOffer } from '@web/ui/ExitOffer';
 import { trackFunnel } from '@web/lib/funnel';
+import { usePlansBanner } from '@web/lib/plansBanner';
+import { setPromoCode } from '@web/lib/promo';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
+
+/** Promo banner above the plans (dashboard → Settings → Switches → Plans page banner). */
+function PromoBanner() {
+  const b = usePlansBanner();
+  const [copied, setCopied] = useState(false);
+  if (!b) return null;
+  const copy = async () => {
+    setPromoCode(b.code);
+    try { await navigator.clipboard.writeText(b.code); } catch { /* clipboard blocked: the code is already saved for checkout */ }
+    setCopied(true); setTimeout(() => setCopied(false), 2000);
+  };
+  const external = /^https?:/i.test(b.cta_url);
+  return (
+    <section className={`pl-promo ${b.theme}`} aria-label="Offer">
+      <div className="pl-promo-glow" aria-hidden="true" />
+      <div className="pl-promo-text">
+        {b.eyebrow && <span className="pl-promo-eye">{b.eyebrow}</span>}
+        {b.title && <h2>{b.title}</h2>}
+        {b.body && <p>{b.body}</p>}
+      </div>
+      <div className="pl-promo-act">
+        {b.code && (
+          <button className="pl-promo-code" onClick={copy} aria-label={`Copy code ${b.code}`}>
+            <span>{copied ? 'Copied, applies at checkout' : 'Tap to copy code'}</span><b>{b.code}</b>
+          </button>
+        )}
+        {b.cta_text && b.cta_url && (external
+          ? <a className="pl-promo-cta" href={b.cta_url} target="_blank" rel="noopener noreferrer">{b.cta_text}</a>
+          : <Link className="pl-promo-cta" to={b.cta_url}>{b.cta_text}</Link>)}
+      </div>
+    </section>
+  );
+}
 
 /** Plans that carry the interview guarantee. */
 const GUARANTEE_PLANS = new Set(['pro', 'ultra']);
@@ -140,6 +175,7 @@ export default function Plans() {
           <button className="btn ghost sm" onClick={() => setParams({}, { replace: true })}>Dismiss</button>
         </div>
       )}
+      <PromoBanner />
       <LifetimeBadge />
       {active && !lifetime && (
         <section className="card pad current-plan">
