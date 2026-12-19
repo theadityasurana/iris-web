@@ -34,21 +34,33 @@ def card(t):
 
 
 SHOT_ALTS = ['Started swiping on jobs on Iris last week and somehow ended up with 3 interview calls already. Not even kidding. Why was I manually applying to jobs all this time', "I've probably applied to more jobs in the last 2 days using Iris than I did in the entire previous month. The fact that I can just swipe and let AI handle applications is crazy.", "Okay, Iris is genuinely one of the most useful apps I've discovered recently. Upload your resume, swipe on jobs, and let it handle the applications. That's literally it.", "If you're job hunting right now, please give Iris a shot. The amount of time it saves you from manually filling out applications is insane.", 'Found Iris randomly and decided to give it a try. Been applying to hundreds of jobs without spending hours opening individual career pages. Absolutely love this.', "If you're an international student on OPT, you NEED to check out Iris. The OPT clock is ticking and manually applying to jobs all day isn't sustainable. Anything that helps you apply faster is a blessing.", 'For everyone graduating in the US and currently looking for jobs: stop spending 5 hours manually applying every day. There are tools like Iris that can automate a huge part of the process.', 'One thing I hate about job hunting in the US is how repetitive the entire application process is. Same resume. Same questions. Same information. Iris takes away so much of that friction.', 'Iris is literally Tinder for jobs. Swipe right. Apply. Move on. Why did nobody think of this earlier?', "Started using Iris and got 3 interview invitations in my first week. Might genuinely be one of the best tools I've used during my job search.", 'I used to spend hours applying to 10-15 jobs. Now I can get through hundreds of relevant opportunities much faster. This is such a massive improvement.', "The best part about Iris is that I don't have to sit in front of my laptop all day applying to jobs. I can focus on interview preparation while it handles the repetitive stuff.", "Finally, a product that understands that job seekers don't need another platform showing them jobs. They need help actually applying to them."]
-SHOT_COLS = [[1, 4, 7, 11, 13], [2, 5, 8, 10], [3, 6, 9, 12]]
+SHOT_H = [227, 218, 216, 183, 216, 291, 292, 224, 186, 140, 223, 169, 197]
 
 
-def shots():
-    cols = "".join('<div class="tm-col">' + "".join(
-        f'<img class="tm-shot" src="/media/love/shots/{n:02d}.webp" alt="{e(SHOT_ALTS[n - 1])}" width="760" loading="lazy" decoding="async">' for n in col) + '</div>' for col in SHOT_COLS)
-    return f'<div class="tm-shots" role="group" aria-label="Posts and messages from people using Iris">{cols}</div>'
+def shot(n):
+    return f'<div class="tm-item"><img class="tm-shot" src="/media/love/shots/{n:02d}.webp" alt="{e(SHOT_ALTS[n - 1])}" width="760" height="{SHOT_H[n - 1]}" loading="lazy" decoding="async"></div>'
+
+
+def mixed():
+    """One wall: the written cards and the screenshots interleaved, so nothing looks like a separate block."""
+    cards = [f'<div class="tm-item">{card(t)}</div>' for t in TESTIMONIALS]
+    shots = [shot(n) for n in range(1, len(SHOT_ALTS) + 1)]
+    # one written card after every few screenshots, spread evenly
+    step = max(1, round(len(shots) / len(cards)))
+    out, c = [], 0
+    for i, sh in enumerate(shots, 1):
+        out.append(sh)
+        if i % step == 0 and c < len(cards):
+            out.append(cards[c]); c += 1
+    out.extend(cards[c:])
+    return "".join(out)
 
 
 def wall():
-    items = "".join(f'<div class="tm-item">{card(t)}</div>' for t in TESTIMONIALS)
+    items = mixed()
     return f"""<!-- testimonials:start -->
       <section class="sec wrap tm" id="love" aria-label="What people say about Iris">
         <div class="sec-head"><div class="overline">Wall of love</div><h2 class="title">Don’t take <em>our</em> word for it.</h2></div>
-        {shots()}
         <div class="tm-wall">{items}<div class="tm-item"><figure class="tm-card tm-invite"><b>Landed an interview with Iris?</b><p>Post about it and tag @irisjobslive, and you’ll show up here.</p><a class="pill" href="https://x.com/intent/tweet?text=I%27m%20using%20%40irisjobslive%20to%20apply%20to%20jobs.%20Swipe%20right%2C%20AI%20applies.%20https%3A%2F%2Firisjobs.live" target="_blank" rel="noopener">Share on X</a></figure></div></div>
         <p class="tm-more"><a href="/love/">See the whole wall →</a></p>
       </section>
@@ -58,22 +70,7 @@ def wall():
 TM_CSS = """
     /* testimonials:css */
     #love { scroll-margin-top: 84px; }
-    .tm-shots { display: flex; justify-content: center; gap: 22px; margin: 40px auto 18px; max-width: 1080px; text-align: left; }
-    .tm-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
-    .tm-col:nth-child(2) { margin-top: 64px; }
-    .tm-col:nth-child(3) { margin-top: 26px; }
-    .tm-shot { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 16px 36px rgba(20,16,10,.16), 0 0 0 1px rgba(20,16,10,.06); transition: transform .3s; }
-    .tm-col:nth-child(1) .tm-shot:nth-child(odd), .tm-col:nth-child(3) .tm-shot:nth-child(even) { transform: rotate(-1.4deg); }
-    .tm-col:nth-child(2) .tm-shot:nth-child(odd), .tm-col:nth-child(1) .tm-shot:nth-child(even), .tm-col:nth-child(3) .tm-shot:nth-child(odd) { transform: rotate(1.1deg); }
-    .tm-shot:hover { transform: rotate(0) scale(1.03) !important; }
-    @media (max-width: 760px) {
-      .tm-shots { display: block; margin-top: 28px; }
-      .tm-col { display: contents; }
-      .tm-shot { width: 88%; margin-bottom: 16px; }
-      .tm-shot:nth-of-type(odd) { margin-left: 0; margin-right: auto; transform: rotate(-1.2deg); }
-      .tm-shot:nth-of-type(even) { margin-left: auto; margin-right: 0; transform: rotate(1.2deg); }
-      .tm-col:nth-child(n) .tm-shot { margin-top: 0; }
-    }
+    .tm-shot { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 18px 40px rgba(20,16,10,.16); }
     .tm-wall { columns: 3 280px; column-gap: 22px; margin-top: 36px; text-align: left; }
     .tm-item { break-inside: avoid; margin-bottom: 22px; }
     .tm-card { margin: 0; padding: 20px 22px; border-radius: 20px; background: #0c0c0e; color: #f4f2ee; box-shadow: 0 18px 40px rgba(20,16,10,.16); }
@@ -108,8 +105,8 @@ for f in PUB.rglob("index.html"):
         block = re.compile(r"<!-- testimonials:start -->.*?<!-- testimonials:end -->", re.S)
         if block.search(new):
             new = block.sub(lambda _: wall(), new)
-        else:  # first run: place the wall just before pricing
-            anchor = '<section class="sec wrap" id="pricing">'
+        else:  # first run: place the wall just before "How it works"
+            anchor = '<section class="howx" id="how">'
             assert new.count(anchor) == 1
             new = new.replace(anchor, wall() + "\n\n      " + anchor)
         if "/* testimonials:css */" not in new:

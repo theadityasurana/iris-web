@@ -22,8 +22,18 @@ import '@web/styles/plans-revamp.css';
 function PromoBanner() {
   const b = usePlansBanner();
   const [copied, setCopied] = useState(false);
+  const { userId } = useAuth();
+  const tag = b?.code || 'banner';
+  // Seen: once per browser tab session per banner, so refreshing doesn't inflate it.
+  useEffect(() => {
+    if (!b) return;
+    const k = `iris_promo_seen_${tag}`;
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { /* private mode */ }
+    trackFunnel('promo_banner_view', tag, userId);
+  }, [b, tag, userId]);
   if (!b) return null;
   const copy = async () => {
+    trackFunnel('promo_code_copy', tag, userId);
     setPromoCode(b.code);
     try { await navigator.clipboard.writeText(b.code); } catch { /* clipboard blocked: the code is already saved for checkout */ }
     setCopied(true); setTimeout(() => setCopied(false), 2000);
@@ -44,8 +54,8 @@ function PromoBanner() {
           </button>
         )}
         {b.cta_text && b.cta_url && (external
-          ? <a className="pl-promo-cta" href={b.cta_url} target="_blank" rel="noopener noreferrer">{b.cta_text}</a>
-          : <Link className="pl-promo-cta" to={b.cta_url}>{b.cta_text}</Link>)}
+          ? <a className="pl-promo-cta" href={b.cta_url} target="_blank" rel="noopener noreferrer" onClick={() => trackFunnel('promo_banner_cta_click', tag, userId)}>{b.cta_text}</a>
+          : <Link className="pl-promo-cta" to={b.cta_url} onClick={() => trackFunnel('promo_banner_cta_click', tag, userId)}>{b.cta_text}</Link>)}
       </div>
     </section>
   );
