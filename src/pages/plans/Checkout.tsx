@@ -14,6 +14,7 @@ import { useToast } from '@web/ui/Toast';
 import { trackFunnel } from '@web/lib/funnel';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
+import { refreshDailySwipesFromServer } from '@/lib/daily-swipes';
 import '@web/styles/checkout.css';
 
 const TOPUP_RUPEES_PER_CREDIT = 7.5;
@@ -91,7 +92,8 @@ export default function Checkout() {
       if (!percent) { try { localStorage.removeItem('iris_promo_code'); } catch { /* */ } }
       const r = await payWithRazorpay(plan, period, plan === 'topup' ? { credits } : {});
       if (r.done === 'dismissed') { setBusy(false); if (percent && code) setPromoCode(code); return; }
-      ['web-plan', 'web-lifetime', 'subscription-status', 'billing-provider', 'credits'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+      ['web-plan', 'web-lifetime', 'subscription-status', 'billing-provider', 'credits', 'daily-swipes', 'web-topup'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+      if (userId) await refreshDailySwipesFromServer(userId).catch(() => {});
       const q = new URLSearchParams({ checkout: 'done', via: 'razorpay' });
       if (r.purchase !== 'subscription') q.set('kind', r.purchase);
       navigate(`/app/plans?${q}`, { replace: true });

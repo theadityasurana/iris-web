@@ -9,6 +9,7 @@ import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
 import { INR_PER_USD, PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
+import { refreshDailySwipesFromServer } from '@/lib/daily-swipes';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
 import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
 import { ExitOffer } from '@web/ui/ExitOffer';
@@ -108,6 +109,9 @@ export default function Plans() {
       qc.invalidateQueries({ queryKey: ['web-plan', userId] });
       qc.invalidateQueries({ queryKey: ['web-lifetime', userId] });
       qc.invalidateQueries({ queryKey: ['subscription-status', userId] });
+      qc.invalidateQueries({ queryKey: ['daily-swipes', userId] });
+      qc.invalidateQueries({ queryKey: ['web-topup', userId] });
+      if (userId) void refreshDailySwipesFromServer(userId);
     }, ms));
     return () => timers.forEach(clearTimeout);
   }, [returned, qc, userId]);
@@ -128,7 +132,8 @@ export default function Plans() {
         const status = await confirmOneTime(stored, paymentId).catch(() => 'pending');
         if (status === 'granted' || status === 'failed' || status === 'cancelled') {
           try { sessionStorage.removeItem('iris-dodo-session'); } catch { /* ignore */ }
-          ['web-lifetime', 'subscription-status', 'web-plan'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+          ['web-lifetime', 'subscription-status', 'web-plan', 'daily-swipes', 'web-topup'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
+          if (userId) void refreshDailySwipesFromServer(userId);
           return;
         }
       }

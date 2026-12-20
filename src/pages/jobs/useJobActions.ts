@@ -7,14 +7,15 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@web/auth/AuthProvider';
-import { useApplications, useEntitlements, useFreeSwipes } from '@web/lib/queries';
+import { useApplications, useEntitlements, useFreeSwipes, useSubscription } from '@web/lib/queries';
 import { experimentQuery, experimentSettingsQuery, paywallFreeFrom, usePaywallFreeApplications, useExperimentVariant } from '@web/lib/experiment';
-import { REGION_QUERY, africaAllowanceQuery, useAfricaAllowance, useRegion, useWebPlan, webPlanUsable } from '@web/lib/webBilling';
+import { REGION_QUERY, africaAllowanceQuery, useAfricaAllowance, useHasTopup, useRegion, useWebPlan, webPlanUsable } from '@web/lib/webBilling';
 import { AF_FREE_APPLICATIONS } from '@/lib/billing';
 import { supabase } from '@/lib/supabase';
 import { canApply } from '@/lib/entitlements';
 import { decrementApplicationCount } from '@/lib/subscription';
 import { useDailySwipe as consumeFreeSwipe } from '@/lib/daily-swipes';
+import { freeSpendableCredits } from '@web/lib/topupCredits.mjs';
 import { addToLiveApplicationQueue, fetchUserApplications, incrementRightSwipe, saveJob } from '@/lib/jobs';
 import { FIRST_APPLY_EVENT, type FirstApplyDetail } from '@web/pages/jobs/FirstApplyShow';
 import { recordSwipe, useSwipeCap } from '@web/lib/swipeCap';
@@ -37,7 +38,9 @@ async function isFirstApplication(userId: string, cached: unknown[] | undefined)
 export function useJobActions() {
   const { userId, profile, addSwipedJobId } = useAuth();
   const entitlements = useEntitlements();
+  const { data: sub } = useSubscription();
   const { data: free } = useFreeSwipes();
+  const { data: hasTopup } = useHasTopup();
   const qc = useQueryClient();
   const navigate = useNavigate();
   // Daily application limit (set in the NextQuark dashboard): on a break, nothing can be applied.
@@ -46,11 +49,12 @@ export function useJobActions() {
   // Out of swipes/credits: the outcome page first; its buttons lead to /app/plans.
   const goToPlans = () => navigate('/app/upgrade');
 
-  const freeLeft = free?.remaining ?? 0;
+  const wallet = Math.max(0, sub?.credits_remaining ?? 0);
+  const freeLeft = freeSpendableCredits({ dailyRemaining: free?.remaining ?? 0, walletRemaining: wallet, hasTopup: !!hasTopup });
   const { data: webPlan } = useWebPlan();
   const webCredits = webPlanUsable(webPlan) ? webPlan.credits_remaining : 0;
   const { data: region } = useRegion();
-  const paying = webCredits > 0 || entitlements.usesCredits;
+  const paying = webCredits > 0 || entitlements.usesCredits || (!!hasTopup && wallet > 0);
   const { data: cachedApps } = useApplications();
   // Africa (website only): a free user gets the onboarding application plus earned credits, then must pay.
   const { data: variant } = useExperimentVariant();
@@ -88,6 +92,9 @@ export function useJobActions() {
     if (!charged && canApply(entitlements, freeLeft)) {
       charged = entitlements.usesCredits ? await decrementApplicationCount(userId) : await consumeFreeSwipe(userId);
     }
+    if (!charged && hasTopup && wallet > 0) {
+      charged = await consumeFreeSwipe(userId);
+    }
     qc.invalidateQueries({ queryKey: ['subscription-status', userId] });
     qc.invalidateQueries({ queryKey: ['daily-swipes', userId] });
     if (!charged) { goToPlans(); return 'no-credits'; }
@@ -103,7 +110,7 @@ export function useJobActions() {
       window.dispatchEvent(new CustomEvent(FIRST_APPLY_EVENT, { detail }));
     }
     return ok ? 'applied' : 'failed';
-  }, [userId, profile, entitlements, freeLeft, webCredits, paying, region, variant, cachedApps, addSwipedJobId, qc, capped]);
+  }, [userId, profile, entitlements, freeLeft, webCredits, paying, region, variant, cachedApps, addSwipedJobId, qc, capped, hasTopup, wallet]);
 
   const skip = useCallback((job: Job) => {
     addSwipedJobId(job.id);

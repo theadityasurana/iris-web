@@ -7,9 +7,10 @@ import { useQuery } from '@tanstack/react-query';
 import { getPromoCode } from '@web/lib/promo';
 import { useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { useAuth } from '@web/auth/AuthProvider';
-import { useApplications, useEntitlements, useFreeSwipes } from '@web/lib/queries';
+import { useApplications, useEntitlements, useFreeSwipes, useSubscription } from '@web/lib/queries';
 import { supabase } from '@/lib/supabase';
 import { freeSwipesPerCycle } from '@/lib/daily-swipes';
+import { freeSpendableCredits } from '@web/lib/topupCredits.mjs';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { AF_FREE_APPLICATIONS, type WebPricingRegion } from '@/lib/billing';
 import { rc } from '@/lib/remote-config';
@@ -69,10 +70,25 @@ export const LIFETIME_PRICE = { IN: { currency: '₹', price: 15000 }, INTL: { c
 /** India-only top-up: ₹7.50 a credit, 10 to 75 in steps of 5. */
 export const TOPUP = { perCredit: 7.5, min: 10, max: 75, step: 5 } as const;
 
+export function useHasTopup() {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: ['web-topup', userId],
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await supabase.rpc('has_web_topup');
+      return !error && data === true;
+    },
+  });
+}
+
 export function useCredits() {
   const ent = useEntitlements();
+  const { data: sub } = useSubscription();
   const { data: free } = useFreeSwipes();
   const { data: web } = useWebPlan();
+  const { data: hasTopup } = useHasTopup();
   const { data: region } = useRegion();
   const { data: apps } = useApplications();
   const { data: variant } = useExperimentVariant();
@@ -83,8 +99,11 @@ export function useCredits() {
   const freeBase = region === 'AF' ? AF_FREE_APPLICATIONS : paywallFree;
   const { data: allowance } = useAfricaAllowance(firstOnly, freeBase);
   const webLeft = webPlanUsable(web) ? web.credits_remaining : 0;
-  let base = ent.usesCredits ? ent.creditsRemaining : (free?.remaining ?? freeSwipesPerCycle());
-  const paid = ent.usesCredits || webLeft > 0;
+  const wallet = Math.max(0, sub?.credits_remaining ?? 0);
+  let base = ent.usesCredits
+    ? ent.creditsRemaining
+    : freeSpendableCredits({ dailyRemaining: free?.remaining ?? freeSwipesPerCycle(), walletRemaining: wallet, hasTopup: !!hasTopup });
+  const paid = ent.usesCredits || webLeft > 0 || (!!hasTopup && wallet > 0);
   // Free applications a free user gets this cycle (bonus credits can push it higher).
   let freeLimit = Math.max(freeSwipesPerCycle(), base);
   // Africa: free users get the onboarding application plus any credits they earned, then pay.
