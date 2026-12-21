@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Inbox as InboxIcon, Star, Send, Archive, PenSquare, Search, ArrowLeft, Reply, Forward, Trash2, MailOpen, ShieldCheck, Mail } from 'lucide-react';
+import { Inbox as InboxIcon, Star, Send, Archive, PenSquare, Search, ArrowLeft, Reply, Forward, Trash2, MailOpen, ShieldCheck, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useToast } from '@web/ui/Toast';
 import { Modal, ConfirmModal } from '@web/ui/Modal';
@@ -13,11 +13,13 @@ import { PLAN_CONFIGS, type WebPricingRegion } from '@/lib/billing';
 import { welcomeEmailRow } from '@/lib/profile-mapping';
 import { useWebPlan, useRegion } from '@web/lib/webBilling';
 import {
-  getOrCreateProxyEmail, fetchInboundEmails, fetchThreadMessages,
+  getOrCreateProxyEmail, fetchThreadMessages,
   computeThreadId, markInboundRead, toggleStarInbound, toggleStarSent, archiveInbound, archiveSent,
   deleteInboundEmail, deleteSentEmail, sendEmailViaResend, forwardEmail, type InboundEmail, type SentEmail,
 } from '@/lib/resend';
 import { classifyEmail, DEFAULT_CATEGORY_TABS, type CategoryTab, type MailItem } from '@/lib/mail-classify';
+import { fetchInboxHtmlMatchIds, fetchInboxList } from '@web/lib/inboxMail';
+import { INBOX_PAGE_SIZE, mailMatchesQuery, pageIndexForId, paginateItems } from './inboxList';
 
 /** Dashboard switches (Settings → Switches), set on the page by functions/_middleware.js. Missing = on. */
 const pageSwitch = (key: 'web_inbox_reply' | 'web_inbox_compose' | 'web_inbox_forward') =>
@@ -249,7 +251,10 @@ export default function Inbox() {
   const openThread = planKnown && !locked && threadId ? decodeURIComponent(threadId) : null;
   const [category, setCategory] = useState<CategoryTab | 'All'>('All');
   const [q, setQ] = useState('');
+  const [page, setPage] = useState(0);
   const [composeOpen, setComposeOpen] = useState(false);
+  const threadsRef = useRef<HTMLDivElement>(null);
+  const jumpedThread = useRef<string | null>(null);
 
   const { data: proxy = null } = useQuery({
     queryKey: ['proxy-email', userId],
@@ -261,8 +266,16 @@ export default function Inbox() {
   const { data: items = [], isLoading } = useQuery({
     queryKey: ['mail', 'list', userId, 'inbox'],
     enabled: !!userId,
-    queryFn: async (): Promise<MailItem[]> => (await fetchInboundEmails(userId!)).filter(m => !m.is_archived).map(d => ({ kind: 'inbound', data: d })),
+    queryFn: async (): Promise<MailItem[]> => (await fetchInboxList(userId!)).filter(m => !m.is_archived).map(d => ({ kind: 'inbound', data: d })),
   });
+
+  const search = q.trim();
+  const { data: htmlMatchIds = [] } = useQuery({
+    queryKey: ['mail', 'html-search', userId, search.toLowerCase()],
+    enabled: !!userId && search.length > 0,
+    queryFn: () => fetchInboxHtmlMatchIds(userId!, search),
+  });
+  const htmlMatches = useMemo(() => new Set(htmlMatchIds), [htmlMatchIds]);
 
   const categories = useMemo(() => {
     const counts = new Map<CategoryTab, number>();
@@ -271,17 +284,29 @@ export default function Inbox() {
   }, [items]);
 
   const threads = useMemo(() => {
-    const ql = q.trim().toLowerCase();
     const filtered = items.filter(m => {
       if (category !== 'All' && classifyEmail(m) !== category) return false;
-      if (!ql) return true;
-      const d = m.data as InboundEmail & SentEmail;
-      return [d.subject, d.from_email, d.from_name, d.to_email, d.body_text].some(v => (v || '').toLowerCase().includes(ql));
+      if (!search) return true;
+      return mailMatchesQuery(m, search) || htmlMatches.has(m.data.id);
     });
     return groupThreads(filtered);
-  }, [items, category, q]);
+  }, [items, category, search, htmlMatches]);
+
+  const paged = useMemo(() => paginateItems(threads, page, INBOX_PAGE_SIZE), [threads, page]);
 
   const go = (id: string | null) => navigate(id ? `/app/inbox/${encodeURIComponent(id)}` : '/app/inbox');
+
+  // New search or category starts at the first page of matches.
+  useEffect(() => { setPage(0); }, [search, category]);
+  useEffect(() => { if (paged.page !== page) setPage(paged.page); }, [paged.page, page]);
+  useEffect(() => { threadsRef.current?.scrollTo(0, 0); }, [paged.page, search, category]);
+  // A direct link to a conversation should land on the page that holds it.
+  useEffect(() => {
+    if (!openThread) { jumpedThread.current = null; return; }
+    if (jumpedThread.current === openThread || !threads.length) return;
+    jumpedThread.current = openThread;
+    setPage(pageIndexForId(threads.map(t => t.id), openThread, INBOX_PAGE_SIZE));
+  }, [openThread, threads]);
 
   // Locked mail stays on screen, blurred, and can't be focused or clicked.
   const shut = (el: HTMLElement | null) => { el?.toggleAttribute('inert', locked); };
@@ -289,7 +314,8 @@ export default function Inbox() {
   // The welcome letter Iris puts in every new inbox is not mail that "landed".
   const waiting = items.filter(m => m.kind === 'inbound' && m.data.from_email !== welcomeEmailRow('', '', '', '').from_email).length;
   const { data: region = 'INTL' } = useRegion();
-  const rows: Thread[] = locked && !threads.length ? PLACEHOLDERS : threads;
+  const rows: Thread[] = locked && !threads.length ? PLACEHOLDERS : paged.pageItems;
+  const showPager = !locked && !loading && threads.length > 0;
 
   return (
     <div className={`mail ${openThread ? 'has-thread' : ''} ${locked ? 'locked' : ''}`}>
@@ -297,7 +323,7 @@ export default function Inbox() {
       <section className="mail-list" ref={shut}>
         <div className="mail-list-head">
           <div className="row gap-6">
-            <div className="input-wrap grow"><Search /><input className="input" placeholder="Search mail" value={q} onChange={e => setQ(e.target.value)} style={{ height: 38 }} /></div>
+            <div className="input-wrap grow"><Search /><input className="input" type="search" placeholder="Search mail" aria-label="Search mail" value={q} onChange={e => setQ(e.target.value)} style={{ height: 38 }} /></div>
             {pageSwitch('web_inbox_compose') && <button className="icon-btn" onClick={() => setComposeOpen(true)} disabled={!proxy || locked} aria-label="Compose"><PenSquare /></button>}
           </div>
           {categories.length > 1 && (
@@ -316,7 +342,7 @@ export default function Inbox() {
         {loading ? <div style={{ padding: 12 }}><SkeletonList n={7} /></div> : rows.length === 0 ? (
           <Empty icon={MailOpen} title={q ? 'No matches' : 'No mail yet'} body={q ? undefined : 'Replies from companies you apply to arrive here.'} />
         ) : (
-          <div className="threads">
+          <div className="threads" ref={threadsRef}>
             {rows.map(t => {
               const d = t.latest.data as InboundEmail & SentEmail;
               const senderName = who(t.latest);
@@ -338,6 +364,13 @@ export default function Inbox() {
                 </button>
               );
             })}
+          </div>
+        )}
+        {showPager && (
+          <div className="mail-pager">
+            <button className="btn ghost sm" onClick={() => setPage(p => Math.max(0, p - 1))} disabled={paged.page === 0} aria-label="Previous page"><ChevronLeft />Previous</button>
+            <span className="t-caption muted">{paged.from}–{paged.to} of {paged.total}</span>
+            <button className="btn ghost sm" onClick={() => setPage(p => p + 1)} disabled={paged.page >= paged.pageCount - 1} aria-label="Next page">Next<ChevronRight /></button>
           </div>
         )}
       </section>
