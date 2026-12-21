@@ -8,7 +8,7 @@ import { useAuth } from '@web/auth/AuthProvider';
 import { getSubscriptionStatus, getTransactionHistory } from '@/lib/subscription';
 import { entitlementsFor } from '@/lib/entitlements';
 import { getDailySwipes } from '@/lib/daily-swipes';
-import { fetchUserApplications } from '@/lib/jobs';
+import { fetchAllUserApplications } from '@web/lib/userApplications';
 import { subscribeToMailChanges } from '@/lib/resend';
 import { refreshRemoteConfig } from '@/lib/remote-config';
 import { supabase } from '@/lib/supabase';
@@ -80,7 +80,7 @@ export function useApplications() {
     staleTime: 3 * 60_000,
     enabled: !!userId,
     queryFn: async () => {
-      const rows = await fetchUserApplications(userId!);
+      const rows = await fetchAllUserApplications(userId!);
       return rows.map(mapApplication);
     },
   });
