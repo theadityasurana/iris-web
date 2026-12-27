@@ -2,10 +2,11 @@
  * Sends www.irisjobs.live to irisjobs.live for SEO. The mobile app registers
  * www.irisjobs.live for universal and app links, and Apple does not follow
  * redirects for the association file, so those paths must keep answering on www.
+ * API paths also stay: a webhook POST that gets a 301 is treated as a failed delivery.
  */
 import { db } from './_lib/dodo.js';
 
-const APP_LINK_PATHS = /^\/(\.well-known\/|job\/|post\/|invite\/|iris\/?$|download\/?$)/;
+const APP_LINK_PATHS = /^\/(\.well-known\/|job\/|post\/|invite\/|iris\/?$|download\/?$|api\/)/;
 
 /** Short legal links (privacy.nextquark.in, terms.nextquark.in) go to the legal pages. */
 const LEGAL_HOSTS = {

@@ -116,20 +116,21 @@ export default function Plans() {
     return () => timers.forEach(clearTimeout);
   }, [returned, qc, userId]);
 
-  // Lifetime / top-up: confirm with Dodo directly, then refresh. Safe to repeat: grants are once per payment.
-  const kind = params.get('kind');
+  // Dodo return: confirm the payment directly, then refresh. Safe to repeat: grants are once per period.
+  // Subscriptions used to wait only on the webhook, so a missed delivery left the buyer unpaid.
   useEffect(() => {
     // Razorpay purchases were already verified in the pop-up; this loop is for Dodo returns.
-    if (!returned || params.get('via') === 'razorpay' || (kind !== 'lifetime' && kind !== 'topup')) return;
+    if (!returned || params.get('via') === 'razorpay') return;
     let stored: string | null = null;
     try { stored = sessionStorage.getItem('iris-dodo-session'); } catch { /* private mode */ }
     const paymentId = params.get('payment_id');
+    const subscriptionId = params.get('subscription_id');
     let stop = false;
     (async () => {
       for (const ms of [0, 2500, 5000, 10000, 20000]) {
         await new Promise(r => setTimeout(r, ms));
         if (stop) return;
-        const status = await confirmOneTime(stored, paymentId).catch(() => 'pending');
+        const status = await confirmOneTime(stored, paymentId, subscriptionId).catch(() => 'pending');
         if (status === 'granted' || status === 'failed' || status === 'cancelled') {
           try { sessionStorage.removeItem('iris-dodo-session'); } catch { /* ignore */ }
           ['web-lifetime', 'subscription-status', 'web-plan', 'daily-swipes', 'web-topup'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
@@ -139,7 +140,7 @@ export default function Plans() {
       }
     })();
     return () => { stop = true; };
-  }, [returned, kind, params, qc, userId]);
+  }, [returned, params, qc, userId]);
 
   const active = webPlanUsable(webPlan) ? webPlan : null;
   const appPlan = sub?.subscription_plan && sub.subscription_plan !== 'free' ? sub.subscription_plan : null;

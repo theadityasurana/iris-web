@@ -149,8 +149,8 @@ export async function startCheckout(plan: string, period: string, extra: Record<
   const start = await authedPost<CheckoutStart>('/api/dodo/checkout', { plan, period, promo: getPromoCode(), ...extra });
   if (start.provider === 'razorpay') return { done: 'checkout', path: checkoutPath(plan, period, extra) };
   if (!start.url) throw new Error('Could not start checkout. Please try again.');
-  // One-time purchases are confirmed on return (Plans page), so remember the session.
-  if (start.sessionId && (plan === 'lifetime' || plan === 'topup')) { try { sessionStorage.setItem('iris-dodo-session', start.sessionId); } catch { /* private mode */ } }
+  // Confirmed on return (Plans page), so remember the session if Dodo omits payment_id.
+  if (start.sessionId) { try { sessionStorage.setItem('iris-dodo-session', start.sessionId); } catch { /* private mode */ } }
   window.location.href = start.url;
   return { done: 'redirect' };
 }
@@ -221,9 +221,9 @@ export function useBillingProvider(code: string | null = null, once = false) {
   });
 }
 
-/** After a one-time checkout: ask the server to confirm the payment with Dodo and grant it. */
-export async function confirmOneTime(sessionId: string | null, paymentId: string | null): Promise<string> {
-  const res = await fetch('/api/dodo/confirm', { method: 'POST', headers: await authHeader(), body: JSON.stringify({ sessionId, paymentId }) });
+/** After Dodo checkout: ask the server to confirm the payment and grant it. */
+export async function confirmOneTime(sessionId: string | null, paymentId: string | null, subscriptionId: string | null = null): Promise<string> {
+  const res = await fetch('/api/dodo/confirm', { method: 'POST', headers: await authHeader(), body: JSON.stringify({ sessionId, paymentId, subscriptionId }) });
   const out = await res.json().catch(() => ({}));
   return out.status || 'pending';
 }

@@ -93,6 +93,54 @@ export function grantFor(type, data) {
   return { amount, subscriptionId: data.subscription_id, periodEnd: data.next_billing_date };
 }
 
+/**
+ * Pure: what a returned checkout should grant for a subscription payment.
+ * Used when the buyer is back on the Plans page and the webhook has not landed.
+ */
+export function subscriptionConfirm(payment, subscription) {
+  if (!payment || payment.status !== 'succeeded' || !subscription) return null;
+  const meta = payment.metadata || {};
+  if (!meta.user_id || meta.source !== 'iris-web') return null;
+  if (meta.plan === 'lifetime' || meta.plan === 'topup') return null;
+  const subscriptionId = payment.subscription_id || subscription.subscription_id;
+  if (!subscriptionId) return null;
+  if (subscription.subscription_id && subscription.subscription_id !== subscriptionId) return null;
+  if (payment.subscription_id && subscription.subscription_id && payment.subscription_id !== subscription.subscription_id) return null;
+  if (subscription.status !== 'active') return null;
+  const sm = subscription.metadata || {};
+  if (sm.user_id && sm.user_id !== meta.user_id) return null;
+  if (sm.source && sm.source !== 'iris-web') return null;
+  const plan = sm.plan || meta.plan;
+  const period = sm.period || meta.period;
+  const amount = creditsFor(plan, period);
+  const periodEnd = subscription.next_billing_date;
+  if (!amount || !periodEnd) return null;
+  return {
+    userId: meta.user_id,
+    amount,
+    subscriptionId,
+    periodEnd,
+    plan,
+    period,
+    region: sm.region || meta.region || null,
+    customerId: subscription.customer?.customer_id || payment.customer?.customer_id || null,
+    createdAt: subscription.created_at || payment.created_at || null,
+    previousBillingDate: subscription.previous_billing_date || null,
+  };
+}
+
+/** Event-shaped payload so confirm-on-return can reuse the webhook writers. */
+export function subscriptionEventData(confirmed) {
+  return {
+    subscription_id: confirmed.subscriptionId,
+    next_billing_date: confirmed.periodEnd,
+    previous_billing_date: confirmed.previousBillingDate,
+    created_at: confirmed.createdAt,
+    customer: confirmed.customerId ? { customer_id: confirmed.customerId } : undefined,
+    metadata: { user_id: confirmed.userId, plan: confirmed.plan, period: confirmed.period, region: confirmed.region, source: 'iris-web' },
+  };
+}
+
 export function profileUpdate(type, data, profile, existing, now = Date.now()) {
   if (!profile) return null;
   const meta = data.metadata || {};
@@ -186,28 +234,36 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true });
   }
 
+  const applied = await applySubscriptionEvent(env, userId, event.type, data);
+  if (applied.ignored) return json({ ignored: true });
+  if (!applied.ok) return retry(applied.what, applied.status);
+  return json({ ok: true });
+}
+
+/**
+ * Writes the website subscription, grants this period's credits, and mirrors
+ * the plan onto `profiles`. Safe to repeat: the same period never adds twice.
+ */
+export async function applySubscriptionEvent(env, userId, type, data) {
   const rowRes = await db(env, `web_subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=*`);
   const [existing] = rowRes.ok ? await rowRes.json() : [];
-  const next = nextState(event.type, data, existing);
-  if (!next) return json({ ignored: true });
+  const next = nextState(type, data, existing);
+  if (!next) return { ignored: true };
 
-  // Lifetime members keep their lifetime profile whatever an older subscription does.
   const lifeRes = await db(env, `web_lifetime_members?user_id=eq.${encodeURIComponent(userId)}&select=user_id`);
   const lifetime = lifeRes.ok ? (await lifeRes.json()).length > 0 : false;
 
   const profRes = await db(env, `profiles?id=eq.${encodeURIComponent(userId)}&select=subscription_type,subscription_status,subscription_start_date,subscription_end_date,google_play_purchase_token,razorpay_subscription_id`);
-  if (!profRes.ok) return retry('profile read', profRes.status);
+  if (!profRes.ok) return { ok: false, what: 'profile read', status: profRes.status };
   const [profile] = await profRes.json();
 
-  // Add this period's credits to the shared wallet first. It is idempotent per
-  // (subscription, period), so a Dodo retry or a repeat event never adds twice.
-  const grant = grantFor(event.type, data);
+  const grant = grantFor(type, data);
   if (grant) {
     const g = await db(env, 'rpc/grant_web_period_credits', {
       method: 'POST',
       body: JSON.stringify({ p_user_id: userId, p_subscription_id: grant.subscriptionId, p_period_end: grant.periodEnd, p_amount: grant.amount }),
     });
-    if (!g.ok) return retry('credit grant', g.status);
+    if (!g.ok) return { ok: false, what: 'credit grant', status: g.status };
   }
 
   const write = await db(env, 'web_subscriptions?on_conflict=user_id', {
@@ -215,17 +271,16 @@ export async function onRequestPost({ request, env }) {
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ user_id: userId, ...next }),
   });
-  if (!write.ok) return retry('subscription write', write.status);
+  if (!write.ok) return { ok: false, what: 'subscription write', status: write.status };
 
-  const prof = lifetime ? null : profileUpdate(event.type, data, profile, existing);
+  const prof = lifetime ? null : profileUpdate(type, data, profile, existing);
   if (prof) {
     const pw = await db(env, `profiles?id=eq.${encodeURIComponent(userId)}`, {
       method: 'PATCH',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(prof),
     });
-    // A retry re-runs the web_subscriptions upsert harmlessly: the same period never refills credits.
-    if (!pw.ok) return retry('profile write', pw.status);
+    if (!pw.ok) return { ok: false, what: 'profile write', status: pw.status };
   }
-  return json({ ok: true });
+  return { ok: true };
 }

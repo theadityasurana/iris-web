@@ -10,6 +10,10 @@ test('mobile app link paths stay on www', () => {
   for (const p of ['/.well-known/apple-app-site-association', '/.well-known/assetlinks.json', '/job/1', '/post/1', '/invite/ABC', '/iris', '/iris/', '/download', '/download/'])
     assert.equal(r('https://www.irisjobs.live' + p), null, p);
 });
+test('API paths stay on www so a webhook POST is not turned into a redirect', () => {
+  assert.equal(r('https://www.irisjobs.live/api/dodo/webhook'), null);
+  assert.equal(r('https://www.irisjobs.live/api/dodo/confirm'), null);
+});
 test('other hosts are never touched', () => {
   assert.equal(r('https://irisjobs.live/blog/'), null);
   assert.equal(r('https://nextquark.in/job/1'), null);
