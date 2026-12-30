@@ -13,9 +13,11 @@ import { refreshDailySwipesFromServer } from '@/lib/daily-swipes';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
 import { LifetimeBadge, LifetimeCard, TopUp, WhatsAppFab } from '@web/pages/plans/PlanAddons';
 import { ExitOffer } from '@web/ui/ExitOffer';
+import { CheckoutAbandonSurvey } from '@web/ui/CheckoutAbandonSurvey';
 import { trackFunnel } from '@web/lib/funnel';
 import { usePlansBanner } from '@web/lib/plansBanner';
 import { setPromoCode } from '@web/lib/promo';
+import { abandonSurveyDone, clearDodoCheckoutPending, dodoCheckoutPending } from '@web/lib/checkoutAbandon';
 import '@web/styles/plans-addons.css';
 import '@web/styles/plans-revamp.css';
 
@@ -90,6 +92,7 @@ export default function Plans() {
   const { data: webPlan, isLoading: webLoading } = useWebPlan();
   const [period, setPeriod] = useState<'monthly' | 'quarterly'>('monthly');
   const [busy, setBusy] = useState<string | null>(null);
+  const [abandonSurvey, setAbandonSurvey] = useState(false);
   const { data: region = 'INTL' } = useRegion();
   const { left: creditsLeft } = useCredits();
   const { data: lifetime } = useLifetime();
@@ -135,15 +138,26 @@ export default function Plans() {
           try { sessionStorage.removeItem('iris-dodo-session'); } catch { /* ignore */ }
           ['web-lifetime', 'subscription-status', 'web-plan', 'daily-swipes', 'web-topup'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
           if (userId) void refreshDailySwipesFromServer(userId);
+          if (status === 'granted') clearDodoCheckoutPending();
+          else if (dodoCheckoutPending() && !abandonSurveyDone()) setAbandonSurvey(true);
           return;
         }
       }
+      if (!stop && dodoCheckoutPending() && !abandonSurveyDone()) setAbandonSurvey(true);
     })();
     return () => { stop = true; };
   }, [returned, params, qc, userId]);
 
   const active = webPlanUsable(webPlan) ? webPlan : null;
   const appPlan = sub?.subscription_plan && sub.subscription_plan !== 'free' ? sub.subscription_plan : null;
+
+  // Dodo: they left for the payment page. If they come back without checkout=done, ask why they stopped.
+  useEffect(() => {
+    if (webLoading) return;
+    if (active || lifetime) { clearDodoCheckoutPending(); setAbandonSurvey(false); return; }
+    if (returned || !dodoCheckoutPending() || abandonSurveyDone()) return;
+    setAbandonSurvey(true);
+  }, [webLoading, active, lifetime, returned]);
 
   const checkout = async (planId: string, planPeriod: string = period, extra: Record<string, unknown> = {}) => {
     setBusy(planId);
@@ -303,7 +317,8 @@ export default function Plans() {
       </p>
       <WhatsAppFab region={region} />
       {/* Only for people not paying yet, and not on the way back from checkout. */}
-      <ExitOffer source="plans" userId={userId} enabled={!returned && !webLoading && !active && !appPlan && !lifetime} />
+      <ExitOffer source="plans" userId={userId} enabled={!returned && !webLoading && !active && !appPlan && !lifetime && !abandonSurvey} />
+      {abandonSurvey && <CheckoutAbandonSurvey userId={userId} onDone={() => { clearDodoCheckoutPending(); setAbandonSurvey(false); }} />}
     </div>
   );
 }

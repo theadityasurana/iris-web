@@ -3,7 +3,7 @@
  * Shows what they're buying, takes a discount code, and opens Razorpay's payment window here.
  * Paid → back to Plans with the "done" banner. Dodo buyers never land here (they go to Dodo).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Lock, Tag, X } from 'lucide-react';
@@ -15,6 +15,8 @@ import { trackFunnel } from '@web/lib/funnel';
 import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { refreshDailySwipesFromServer } from '@/lib/daily-swipes';
+import { abandonSurveyDone, resetAbandonSurvey } from '@web/lib/checkoutAbandon';
+import { CheckoutAbandonSurvey } from '@web/ui/CheckoutAbandonSurvey';
 import '@web/styles/checkout.css';
 
 const TOPUP_RUPEES_PER_CREDIT = 7.5;
@@ -55,16 +57,65 @@ export default function Checkout() {
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [survey, setSurvey] = useState(false);
   const { data: billing, isFetching: checking } = useBillingProvider(code, item?.once);
+  const paid = useRef(false);
+  const leaving = useRef(false);
+  const pendingTo = useRef('/app/plans');
 
   useEffect(() => { loadRazorpay().catch(() => {}); }, []);
+  useEffect(() => { resetAbandonSurvey(); }, []);
   // Funnel: reached the payment step (dashboard Marketing → Website funnels, Sales & Outreach → Checkout).
   useEffect(() => {
     if (!item || !userId) return;
     trackFunnel('checkout_start', plan === 'lifetime' ? 'lifetime' : plan === 'topup' ? `topup:${credits}` : `${plan}/${period}`, userId);
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
   // A Dodo buyer who lands here (old link) goes back to Plans, where checkout sends them to Dodo.
-  useEffect(() => { if (billing && billing.provider !== 'razorpay') navigate('/app/plans', { replace: true }); }, [billing, navigate]);
+  useEffect(() => {
+    if (billing && billing.provider !== 'razorpay') {
+      leaving.current = true;
+      navigate('/app/plans', { replace: true });
+    }
+  }, [billing, navigate]);
+
+  const askThenLeave = (to: string) => {
+    if (paid.current || leaving.current || abandonSurveyDone()) {
+      leaving.current = true;
+      navigate(to);
+      return;
+    }
+    pendingTo.current = to;
+    setSurvey(true);
+  };
+
+  // Keep them on checkout until they answer or skip, including the browser back button.
+  useEffect(() => {
+    history.pushState({ irisCheckout: 1 }, '');
+    const onPop = () => {
+      if (paid.current || leaving.current) return;
+      history.pushState({ irisCheckout: 1 }, '');
+      askThenLeave('/app/plans');
+    };
+    const onClick = (e: MouseEvent) => {
+      if (paid.current || leaving.current || survey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.('a');
+      if (!a || a.target === '_blank') return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname.startsWith('/app/checkout')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      askThenLeave(`${url.pathname}${url.search}${url.hash}`);
+    };
+    window.addEventListener('popstate', onPop);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [survey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!item) return (
     <div className="ck-wrap"><div className="ck-card"><p className="t-body">That plan isn't available.</p><Link to="/app/plans" className="btn outline" style={{ marginTop: 16 }}>Back to plans</Link></div></div>
@@ -92,6 +143,8 @@ export default function Checkout() {
       if (!percent) { try { localStorage.removeItem('iris_promo_code'); } catch { /* */ } }
       const r = await payWithRazorpay(plan, period, plan === 'topup' ? { credits } : {});
       if (r.done === 'dismissed') { setBusy(false); if (percent && code) setPromoCode(code); return; }
+      paid.current = true;
+      leaving.current = true;
       ['web-plan', 'web-lifetime', 'subscription-status', 'billing-provider', 'credits', 'daily-swipes', 'web-topup'].forEach(k => qc.invalidateQueries({ queryKey: [k, userId] }));
       if (userId) await refreshDailySwipesFromServer(userId).catch(() => {});
       const q = new URLSearchParams({ checkout: 'done', via: 'razorpay' });
@@ -151,6 +204,13 @@ export default function Checkout() {
           <p className="ck-secure">Secured by Razorpay · UPI, cards, net banking</p>
         </section>
       </div>
+      {survey && (
+        <CheckoutAbandonSurvey userId={userId} onDone={() => {
+          leaving.current = true;
+          setSurvey(false);
+          navigate(pendingTo.current);
+        }} />
+      )}
     </div>
   );
 }

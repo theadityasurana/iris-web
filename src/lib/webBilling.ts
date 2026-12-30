@@ -5,6 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { getPromoCode } from '@web/lib/promo';
+import { markDodoCheckoutPending, resetAbandonSurvey } from '@web/lib/checkoutAbandon';
 import { useExperimentVariant, usePaywallFreeApplications } from '@web/lib/experiment';
 import { useAuth } from '@web/auth/AuthProvider';
 import { useApplications, useEntitlements, useFreeSwipes, useSubscription } from '@web/lib/queries';
@@ -152,6 +153,8 @@ export async function startCheckout(plan: string, period: string, extra: Record<
   if (!start.url) throw new Error('Could not start checkout. Please try again.');
   // Confirmed on return (Plans page), so remember the session if Dodo omits payment_id.
   if (start.sessionId) { try { sessionStorage.setItem('iris-dodo-session', start.sessionId); } catch { /* private mode */ } }
+  resetAbandonSurvey();
+  markDodoCheckoutPending();
   window.location.href = start.url;
   return { done: 'redirect' };
 }
@@ -181,7 +184,11 @@ export async function payWithRazorpay(plan: string, period: string, extra: Recor
   ]);
   if (start.provider !== 'razorpay') {
     // Shouldn't happen (this buyer pays through Dodo): send them there instead.
-    if (start.url) window.location.href = start.url;
+    if (start.url) {
+      resetAbandonSurvey();
+      markDodoCheckoutPending();
+      window.location.href = start.url;
+    }
     return { done: 'dismissed' };
   }
   return new Promise((resolve, reject) => {

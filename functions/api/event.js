@@ -15,6 +15,8 @@ const EVENTS = new Set([
   // Razorpay buyers reaching the Iris checkout page (/app/checkout): the same step as reaching
   // Dodo's page, which the server logs itself in /api/dodo/checkout. source = plan/period.
   'checkout_start',
+  // Unpaid checkout survey (Sales & Outreach → Checkout). source = too_expensive / not_sure / just_looking.
+  'checkout_abandon_reason',
   // Earn page (/app/earn): entry clicks (source = sidebar / more-sheet / topbar), page views,
   // shares (source = whatsapp-invite / whatsapp-sheet:<sheet> / copy-link / copy-message / share-sheet),
   // and invite link opens on the landing page (ref_code = the code in /invite/CODE).
@@ -31,6 +33,7 @@ export async function onRequestPost({ request, env }) {
   let b = {};
   try { b = await request.json(); } catch (_) { return done(); }
   if (!EVENTS.has(b.event)) return done();
+  if (b.event === 'checkout_abandon_reason' && !['too_expensive', 'not_sure', 'just_looking'].includes(b.source)) return done();
   const row = {
     event: b.event,
     source: str(b.source, 80),
