@@ -30,6 +30,22 @@ export async function verify(secret, id, timestamp, signatureHeader, rawBody, no
   return signatureHeader.split(' ').some(part => timingSafeEqual(part.split(',')[1] || '', expected));
 }
 
+/** Map Dodo's live cancel flags onto the event our writers already handle. */
+export function billingEventType(type, data) {
+  if (type === 'subscription.cancelled' || type === 'subscription.expired' || type === 'subscription.reactivated') return type;
+  if ((type === 'subscription.updated' || type === 'subscription.plan_changed') && (data?.status === 'cancelled' || data?.cancel_at_next_billing_date)) {
+    return 'subscription.cancelled';
+  }
+  if ((type === 'subscription.updated' || type === 'subscription.plan_changed') && data?.status === 'expired') return 'subscription.expired';
+  return type;
+}
+
+/** Buyer id from checkout metadata, or from the website row when a cancel payload omits it. */
+export function webhookUserId(data, existing) {
+  if (data?.metadata?.user_id && data?.metadata?.source === 'iris-web') return data.metadata.user_id;
+  return existing?.user_id ?? null;
+}
+
 /** Pure state transition, so it can be unit-tested. Returns the fields to write, or null to ignore. */
 export function nextState(type, data, existing) {
   const meta = data.metadata || {};
@@ -59,6 +75,8 @@ export function nextState(type, data, existing) {
     case 'subscription.cancelled':
       // Access continues until the paid period ends.
       return { ...base, status: 'cancelled' };
+    case 'subscription.reactivated':
+      return { ...base, status: 'active' };
     case 'subscription.expired':
       return { ...base, status: 'expired', credits_remaining: 0 };
     default:
@@ -146,7 +164,8 @@ export function profileUpdate(type, data, profile, existing, now = Date.now()) {
   const meta = data.metadata || {};
   const otherStore = !!(profile.google_play_purchase_token || profile.razorpay_subscription_id);
   // The profile's paid state came from the web if its end date is the one we last wrote.
-  const webOwned = sameInstant(profile.subscription_end_date, existing?.current_period_end);
+  const webOwned = sameInstant(profile.subscription_end_date, existing?.current_period_end)
+    || (!profile.google_play_purchase_token && !!existing?.dodo_subscription_id);
 
   switch (type) {
     case 'subscription.active':
@@ -174,6 +193,8 @@ export function profileUpdate(type, data, profile, existing, now = Date.now()) {
     case 'subscription.cancelled':
       // Auto-renew off: access runs until the paid period ends.
       return webOwned ? { subscription_status: 'cancelled' } : null;
+    case 'subscription.reactivated':
+      return webOwned ? { subscription_status: 'active' } : null;
     case 'subscription.on_hold':
     case 'subscription.past_due':
     case 'subscription.paused':
@@ -207,8 +228,15 @@ export async function onRequestPost({ request, env }) {
   let event;
   try { event = JSON.parse(raw); } catch { return json({ error: 'bad json' }, 400); }
   const data = event.data || {};
-  const userId = data.metadata?.user_id;
-  if (!userId || data.metadata?.source !== 'iris-web') return json({ ignored: true });
+  let existing = null;
+  if (data.subscription_id) {
+    const rowRes = await db(env, `web_subscriptions?dodo_subscription_id=eq.${encodeURIComponent(data.subscription_id)}&select=*`);
+    existing = rowRes.ok ? (await rowRes.json())[0] : null;
+  }
+  const userId = webhookUserId(data, existing);
+  if (!userId) return json({ ignored: true });
+  if (data.metadata?.source && data.metadata.source !== 'iris-web' && !existing) return json({ ignored: true });
+  const type = billingEventType(event.type, data);
 
   // Each delivery is processed once; Dodo retries are answered with 200.
   const seen = await db(env, 'web_billing_events', {
@@ -234,7 +262,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true });
   }
 
-  const applied = await applySubscriptionEvent(env, userId, event.type, data);
+  const applied = await applySubscriptionEvent(env, userId, type, data);
   if (applied.ignored) return json({ ignored: true });
   if (!applied.ok) return retry(applied.what, applied.status);
   return json({ ok: true });

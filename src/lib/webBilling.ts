@@ -43,6 +43,7 @@ export function useWebPlan() {
     staleTime: 60_000,
     // Before the billing table exists this simply returns no plan.
     queryFn: async (): Promise<WebPlan | null> => {
+      await authedPost('/api/dodo/sync').catch(() => null);
       const { data, error } = await supabase.from('web_subscriptions').select('plan, period, status, credits_remaining, credits_limit, current_period_end, provider').eq('user_id', userId!).maybeSingle();
       return error ? null : (data as WebPlan | null);
     },

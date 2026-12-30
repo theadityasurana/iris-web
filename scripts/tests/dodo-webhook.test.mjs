@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { nextState, verify, profileUpdate, grantFor } from '../../functions/api/dodo/webhook.js';
+import { nextState, verify, profileUpdate, grantFor, webhookUserId, billingEventType } from '../../functions/api/dodo/webhook.js';
 
 const secret = 'whsec_' + Buffer.from('test-secret-bytes').toString('base64');
 const sign = (id, ts, body) => 'v1,' + createHmac('sha256', Buffer.from('test-secret-bytes')).update(`${id}.${ts}.${body}`).digest('base64');
@@ -47,6 +47,15 @@ test('only activation/renewal grant credits', () => {
 test('cancel keeps credits; expiry clears them', () => {
   assert.equal('credits_remaining' in nextState('subscription.cancelled', data, null), false);
   assert.equal(nextState('subscription.expired', data, null).credits_remaining, 0);
+});
+test('a scheduled cancel at period end is stored as cancelled', () => {
+  const scheduled = { ...data, status: 'active', cancel_at_next_billing_date: true };
+  assert.equal(billingEventType('subscription.updated', scheduled), 'subscription.cancelled');
+  assert.equal(nextState('subscription.cancelled', scheduled, { current_period_end: data.next_billing_date }).status, 'cancelled');
+});
+test('cancel webhooks still match the buyer when metadata is missing', () => {
+  assert.equal(webhookUserId({ metadata: {} }, { user_id: 'user-1' }), 'user-1');
+  assert.equal(webhookUserId({ metadata: { user_id: 'user-2', source: 'iris-web' } }, { user_id: 'user-1' }), 'user-2');
 });
 test('unknown plan and unknown event are ignored', () => {
   assert.equal(nextState('subscription.active', { ...data, metadata: { plan: 'x', period: 'monthly' } }, null), null);
