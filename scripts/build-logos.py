@@ -83,7 +83,7 @@ def main():
     for i, (_, tile) in enumerate(kept):
         sheet.paste(tile, ((i % COLS) * TILE, (i // COLS) * TILE))
     SPRITE.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(SPRITE, "WEBP", quality=82, method=6)
+    sheet.save(SPRITE, "WEBP", quality=74, method=6)
 
     names = json.dumps([n for n, _ in kept], ensure_ascii=False)
     meta = json.dumps({"cols": COLS, "tile": TILE, "v": SPRITE.stat().st_mtime_ns // 1_000_000})

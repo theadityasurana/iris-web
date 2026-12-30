@@ -38,7 +38,7 @@ SHOT_H = [227, 218, 216, 183, 216, 291, 292, 224, 186, 140, 223, 169, 197]
 
 
 def shot(n):
-    return f'<div class="tm-item"><img class="tm-shot" src="/media/love/shots/{n:02d}.webp" alt="{e(SHOT_ALTS[n - 1])}" width="760" height="{SHOT_H[n - 1]}" loading="lazy" decoding="async"></div>'
+    return f'<div class="tm-item"><img class="tm-shot" src="/media/love/shots/{n:02d}.webp" alt="{e(SHOT_ALTS[n - 1])}" width="760" height="{SHOT_H[n - 1]}" decoding="sync"></div>'
 
 
 def mixed():
@@ -70,7 +70,7 @@ def wall():
 TM_CSS = """
     /* testimonials:css */
     #love { scroll-margin-top: 84px; }
-    .tm-shot { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 18px 40px rgba(20,16,10,.16); }
+    .tm-shot { display: block; width: 100%; height: auto; border-radius: 20px; background: #f4f4f7; box-shadow: 0 18px 40px rgba(20,16,10,.16); }
     .tm-wall { columns: 3 280px; column-gap: 22px; margin-top: 36px; text-align: left; }
     .tm-item { break-inside: avoid; margin-bottom: 22px; }
     .tm-card { margin: 0; padding: 20px 22px; border-radius: 20px; background: #0c0c0e; color: #f4f2ee; box-shadow: 0 18px 40px rgba(20,16,10,.16); }
