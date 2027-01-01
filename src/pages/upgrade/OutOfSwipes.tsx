@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock, Video } from 'lucide-react'
 import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
+import { OnboardingScene } from '../onboarding/OnboardingScene';
+import { useLightTheme } from '@web/lib/useLightTheme';
 import { MoreRoles } from './MoreRoles';
 import { ExitOffer } from '@web/ui/ExitOffer';
 import { trackFunnel } from '@web/lib/funnel';
@@ -124,6 +126,7 @@ function Status() {
 }
 
 export default function OutOfSwipes() {
+  useLightTheme();
   const navigate = useNavigate();
   const { profile, userId } = useAuth();
   const { data: region = 'INTL' } = useRegion();
@@ -132,6 +135,14 @@ export default function OutOfSwipes() {
   const role = (p?.desiredRoles?.[0] || 'Software Engineer').trim();
   const price = region === 'IN' ? '₹4' : '$0.02';
   const goPlans = () => { trackFunnel('upgrade_cta_click', 'upgrade', userId); navigate('/app/plans', { state: { from: 'upgrade' } }); };
+  const offer = useRef<HTMLButtonElement>(null);
+  const [showSticky, setShowSticky] = useState(false);
+  useEffect(() => {
+    if (!offer.current) return;
+    const observer = new IntersectionObserver(([entry]) => setShowSticky(entry.boundingClientRect.bottom <= 0));
+    observer.observe(offer.current);
+    return () => observer.disconnect();
+  }, []);
   const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const cta = `Get started for ${price}`;
   const [narrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1040);
@@ -179,20 +190,27 @@ export default function OutOfSwipes() {
     <div className="oc">
       <ExitOffer source="upgrade" userId={userId} />
       <Logos />
-      <div className="oc-bg" aria-hidden="true" />
-      <button type="button" className="oc-back" onClick={() => navigate('/app/jobs')}><ArrowLeft size={16} />Back to jobs</button>
-
-      <div className="oc-grid">
-        <section className="oc-pitch">
-          <div className="oc-pill"><span className="oc-blink" />Every minute, someone on Iris lands an interview</div>
-          <h1>Tomorrow morning, this could be <em>your phone.</em></h1>
-          <p className="oc-lede">{variant === 'paywall' ? (oneFree ? 'Your free application is done.' : 'Your free applications are done.') : 'Your free swipes are over.'} Keep applying, and the next notification you wake up to could be the interview you've been waiting for.</p>
-          <p className="oc-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are waiting for you</p>
-          <LiveStats className="oc-live-desk" />
-          <button type="button" className="oc-btn" onClick={goPlans}>{cta}<ArrowRight size={18} /></button>
+      <header className="oc-header">
+        <button type="button" className="oc-back" onClick={() => navigate('/app/jobs')}><ArrowLeft size={16} />Back to jobs</button>
+        <span className="oc-brand"><img src="/logo.webp" alt="" width="30" height="30" />Iris</span>
+      </header>
+      <section className="oc-grid">
+        <div className="oc-sky"><OnboardingScene step={1} /></div>
+        <div className="oc-pitch">
+          <div className="t-overline" role="status">{outTitle}</div>
+          <h1>Keep your search <em>going.</em></h1>
+          <p className="oc-waiting"><b>{waitingRoles.toLocaleString()} more roles</b> are waiting for you.</p>
+          <p className="oc-lede">Upgrade to let Iris fill out applications and track replies for you.</p>
+          <button ref={offer} type="button" className="btn lg oc-btn" onClick={goPlans}>{cta}<ArrowRight size={18} /></button>
           <div className="oc-small">{codeNote} · cancel any time</div>
-        </section>
+        </div>
+      </section>
 
+      <MoreRoles onUpgrade={goPlans} />
+
+      <section className="oc-example">
+        <div className="t-overline">Example inbox</div>
+        <h2>Tomorrow morning, this could be <em>your phone.</em></h2>
         <div className="oc-phones">
           <div className="oc-phone oc-lock" aria-hidden="true">
             <div className="oc-screen">
@@ -204,14 +222,7 @@ export default function OutOfSwipes() {
             </div>
           </div>
 
-          <div className="oc-out-m" role="status">
-            <span className="oc-out-ic">0</span>
-            <div><b>{outTitle}</b><span>Keep applying and this could be your phone tomorrow morning.</span></div>
-          </div>
-
-          <div className="oc-notifs-m" aria-hidden="true"><LiveNotifications notes={notes} arrived={arrived} max={3} /></div>
-
-          <div className="oc-phone oc-mail">
+          <div className="oc-phone oc-mail" aria-hidden="true">
             <div className="oc-screen">
               <Status /><div className="oc-island" />
               <div className="oc-nav"><span>‹ Inbox</span><span className="oc-nav-ic">⌃ ⌄</span></div>
@@ -219,16 +230,15 @@ export default function OutOfSwipes() {
               <div className="oc-home" />
             </div>
           </div>
-          <LiveStats className="oc-live-m" />
         </div>
-      </div>
+        <LiveStats className="oc-numbers" />
+        <button type="button" className="btn lg oc-btn" onClick={goPlans}>{cta}<ArrowRight size={18} /></button>
+      </section>
 
-      <MoreRoles onUpgrade={goPlans} />
-
-      <div className="oc-sticky">
-        <div><b>This could be your inbox.</b><span>{codeNote}</span></div>
+      {showSticky && <div className="oc-sticky">
+        <div><b>Keep applying</b><span>{codeNote}</span></div>
         <button type="button" onClick={goPlans}>{cta}</button>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -1,14 +1,37 @@
-/* Out-of-swipes page (/app/upgrade). Mobile first: notifications, then the opened email.
-   From 1040px: pitch card + lock-screen phone + mail phone over clouds. */
-.oc { position: relative; min-height: 100svh; overflow-x: hidden; color: #23201b; font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
-.oc-bg { position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(248,245,239,0) 45%, rgba(248,245,239,.92) 100%), url(/media/auth-clouds-poster.webp) 50% 30% / cover no-repeat, #9ec3ea; }
-.oc-back { position: absolute; top: 18px; left: 16px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 0; background: rgba(255,253,249,.85); backdrop-filter: blur(10px); font: inherit; font-size: 14px; color: #23201b; cursor: pointer; }
-.oc-grid { padding: 66px 14px 0; }
-.oc-pitch { display: none; }
-.oc-blink { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #34a853; animation: oc-blink 1.6s ease-in-out infinite; }
-.oc-blink::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: #34a853; animation: oc-pulse 1.6s ease-out infinite; }
-@keyframes oc-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@keyframes oc-pulse { 0% { transform: scale(.6); opacity: .5; } 100% { transform: scale(1.9); opacity: 0; } }
+/* Upgrade offer and illustrated skyline */
+.oc { min-height: 100svh; overflow-x: clip; background: white; color: var(--ink); }
+.oc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: 1300px; padding: 16px clamp(12px,3vw,40px); margin: auto; }
+.oc-back, .oc-brand { display: inline-flex; align-items: center; gap: 6px; }
+.oc-back { justify-self: start; min-height: 44px; border: 0; background: transparent; font: inherit; font-size: 14px; cursor: pointer; color: inherit; }
+.oc-brand { font: 34px var(--serif); letter-spacing: -.05em; }
+.oc-grid { position: relative; isolation: isolate; overflow: hidden; max-width: 1220px; margin: 0 auto; border-radius: 28px; background: #fcf9f4; border: 1px solid var(--line); }
+.oc-pitch { margin: auto; text-align: center; padding: 64px 20px; max-width: 60%; }
+.oc-pitch h1 { font: 500 clamp(46px, 6.1vw, 82px)/.99 var(--serif); letter-spacing: -.055em; text-wrap: balance; margin: 20px 0; }
+.oc-waiting { font-size: clamp(16px, 1.5vw, 19px); }
+.oc-lede { font-size: 16px; line-height: 1.45; max-width: 42ch; margin: 6px auto 0; text-wrap: balance; color: var(--ink-2); }
+.oc .oc-btn { margin-top: 24px; border-radius: 999px; background: #281e21; color: white; padding: 0 26px; min-height: 54px; }
+.oc-small { max-width: 40vw; margin: 12px auto 0; color: var(--ink-2); font-size: 13px; }
+.oc-sky { position: absolute; inset: auto 0 0; z-index: -1; }
+.oc-sky .ob-plane { position: absolute; bottom: 100%; left: 7%; width: 10%; }
+.oc-sky .ob-street { position: static; width: 43%; justify-content: start; }
+.oc-sky .ob-building { display: block; flex-shrink: 0; }
+.oc-sky .ob-building:nth-child(5) { margin-left: 132.558%; }
+.oc-example { text-align: center; margin-top: 36px; padding: 62px 16px; border-top: 1px solid var(--line); background: #fcf9f4; }
+.oc-example h2 { font: 500 clamp(36px,4vw,54px)/1.06 var(--serif); letter-spacing: -.04em; margin: 16px auto 40px; max-width: 24ch; text-wrap: balance; }
+.oc-phones { text-align: left; width: min(100%,730px); margin: auto; }
+.oc-numbers { max-width: 530px; margin: 32px auto 0; position: relative; }
+@media (max-width: 1280px) { .oc-grid { margin-inline: 3%; } }
+@media (max-width: 820px) {
+  .oc-pitch { max-width: 100%; padding: 36px 16px max(112px, 34vw); }
+  .oc-sky .ob-street { width: 58%; }
+  .oc-sky .ob-building:nth-child(5) { margin-left: 72.414%; }
+  .oc-sky .ob-plane { display: block; width: 18%; left: 42%; bottom: 18%; }
+  .oc-pitch .t-overline { font-size: 10px; letter-spacing: .1em; }
+  .oc-small { max-width: 30ch; margin-inline: auto; }
+  .oc-header { display: flex; justify-content: space-between; padding-block: 8px; }
+  .oc-example { padding: 38px 14px; }
+  .oc-mail .oc-screen { overflow-wrap: anywhere; }
+}
 
 /* Notification cards (iOS + Gmail) */
 .oc-n { display: grid; grid-template-columns: 40px 1fr; gap: 11px; align-items: start; padding: 12px 14px; border-radius: 22px; background: rgba(248,246,242,.94); color: #111; text-align: left; box-shadow: 0 10px 30px -14px rgba(0,0,0,.35); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; }
@@ -22,16 +45,10 @@
 .oc-tr span { font-size: 12px; color: #6b6b70; white-space: nowrap; }
 .oc-sj { font-size: 13.5px; font-weight: 500; margin-top: 1px; }
 .oc-n p { font-size: 13.5px; color: #3c3c43; line-height: 1.3; margin: 1px 0 0; }
-.oc-notifs-m { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 300px; overflow: hidden; margin-bottom: 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px); mask-image: linear-gradient(180deg, transparent 0, #000 30px); }
-.oc-notifs-m .oc-n { flex-shrink: 0; }
 .oc-n.oc-in { animation: oc-in .5s cubic-bezier(.2,.85,.25,1.05) both; }
 @keyframes oc-in { 0% { opacity: 0; transform: translateY(46px) scale(.94); } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .oc-n.oc-in { animation: none; } }
 /* Mobile only: the pitch card is hidden there, so say plainly why they're here. */
-.oc-out-m { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px 16px; border-radius: 20px; background: rgba(255,253,249,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 30px -18px rgba(0,0,0,.45); }
-.oc-out-ic { flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #fdecea; color: #bd3f36; font: 700 20px 'EB Garamond', Georgia, serif; box-shadow: inset 0 0 0 1.5px #f3c4bf; }
-.oc-out-m > div b { display: block; font-size: 16px; color: #1d1a16; line-height: 1.25; }
-.oc-out-m > div span { display: block; font-size: 13px; color: #4e4a41; margin-top: 2px; line-height: 1.35; }
 
 /* Phones: on mobile only the mail screen shows, as a plain sheet */
 .oc-lock { display: none; }
@@ -56,7 +73,7 @@
 .oc-stats b { display: block; font-size: 17px; color: #111; letter-spacing: -.01em; }
 .oc-stats span { font-size: 11.5px; color: #6b6760; }
 .oc-code { font-weight: 700; color: #5536c4; background: #efeafc; padding: 1px 7px; border-radius: 6px; }
-.oc-cta { display: block; width: 100%; text-align: center; background: #6d4ae0; color: #fff; font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: 0; border-radius: 13px; margin: 4px 0 6px; cursor: pointer; }
+.oc-cta { display: block; width: 100%; text-align: center; background: #fcf9f4; color: #fff; font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: 0; border-radius: 13px; margin: 4px 0 6px; cursor: pointer; }
 .oc-cta:hover { background: #5f3fd6; }
 .oc-fine { text-align: center; font-size: 12px; color: #8a8a8e; margin-bottom: 14px; }
 .oc-sign { margin: 0 !important; }
@@ -72,10 +89,10 @@
 .oc-nav-ic { letter-spacing: 8px; }
 /* Mobile: the pitch card is hidden, so the CTA rides along at the bottom. */
 .oc { padding-bottom: 96px; }
-.oc-sticky { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 20px; background: rgba(35,32,27,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; box-shadow: 0 18px 40px -16px rgba(0,0,0,.6); }
+.oc-sticky { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 20px; background: rgba(35,32,27,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; box-shadow: 0 18px 40px -16px rgba(0,0,0,.6); }
 .oc-sticky > div { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.3; }
 .oc-sticky > div span { font-size: 12px; opacity: .75; }
-.oc-sticky button { flex-shrink: 0; border: 0; border-radius: 14px; background: #6d4ae0; color: #fff; font: inherit; font-weight: 600; font-size: 14.5px; padding: 12px 14px; cursor: pointer; }
+.oc-sticky button { flex-shrink: 0; border: 0; border-radius: 999px; background: #fcf9f4; color: #281e21; font: inherit; font-weight: 600; font-size: 14.5px; padding: 12px 14px; cursor: pointer; }
 
 /* Lock-screen pieces, used on every screen size. */
 .oc-island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 112px; height: 32px; background: #000; border-radius: 20px; z-index: 10; }
@@ -93,11 +110,8 @@
 .oc-stack { position: absolute; left: 10px; right: 10px; bottom: 40px; display: grid; gap: 7px; }
 .oc-more { text-align: center; font-size: 12.5px; opacity: .85; margin-bottom: 4px; }
 
-/* Phones: the lock-screen phone sits between the banner and the email (it was a bare list). */
 @media (max-width: 1039px) {
-  .oc-notifs-m { display: none !important; }
   .oc-phones { display: flex; flex-direction: column; }
-  .oc-out-m { order: -1; }
   .oc-lock { display: block; position: relative; width: min(300px, 82vw); aspect-ratio: 300 / 630; margin: 0 auto 22px; border-radius: 46px; background: #1b1b1d; padding: 9px; box-shadow: 0 0 0 2px #3a3a3d inset, 0 40px 70px -30px rgba(20,15,10,.55); }
   .oc-lock .oc-screen { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; }
   .oc-lock .oc-island { top: 9px; width: 88px; height: 26px; }
@@ -113,18 +127,6 @@
 @media (min-width: 1040px) {
   .oc-sticky { display: none; }
   .oc { padding-bottom: 0; }
-  .oc-back { top: 24px; left: 32px; }
-  .oc-grid { max-width: 1300px; min-height: 790px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) 730px; gap: 24px; align-items: center; }
-  .oc-pitch { display: block; background: rgba(255,253,249,.74); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.6); border-radius: 28px; padding: 36px 38px; }
-  .oc-pill { display: inline-flex; align-items: center; gap: 10px; background: #fffdf9; border: 1px solid rgba(35,32,27,.08); border-radius: 999px; padding: 8px 15px; font-size: 13.5px; font-weight: 500; }
-  .oc-pitch h1 { font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: clamp(44px, 4.2vw, 60px); line-height: 1.02; letter-spacing: -.02em; margin: 22px 0 18px; }
-  .oc-pitch h1 em { color: #5536c4; }
-  .oc-lede { font-size: 18px; line-height: 1.55; color: #3d3932; max-width: 440px; margin: 0; }
-  .oc-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; background: #23201b; color: #fff; font: inherit; font-weight: 600; font-size: 16px; padding: 15px 26px; border: 0; border-radius: 999px; cursor: pointer; }
-  .oc-small { font-size: 13.5px; color: #4e4a41; margin-top: 12px; }
-  .oc-waiting { font-size: 14px; color: #4e4a41; margin: 20px 0 0; }
-  .oc-waiting b { color: #23201b; }
-  .oc-notifs-m, .oc-out-m { display: none; }
   .oc-phones { position: relative; height: 790px; transform-origin: center; }
   .oc-phone { width: 372px; height: 790px; border-radius: 58px; background: #1b1b1d; padding: 11px; box-shadow: 0 0 0 2px #3a3a3d inset, 0 50px 90px -30px rgba(20,15,10,.55); }
   .oc-phone .oc-screen { position: relative; width: 100%; height: 100%; border-radius: 47px; overflow: hidden; }
@@ -158,16 +160,13 @@
 @keyframes oc-live-blink { 50% { opacity: .35; } }
 .oc-live-line { margin: 8px 0 0; font-size: 13px; color: #3d3932; }
 .oc-live-line b { color: #1d1a16; }
-.oc-live-desk { display: none; margin-top: 16px; }
-.oc-live-m { margin: 18px auto 0; max-width: 420px; padding: 0 2px; text-align: center; }
-@media (min-width: 1040px) { .oc-live-desk { display: block; } .oc-live-m { display: none; } .oc-pitch { padding: 30px 34px; } .oc-pitch h1 { margin: 18px 0 14px; } }
 @media (max-width: 1039px) { .oc-live-row > div { padding: 9px 8px; } .oc-live-row b { font-size: 19px; } .oc-live-row > div > span:last-child { font-size: 11px; } }
 
 .oc .oc-live-row b { font-size: clamp(13px, 21cqw, 24px); }
-.oc-roles { max-width: 1300px; margin: 24px auto 0; padding: 30px clamp(16px, 3vw, 40px) 12px; background: #fcf9f4f5; border-radius: 28px 28px 0 0; }
+.oc-roles { max-width: 1300px; margin: 24px auto 0; padding: 30px clamp(16px, 3vw, 40px) 12px; background: white; border-radius: 28px 28px 0 0; }
 .oc-roles-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .oc-roles-head h2 { font: 500 clamp(32px, 4vw, 48px)/1.05 var(--serif); letter-spacing: -.03em; }
-.oc-roles-head em { color: #5536c4; }
+
 .oc-roles-head p { margin: 9px 0 0; line-height: 1.45; font-size: 15px; }
 .oc-controls { display: flex; gap: 6px; }
 .oc-controls button { display: grid; place-items: center; width: 44px; height: 44px; background: white; color: #23201b; border: 1px solid #ded8d1; border-radius: 50%; cursor: pointer; }
