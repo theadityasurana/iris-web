@@ -115,6 +115,31 @@ if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
   hero.insertAdjacentHTML('beforeend',plane)
   get('.ctas-row').insertAdjacentHTML('beforeend','<div class="papers" aria-hidden="true"><b>✓</b><b>CV</b></div>')
   get('#love .sec-head').insertAdjacentHTML('afterbegin','<div class="mail" aria-hidden="true"><div><img src="/logo.webp" alt=""></div></div>')
+  // Keep the action and street together on phones. Restore the original
+  // nodes on wider screens so counters and notifications keep their state.
+  const compact = matchMedia('(max-width: 800px)')
+  const backers = get('.backers')
+  const grid = get('.hero-grid')
+  const proof = get('.hero-proof')
+  const note = get('.estimated')
+  const rating = get('.rated')
+  const intro = document.createElement('div')
+  intro.className = 'street-intro'
+  function layoutHero() {
+    if (compact.matches) {
+      hero.prepend(intro)
+      intro.append(rating, grid, scene, get('.plane'))
+      hero.append(proof, stats, note, phones, backers)
+    } else if (intro.isConnected) {
+      hero.prepend(scene, backers, grid, get('.plane'))
+      backers.append(rating)
+      grid.append(phones)
+      get('.hero-copy').append(proof, stats, note)
+      intro.remove()
+    }
+  }
+  layoutHero()
+  compact.addEventListener('change', layoutHero)
   const reveals = new IntersectionObserver(entries=>{
     entries.forEach(({target,isIntersecting})=>{
       if(!isIntersecting) return
