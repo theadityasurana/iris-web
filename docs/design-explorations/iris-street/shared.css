@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Libertinus+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+:root{--serif:'Libertinus Serif',Georgia,serif;--sans:Geist,Arial,sans-serif}
+.sf-stage .sf-word b{color:transparent;background:radial-gradient(ellipse at var(--light,50%) 0%,#f7eeff,#9e75ef 38%,#503578 85%);background-clip:text;-webkit-background-clip:text}
+.sf-stage .sf-charm{filter:drop-shadow(0 0 26px #965affaa);animation:none;touch-action:none;cursor:grab;z-index:2}
+.sf-stage .sf-string{transform-origin:top}
+.sf-stage .sf-charm img{pointer-events:none}
+.sf-cols nav a:has(img){display:inline-flex;align-items:center;gap:9px}
+.tool-icon{display:block;object-fit:contain;background:white;width:28px;height:28px;border-radius:6px}
+@media(prefers-reduced-motion:no-preference){
+.tool-icon{transition:transform .32s cubic-bezier(.2,.95,.3,1.5)}
+a:is(:hover,:focus-visible) .tool-icon{transform:translateY(-3px) rotate(-5deg) scale(1.14)}
+.sf-cols nav{transition:opacity .26s ease-out}
+.sf-cols:has(nav:hover) nav:not(:hover){opacity:.5}
+}
+@media(max-width:700px){.sf-cols nav:has([aria-expanded=false]) a{display:none}}
+.sf .sf-cols{display:block;padding:0 24px}
+.sf-cols nav{display:flex;position:relative;align-items:center;flex-wrap:wrap;gap:6px 29px;padding:24px 0 24px 28%;border-top:1px solid #ffffff20;min-height:82px}
+.sf-cols nav:last-child{border-bottom:1px solid #ffffff20}
+.sf-cols nav h3{position:absolute;left:0;top:25px;font:25px var(--serif);color:#dbd4d6;text-transform:none;letter-spacing:-.02em}
+.sf-cols nav a{color:#b0aab3;margin:0!important}
+.sf-cols nav:hover h3,.sf-cols nav a:hover{color:#ffffff}
+@media(max-width:900px){
+.sf-cols nav{padding:20px 0;gap:6px 20px}
+.sf-cols nav h3{position:static;width:100%;margin:0}
+}
+@media(max-width:700px){
+  .sf-cols nav{min-height:0;padding:0}
+  .sf-cols nav button{background:transparent;color:white;display:flex;justify-content:space-between;align-items:center;font:inherit;width:100%;border:0;padding:16px 0;cursor:pointer}
+  .sf-cols nav button:after{content:'+'}
+  .sf-cols nav button[aria-expanded=true]:after{content:'−'}
+  .sf-cols nav:has([aria-expanded=false]) a{display:none}
+  .sf-cols nav:has([aria-expanded=true]){padding-bottom:14px}
+  .sf-cols:has(nav:hover) nav.arrived:not(:hover){opacity:1}
+}

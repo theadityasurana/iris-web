@@ -1,0 +1,30 @@
+:root{--accent:#171717;--bg:white;--ink:#241e1c;--ink-2:#605755;--line:#e7e1db;--sunken:#f6f5f3}
+body{background:white;color:var(--ink);font-family:var(--sans)}
+body :is(h1,h2,h3,.brand,.nav-brand,.sf-word,.sf-ask h2){font-family:var(--serif);font-weight:400;letter-spacing:-.04em;text-wrap:balance}
+body :is(h1,.big,.blog-head h1,.post h1,.hx h1){font-size:clamp(38px,5vw,68px);line-height:1.04}
+body .nav{background:white;border-bottom:1px solid var(--line);box-shadow:none}
+.nav :is(.brand,.nav-brand){font:400 30px var(--serif)}
+body .pill:not(.light),body .cat-nav .on{color:white;background:#171717;border-radius:40px;box-shadow:none}
+body .blog-head{padding:64px 20px 120px;position:relative;isolation:isolate;text-align:center}
+.blog-head:after,.sf-ask:before{content:'';display:block;background:white url(/street.webp) center bottom/100% auto no-repeat}
+.blog-head:after{position:absolute;inset:auto 0 0;height:110px;z-index:-1}
+body .post{max-width:810px}
+body .prose{font:400 clamp(17px,1.4vw,19px)/1.75 var(--sans);color:#39312f}
+body .prose h2{font:400 clamp(29px,3vw,40px)/1.15 var(--serif)}
+body .post-cover,body .card,body .tldr,body .author-box{border-radius:18px;overflow:hidden}
+body .card,body .tldr,body .author-box{background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px #27180809}
+body .card h3{font-size:26px;line-height:1.1}
+body .sf-ask{background:white;color:var(--ink);padding:0 0 64px;margin-top:70px}
+.sf-ask:before{height:clamp(90px,16vw,245px);margin-bottom:60px}
+body .sf-ask-chips a{background:#f5f5f5}
+body .sf{background:#111;color:white;font-family:var(--sans)}
+.sf:before{display:none}
+.blog-head p{margin-inline:auto}
+body .hx:before{background:white}
+body .hx{padding-bottom:clamp(95px,14vw,215px);background:white url(/street.webp) center bottom/100% auto no-repeat}
+body .hx-grid{background:white}
+body .picks div.us,body .rank li.top{background:white;box-shadow:inset 0 0 0 1.5px #151515}
+body .end{background:#111;color:white}
+body .end .pill{background:white;color:#111}
+body .sf-ask{padding-inline:20px}
+@media(max-width:700px){body .blog-head{padding-bottom:80px}.blog-head:after{height:68px}}
