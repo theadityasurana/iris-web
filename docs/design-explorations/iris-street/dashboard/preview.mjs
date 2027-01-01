@@ -19,14 +19,6 @@ const server = await createServer({
   plugins:[{
     name:'local-dashboard', enforce:'pre',
     resolveId(id){ if(fixtures.has(id.replace(process.cwd()+'/src/', '@web/').replace(process.cwd()+'/shared/', '@/'))) return dir+'sample.jsx' },
-    // Prototype the mobile disclosure without changing the shipped React page.
-    transform(code,id){
-      if(!id.endsWith('/browse/BrowseJobs.tsx')) return
-      return 'import {Filters} from "'+path+'Filters.jsx"\n'+code.replace(
-        '<div className="bj-filters">',
-        '<Filters count={GROUPS.filter(g=>params.has(g.key)).length}><div className="bj-filters">'
-      ).replace('</header>', '</Filters></header>')
-    },
     configureServer(server){
       server.middlewares.use((req,res,next)=>{
         if(req.url==='/') req.url=path+'index.html'

@@ -670,3 +670,38 @@ body:not(.mode-job) .hero-phones .np-phone .np-screen{border-radius:6.8cqw}
   body .hero-first .street-intro .hero-copy .actions-col{margin-top:30px}
   .street-intro .plane{top:1%}
 }
+
+.mobile-menu{display:none}
+.nav .nav-right .nav-links,.hero-first .benefits a{display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:900px){
+  body .nav{gap:4px;padding:10px 4px}
+  .nav .nav-right{margin-left:auto;gap:8px}
+  .nav .nav-right .nav-links{min-height:44px;min-width:44px;justify-content:center}
+  .nav .mobile-menu{display:grid;order:3;place-content:center;width:44px;height:44px;flex:none;gap:5px;border:none;background:none;color:var(--ink)}
+  .mobile-menu:before,.mobile-menu:after{content:'';width:20px;height:2px;background:currentColor}
+  .mobile-menu[aria-expanded=true]:before{transform:translateY(3.5px) rotate(45deg)}
+  .mobile-menu[aria-expanded=true]:after{transform:translateY(-3.5px) rotate(-45deg)}
+  .nav .middle.open{display:grid;gap:0;inset:100% 0 auto;transform:none;padding:6px 18px;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 24px #3722171c}
+  .middle a{display:flex;align-items:center;min-height:46px}
+  .middle a+a{border-top:1px solid var(--line)}
+  .hero-art .replay:before{content:'';position:absolute;inset:-8px}
+  .street-intro{min-height:calc(100svh - 64px)}
+  body .hero-first .street-intro .benefits{margin-top:10px}
+  #how .stepper button{height:44px;line-height:normal}
+}
+@media(max-width:370px){
+  .nav #nav-cta{padding-inline:12px}
+  .nav .nav-brand{gap:4px}
+}
+/* Let the selected panel determine the track height. Adjacent panels still
+   paint during a swipe, without leaving space below the shorter panels. */
+@media(max-width:899px){
+  #bentos{overflow-y:hidden}
+  #howx:has([data-step="0"].on) [data-panel]:not([data-panel="0"]),
+  #howx:has([data-step="1"].on) [data-panel]:not([data-panel="1"]),
+  #howx:has([data-step="2"].on) [data-panel]:not([data-panel="2"]),
+  #howx:has([data-step="3"].on) [data-panel]:not([data-panel="3"]){
+    contain:size;
+    contain-intrinsic-height:1px;
+  }
+}

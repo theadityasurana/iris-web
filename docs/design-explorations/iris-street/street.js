@@ -20,6 +20,36 @@ if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
   get('.nav-brand').after(Object.assign(document.createElement('div'), {className:'middle'}))
   get('.middle').innerHTML = '<a href="#how">How it works</a><a href="/jobs/">Jobs</a><a href="#love">Love ❤️</a><a href="/blog/">Blog</a>'
   get('.nav-right').querySelectorAll('.nav-links').forEach(a => {if(a.textContent !== 'Sign in') a.remove()})
+  // Reuse the desktop links in a disclosure when the navigation collapses.
+  const nav = get('.nav')
+  const links = get('.middle')
+  links.id = 'site-links'
+  const menu = document.createElement('button')
+  menu.type = 'button'
+  menu.className = 'mobile-menu'
+  menu.setAttribute('aria-controls', links.id)
+  menu.setAttribute('aria-label', 'Navigation menu')
+  function toggleMenu(open) {
+    menu.setAttribute('aria-expanded', String(open))
+    links.classList.toggle('open', open)
+  }
+  toggleMenu(false)
+  links.before(menu)
+  menu.onclick = () => toggleMenu(!links.classList.contains('open'))
+  links.addEventListener('click', () => toggleMenu(false))
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) toggleMenu(false)
+  })
+  nav.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && links.classList.contains('open')) {
+      toggleMenu(false)
+      menu.focus()
+    }
+  })
+  nav.addEventListener('focusout', event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) toggleMenu(false)
+  })
+  matchMedia('(max-width:900px)').addEventListener('change', () => toggleMenu(false))
   const counter=get('.live-inline')
   get('#page-bio').replaceChildren('Iris watches an estimated ',counter,' company career pages, tailors your résumé, and applies as soon as a matching job opens.')
   stats.setAttribute('aria-label','Estimated Iris activity')

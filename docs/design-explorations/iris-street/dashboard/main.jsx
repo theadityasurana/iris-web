@@ -10,7 +10,8 @@ import '@web/styles/onboarding.css'
 import '@web/styles/pages.css'
 import '@web/styles/premium.css'
 import '@web/styles/sky.css'
-import '@web/styles/earn.css'
+import '@web/styles/earn.css';
+import '@web/styles/street.css'
 import './dashboard.css'
 
 const client = new QueryClient()

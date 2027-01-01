@@ -8,7 +8,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Lock, MapPin, RotateCcw, Search, WifiOff, X } from 'lucide-react';
+import { ArrowRight, Lock, MapPin, RotateCcw, Search, SlidersHorizontal, WifiOff, X } from 'lucide-react';
 import { CompanyLogo, Empty } from '@web/ui/bits';
 import { useAuth } from '@web/auth/AuthProvider';
 import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
@@ -151,6 +151,8 @@ export default function BrowseJobs() {
   const [draftQ, setDraftQ] = useState(params.get('q') ?? '');
   const [draftLoc, setDraftLoc] = useState(params.get('loc') ?? '');
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = GROUPS.filter(g => params.has(g.key)).length;
   const filterKeys = ['q', 'loc', ...GROUPS.map(g => g.key as string)];
   const qs = new URLSearchParams([...params].filter(([k]) => filterKeys.includes(k))).toString();
 
@@ -292,7 +294,11 @@ export default function BrowseJobs() {
           <div className="bj-field bj-loc"><MapPin size={17} /><input value={draftLoc} onChange={e => setDraftLoc(e.target.value)} maxLength={40} placeholder="City or country" aria-label="City or country" /></div>
           <button className="btn lg" type="submit">Search</button>
         </form>
-        <div className="bj-filters">
+        <button type="button" className="bj-filter-toggle" aria-controls="browse-filters"
+          aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>
+          <SlidersHorizontal size={15} />{filtersOpen ? 'Hide filters' : 'Filters'}{filterCount > 0 && ` (${filterCount})`}
+        </button>
+        <div id="browse-filters" className={`bj-filters${filtersOpen ? ' expanded' : ''}`}>
           {GROUPS.map(g => (
             <div key={g.key} role="group" aria-label={g.label} className="bj-group">
               {g.options.map(([value, label]) => {

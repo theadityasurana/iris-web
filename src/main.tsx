@@ -15,6 +15,7 @@ import '@web/styles/pages.css';
 import '@web/styles/premium.css';
 import '@web/styles/sky.css';
 import '@web/styles/earn.css';
+import '@web/styles/street.css';
 
 // Apply the saved theme before first paint. "System" is the absence of a saved value.
 // Light by default for everyone (the device's dark mode is ignored); dark only if chosen in Settings.
