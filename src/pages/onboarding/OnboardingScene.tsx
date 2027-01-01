@@ -11,7 +11,8 @@ const signs = {
   LinkedIn: 71, Uber: 130, Stripe: 122, Replit: 104, Perplexity: 93, Supabase: 124,
 } as const;
 type Company = keyof typeof signs;
-type Scene = 'street' | 'campus' | 'board' | 'mail' | 'desk';
+const details = ['target', 'globe', 'picnic', 'files', 'safe', 'typewriter', 'friends', 'telescope'] as const;
+type Scene = typeof details[number] | 'street' | 'campus' | 'board' | 'mail' | 'desk';
 
 // Use stored step numbers so skipping a referral never changes the closing scene.
 export const scenes: Record<number, { art: Scene; companies: Company[]; right?: boolean }> = {
@@ -20,14 +21,14 @@ export const scenes: Record<number, { art: Scene; companies: Company[]; right?: 
   3: { art: 'mail', companies: ['LinkedIn', 'OpenAI', 'Stripe'], right: true },
   4: { art: 'campus', companies: ['NVIDIA', 'Google', 'OpenAI'], right: true },
   5: { art: 'board', companies: ['Google', 'OpenAI', 'NVIDIA'] },
-  6: { art: 'street', companies: ['Google', 'Uber', 'OpenAI', 'Figma', 'Perplexity', 'NVIDIA', 'LinkedIn'] },
-  7: { art: 'campus', companies: ['LinkedIn', 'Stripe', 'Uber'], right: true },
-  8: { art: 'desk', companies: ['OpenAI', 'Replit', 'Linear'], right: true },
-  9: { art: 'board', companies: ['Figma', 'Notion', 'Stripe'] },
-  10: { art: 'street', companies: ['NVIDIA', 'Replit', 'Linear', 'Uber', 'Google', 'Supabase', 'OpenAI'] },
-  11: { art: 'desk', companies: ['NVIDIA', 'Google', 'OpenAI'], right: true },
-  12: { art: 'mail', companies: ['Figma', 'Google', 'LinkedIn'], right: true },
-  13: { art: 'campus', companies: ['OpenAI', 'NVIDIA', 'Google'] },
+  6: { art: 'target', companies: ['Google', 'Uber', 'OpenAI'] },
+  7: { art: 'globe', companies: ['LinkedIn', 'Stripe', 'Uber'], right: true },
+  8: { art: 'picnic', companies: ['OpenAI', 'Replit', 'Linear'], right: true },
+  9: { art: 'files', companies: ['Figma', 'Notion', 'Stripe'] },
+  10: { art: 'safe', companies: ['NVIDIA', 'Replit', 'Linear'] },
+  11: { art: 'typewriter', companies: ['NVIDIA', 'Google', 'OpenAI'], right: true },
+  12: { art: 'friends', companies: ['Figma', 'Google', 'LinkedIn'], right: true },
+  13: { art: 'telescope', companies: ['OpenAI', 'NVIDIA', 'Google'] },
 };
 
 function CompanySign({ name, delay }: { name: Company; delay: number }) {
@@ -42,12 +43,18 @@ function CompanySign({ name, delay }: { name: Company; delay: number }) {
 export function OnboardingScene({ step }: { step: number }) {
   const { art, companies } = scenes[step];
   if (art !== 'street') {
+    const detail = details.some(name => name === art);
     return (
-      <div className={`ob-illustration ob-${art}`} aria-hidden="true">
+      <div className={`ob-illustration ob-${art}${detail ? ' ob-detail' : ''}`} aria-hidden="true">
         {companies.map((name, i) => <CompanySign key={name} name={name} delay={280 + i * 140} />)}
       </div>
     );
   }
+  return <CompanyStreet />;
+}
+
+export function CompanyStreet() {
+  const { companies } = scenes[1];
   return (
     <>
       <svg className="ob-plane" viewBox="0 0 172 100" aria-hidden="true">

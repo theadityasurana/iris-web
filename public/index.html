@@ -153,14 +153,24 @@
     .surface .go { margin-top: auto; padding-top: 12px; font-weight: 500; font-size: .92rem; }
     .soon { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; color: var(--accent); background: #efeafc; }
 
-    .band { position: relative; overflow: hidden; margin-top: 88px; padding: 56px 24px; border-radius: 30px; color: #fdf9f0; text-align: center; background: #2c2318; box-shadow: var(--shadow-lg); }
-    .band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; opacity: .86; }
-    .band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(35,26,14,.3), rgba(35,26,14,.72)); }
-    .band > div { position: relative; z-index: 1; }
-    .band .overline { color: #f3ead6; }
-    .band h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 5.4vw, 4rem); line-height: 1.05; letter-spacing: -.018em; margin-top: 10px; }
-    .band p { margin: 12px auto 0; max-width: 48ch; opacity: .92; }
-    .band .pill { margin-top: 22px; height: 52px; padding: 0 26px; font-size: 1rem; background: #fdf9f0; color: #23201b; }
+    .story-art i { position: absolute; top: 39%; left: 34%; width: 11%; aspect-ratio: 1; translate: -50% -50%; border-radius: 22%; background: white url(/media/logos.webp) 53.33333% 62.5% / 1600% 900% no-repeat; box-shadow: 0 0 0 1px #281e21, 0 2px #281e21; }
+    .story-art i:nth-child(2) { left: 53%; background-position: 73.33333% 62.5%; }
+    .story-art i:nth-child(3) { left: 72%; background-position: 86.66667% 25%; }
+    .story-mail i:first-child { left: 44%; top: 38%; rotate: -15deg; background-position: 46.66667% 50%; }
+    .story-mail i:nth-child(2) { left: 56%; top: 27%; rotate: 12deg; }
+    .story-mail i:nth-child(3) { left: 70%; top: 17%; rotate: 8deg; }
+    .story-art { position: relative; display: block; aspect-ratio: 1; background: url('/media/landing/scenes.webp') no-repeat; background-size: 200% 200%; mix-blend-mode: multiply; }
+    .story-mail { width: clamp(110px, 14vw, 175px); background-position: 0 100%; margin: 0 0 16px; }
+    .story-board { width: min(100%, 300px); background-position: 100% 0; justify-self: center; }
+    .role-band { display: grid; grid-template-columns: 40% 1fr; align-items: center; margin-top: 88px; gap: 24px; padding: 30px 6%; border-radius: 30px; background: #fcf9f4; box-shadow: inset 0 0 0 1px var(--line); }
+    @media (max-width: 680px) {
+      .role-band { grid-template-columns: 1fr; text-align: center; }
+      .role-band p { margin-inline: auto; }
+      .story-board { width: 180px; }
+    }
+    .role-band h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 5.4vw, 4rem); line-height: 1.05; letter-spacing: -.018em; margin-top: 10px; }
+    .role-band p { margin: 12px 0 0; max-width: 48ch; opacity: .92; }
+    .role-band .pill { margin-top: 22px; height: 52px; padding: 0 26px; font-size: 1rem; background: #281e21; color: white; }
 
     .stats { text-align: center; }
     .stat-grid { margin-top: 36px; display: grid; grid-template-columns: 1fr; gap: 30px; }
@@ -241,7 +251,7 @@
     .stages-tabs button + button::before { content: none; }
 
     /* Always in the loop */
-    .loop { display: grid; gap: 24px; overflow: hidden; padding: clamp(24px, 5vw, 56px); border-radius: 30px; background: linear-gradient(115deg, rgba(255,255,255,.96) 34%, rgba(255,255,255,.25)), url(/media/landing/hero.webp) 100% 80% / cover no-repeat; box-shadow: inset 0 0 0 1px var(--line); }
+    .loop { display: grid; gap: 24px; overflow: hidden; padding: clamp(24px, 5vw, 56px); border-radius: 30px; background: #fcf9f4; box-shadow: inset 0 0 0 1px var(--line); }
     .loop-copy { align-self: center; }
     .phone { width: 100%; max-width: 300px; justify-self: center; padding: 14px 12px 22px; border-radius: 36px; background: #ffffff; box-shadow: 0 0 0 7px #23201b, var(--shadow-lg); }
     .phone-time { text-align: center; font-family: var(--serif); font-size: 2.3rem; line-height: 1.1; margin: 8px 0 14px; }
@@ -613,7 +623,7 @@
       .slide-cap b { font-size: 1.32rem; }
       .loop { padding: 22px 18px; }
       .band-dark { margin-top: 64px; padding: 56px 0; }
-      .band { margin-top: 64px; padding: 44px 18px; }
+      .role-band { margin-top: 64px; padding: 44px 18px; }
       .wordmarks { margin-top: 32px; padding-top: 24px; gap: 8px; }
       .wordmarks span { height: 42px; font-size: .9rem; }
       .faq { padding: 2px 16px; }
@@ -988,6 +998,7 @@
       <section class="sec wrap">
         <div class="loop">
           <div class="loop-copy">
+            <span class="story-art story-mail" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="overline">After you apply</div>
             <h2 class="title">You’re always <em>in the loop.</em></h2>
             <p class="lede">Every confirmation, recruiter reply and interview invite lands in one place, on the right application. Nothing gets lost in your inbox.</p>
@@ -1015,8 +1026,8 @@
       </section>
 
       <section class="wrap">
-        <div class="band">
-          <img src="/media/onboarding/preferences.webp" alt="Autumn hills under a clear sky" loading="lazy" width="880" height="1100">
+        <div class="role-band">
+          <span class="story-art story-board" aria-hidden="true"><i></i><i></i><i></i></span>
           <div>
             <div class="overline">Open roles</div>
             <h2>See what’s live today.</h2>
