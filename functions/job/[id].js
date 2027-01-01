@@ -2,6 +2,7 @@
  * Shared job links: the same page as always, but link previews show this job.
  * Anything going wrong falls back to the normal page, so links never break.
  */
+import { HERO_URL } from '../_lib/share-image.js';
 import { withPreview } from '../_lib/preview-page.js';
 
 const SUPABASE_URL = 'https://widujxpahzlpegzjjpqp.supabase.co';
@@ -9,14 +10,14 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 const text = v => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-export function previewFor(job, origin, id) {
+export function previewFor(job) {
   const title = `${text(job.title)} at ${text(job.company_name)}`;
   const facts = [job.location, job.type].map(text).filter(Boolean).join(' · ');
   const about = text(job.description).slice(0, 110);
   return {
     title,
     description: [facts, about].filter(Boolean).join('. ').slice(0, 190) || 'See the role and apply.',
-    image: `${origin}/og/job/${encodeURIComponent(id)}.jpg?iv=3`,
+    image: HERO_URL,
   };
 }
 
@@ -29,7 +30,7 @@ export async function onRequestGet({ request, env, params }) {
     });
     const [job] = res.ok ? await res.json() : [];
     if (!job) return page;
-    const p = previewFor(job, new URL(request.url).origin, id);
+    const p = previewFor(job);
     return withPreview(page, p, request.url);
   } catch (e) {
     console.error('job preview failed', e);

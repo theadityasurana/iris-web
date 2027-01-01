@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CITIES, jobsUrl, listRows, oneEach, pageNumber, previewImage, renderHub, renderList, tally } from '../../functions/_lib/city-jobs.js';
+import { CITIES, jobsUrl, listRows, oneEach, pageNumber, renderHub, renderList, tally } from '../../functions/_lib/city-jobs.js';
 import { FIELDS, fieldOf } from '../../functions/_lib/city-categories.js';
 
 const row = (over = {}) => ({
@@ -107,7 +107,10 @@ test('page numbers are clamped, and one company cannot fill the hub', () => {
   assert.equal(oneEach([row(), row(), row({ company_name: 'Acme' })], 9).length, 2);
 });
 
-test('each city has its own share image', () => {
-  assert.ok(previewImage('pune').endsWith('/media/city/pune.jpg?v=2'));
-  assert.ok(renderHub('mumbai', null, []).includes('property="og:image" content="https://irisjobs.live/media/city/mumbai.jpg'));
+test('city hubs and field listings use the shared hero for social previews', () => {
+  for (const html of [renderHub('mumbai', null, []), renderList('pune', 'all', [], 1)]) {
+    for (const tag of ['og:image', 'twitter:image']) {
+      assert.ok(html.includes(`"${tag}" content="https://irisjobs.live/media/iris-hero.jpg?iv=`));
+    }
+  }
 });

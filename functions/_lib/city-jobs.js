@@ -5,6 +5,7 @@
  * finished page is edge-cached, the totals are cached longer, and every query filters on the
  * indexed loc_cities / loc_countries columns. Read-only.
  */
+import { HERO_VERSION, shareImageTags } from './share-image.js';
 import { atsOf } from '../api/jobs.js';
 import { cityArt } from './city-art.js';
 import { FIELDS, fieldOf } from './city-categories.js';
@@ -105,8 +106,6 @@ async function loadStats(slug) {
   return tally(rows);
 }
 
-export const previewImage = slug => `https://irisjobs.live/media/city/${slug}.jpg?v=2`;
-
 /** Newest jobs, at most one per company, so one employer cannot fill the hub. */
 export function oneEach(rows, max) {
   const seen = new Set();
@@ -191,7 +190,7 @@ footer p{margin-bottom:10px}
 
 const APPLY = '<a class="pill" href="/app/sign-up">Get an AI to apply for you</a>';
 
-function shell(canonicalPath, title, description, body, image) {
+function shell(canonicalPath, title, description, body) {
   const canonical = `https://irisjobs.live${canonicalPath}`;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -208,11 +207,7 @@ function shell(canonicalPath, title, description, body, image) {
 <meta property="og:site_name" content="Iris">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${image}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:image" content="${image}">
-<meta name="twitter:card" content="summary_large_image">
+${shareImageTags}
 <link rel="icon" type="image/png" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -263,7 +258,7 @@ ${top}
 <h2>Just added</h2>
 ${latest.length ? `<ul class="grid jobs">${latest.map(jobItem).join('\n')}</ul>` : '<p class="empty">No open jobs here right now.</p>'}`;
   const description = `${total ? `${total}open jobs` : 'Open jobs'} in ${city.name} from company career pages, sorted by field. Pick one and let Iris apply for you.`;
-  return shell(`/${slug}/`, `Jobs in ${city.name} | Iris`, description, body, previewImage(slug));
+  return shell(`/${slug}/`, `Jobs in ${city.name} | Iris`, description, body);
 }
 
 export function renderList(slug, field, rows, page) {
@@ -280,7 +275,7 @@ export function renderList(slug, field, rows, page) {
 ${jobs.length ? `<ul class="grid jobs">${jobs.map(jobItem).join('\n')}</ul>` : '<p class="empty">No open jobs here right now.</p>'}
 <div class="pager">${page > 1 ? `<a class="pill" href="${listPath(slug, field, page - 1)}">Newer jobs</a>` : ''}${hasNext ? `<a class="pill" href="${listPath(slug, field, page + 1)}">Older jobs</a>` : ''}</div>`;
   const paged = page > 1 ? `, page ${page}` : '';
-  return shell(listPath(slug, field, page), `${heading}${paged} | Iris`, `${heading}, newest first, from company career pages. Pick one and let Iris apply for you.`, body, previewImage(slug));
+  return shell(listPath(slug, field, page), `${heading}${paged} | Iris`, `${heading}, newest first, from company career pages. Pick one and let Iris apply for you.`, body);
 }
 
 const respond = (body, status, cacheControl, type = 'text/html; charset=utf-8') => new Response(body, {
@@ -289,7 +284,9 @@ const respond = (body, status, cacheControl, type = 'text/html; charset=utf-8') 
 
 /** Returns the edge-cached response for `path`, or builds and caches it. */
 async function cached(path, ttl, waitUntil, build, type) {
-  const key = new Request(`https://irisjobs.live${path}`);
+  const url = new URL(path, 'https://irisjobs.live');
+  if (!type) url.searchParams.set('iv', HERO_VERSION);
+  const key = new Request(url);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const hit = await cache?.match(key);
   if (hit) return hit;

@@ -87,11 +87,10 @@ test('top companies: prefers a core role and tidies the name', () => {
 
 test('job link previews use the job, and strip markup', async () => {
   const { previewFor } = await import('../../functions/job/[id].js');
-  const p = previewFor({ title: 'Engineer', company_name: 'Stripe', location: 'Pune', type: 'Full-time', description: '<p>Build <b>things</b>.</p>' }, 'https://irisjobs.live', 'a b');
+  const p = previewFor({ title: 'Engineer', company_name: 'Stripe', location: 'Pune', type: 'Full-time', description: '<p>Build <b>things</b>.</p>' });
   assert.equal(p.title, 'Engineer at Stripe');
   assert.equal(p.description, 'Pune · Full-time. Build things .');
-  // ?iv=N versions the image so a redesign replaces previews WhatsApp/X cached (8864545).
-  assert.match(p.image, /^https:\/\/irisjobs\.live\/og\/job\/a%20b\.jpg(\?iv=\d+)?$/);
+  assert.match(p.image, /^https:\/\/irisjobs\.live\/media\/iris-hero\.jpg\?iv=\d+$/);
 });
 
 test('job image: handles long titles, accents, odd characters and missing logos', async () => {
@@ -106,7 +105,7 @@ test('job image: handles long titles, accents, odd characters and missing logos'
 test('job images are crawlable: same domain, a .jpg path, only a version query, outside /api/', async () => {
   const { readFileSync } = await import('node:fs');
   const { previewFor } = await import('../../functions/job/[id].js');
-  const image = new URL(previewFor({ title: 'A', company_name: 'B' }, 'https://irisjobs.live', 'job-1').image);
+  const image = new URL(previewFor({ title: 'A', company_name: 'B' }).image);
   assert.equal(image.host, 'irisjobs.live');
   assert.match(image.search, /^(\?iv=\d+)?$/);
   assert.ok(image.pathname.endsWith('.jpg'));
@@ -117,14 +116,16 @@ test('job images are crawlable: same domain, a .jpg path, only a version query, 
 
 test('every page shares one preview image, including on X', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
-  const pages = ['public/index.html', 'public/404.html', 'app/index.html', 'public/jobs/index.html', 'public/love/index.html', 'public/about/index.html', 'public/mission/index.html', 'public/whatsapp/index.html', 'public/credits/index.html', 'public/tinder-for-jobs/index.html', 'public/blog/index.html',
-    ...readdirSync('public/blog', { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== 'authors').map(d => `public/blog/${d.name}/index.html`)];
+  const { applyShareImage, HERO_URL } = await import('../../functions/_lib/share-image.js');
+  const pages = ['pricing/index.html', 'app/index.html',
+    ...readdirSync('public', { recursive: true }).filter(file => file.endsWith('.html')).map(file => 'public/' + file)];
   for (const f of pages) {
-    const h = readFileSync(f, 'utf8');
+    const h = applyShareImage(readFileSync(f, 'utf8'));
     for (const re of [/property="og:image" content="([^"]+)"/, /name="twitter:image" content="([^"]+)"/]) {
       const m = h.match(re);
       assert.ok(m, `${f} is missing ${re}`);
-      assert.match(m[1], /^https:\/\/irisjobs\.live\/media\/iris-og\.jpg\?v=\d+$/, f);
+      assert.equal(m[1], HERO_URL, f);
+      assert.equal(h.match(new RegExp(re, 'g')).length, 1, f);
     }
     assert.match(h, /name="twitter:card" content="summary_large_image"/, f);
   }
@@ -139,13 +140,13 @@ test('referral previews: one per code, first name only, and safe with odd input'
   assert.equal(firstName({ full_name: 'Aditya Surana' }), 'Aditya');
   assert.equal(firstName({ first_name: 'Asha', full_name: 'Asha Rao' }), 'Asha');
   assert.equal(firstName(null), '');
-  const p = invitePreview('Asha', 'ASHA1234', 'https://irisjobs.live');
+  const p = invitePreview('Asha', 'ASHA1234');
   assert.equal(p.title, 'Asha invited you to Iris');
   assert.match(p.description, /ASHA1234/);
   const u = new URL(p.image);
-  assert.equal(u.pathname, '/og/invite/ASHA1234.jpg');
-  assert.equal(u.search, '');
-  assert.equal(invitePreview('', 'ASHA1234', 'https://x').title, 'A friend invited you to Iris');
+  assert.equal(u.pathname, '/media/iris-hero.jpg');
+  assert.ok(u.searchParams.has('iv'));
+  assert.equal(invitePreview('', 'ASHA1234').title, 'A friend invited you to Iris');
   for (const name of ['Asha', '', 'आदित्य', '<b>x</b>', 'A very very very very very very long name indeed']) assert.ok(inviteSvg(name, 'ASHA1234').endsWith('</svg>'), name);
   assert.ok(!inviteSvg('<b>x</b>', 'ASHA1234').includes('<b>'));
 });
@@ -168,17 +169,35 @@ test('shared search links: filters read as words, and plain /jobs/ is left alone
   assert.equal(searchWords({ level: 'entry', mode: 'remote', type: 'full' }), 'entry-level remote full-time');
   assert.equal(searchPreview(f('')), null);
   const u = 'https://x/jobs/?level=entry&q=Software+Engineer&loc=Bengaluru';
-  const p = searchPreview(normalize(u), new URL(u).searchParams, 'https://irisjobs.live');
+  const p = searchPreview(normalize(u), new URL(u).searchParams);
   assert.equal(p.title, 'Entry-level Software Engineer jobs in Bengaluru');
   const img = new URL(p.image);
   assert.equal(img.host, 'irisjobs.live');
   assert.ok(img.pathname.endsWith('.jpg'));
-  assert.equal(img.searchParams.get('level'), 'entry');
+  assert.equal(img.pathname, '/media/iris-hero.jpg');
+  assert.ok(img.searchParams.has('iv'));
   assert.equal(displayText('software engineer'), 'Software Engineer');
   assert.equal(displayText('iOS'), 'iOS');
   assert.equal(searchParams(normalize('https://x/?mode=<x>&q=pm'), new URLSearchParams('q=pm')).toString(), 'q=pm');
   const top = { title: 'Engineer', company_name: 'Stripe', location: 'Pune', type: 'Full-time' };
   for (const args of [{ count: 25, more: false, query: 'Software Engineer', place: 'Bengaluru' }, { count: 50, more: true, query: '', place: '' }, { count: 1, more: false, query: 'x '.repeat(90), place: 'y '.repeat(90) }]) {
     assert.ok(searchSvg({ ...args, filters: { level: 'entry' }, top, logo: null, company: {} }).endsWith('</svg>'));
+  }
+});
+
+test('previous job, invite and search image URLs return the shared hero asset directly', async () => {
+  const routes = [
+    await import('../../functions/og/job/[id].js'),
+    await import('../../functions/og/invite/[code].js'),
+    await import('../../functions/og/search/[name].js'),
+  ];
+  const env = { ASSETS: { fetch: request => request } };
+  for (const { onRequest } of routes) {
+    for (const method of ['GET', 'HEAD']) {
+      const request = new Request('https://irisjobs.live/og/old.jpg?iv=3', { method });
+      const asset = await onRequest({ request, env });
+      assert.equal(asset.url, 'https://irisjobs.live/media/iris-hero.jpg');
+      assert.equal(asset.method, method);
+    }
   }
 });
