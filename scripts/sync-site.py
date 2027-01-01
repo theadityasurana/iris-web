@@ -62,7 +62,6 @@ def wall():
       <section class="sec wrap tm" id="love" aria-label="What people say about Iris">
         <div class="sec-head"><div class="overline">Wall of love</div><h2 class="title">Don’t take <em>our</em> word for it.</h2></div>
         <div class="tm-wall">{items}<div class="tm-item"><figure class="tm-card tm-invite"><b>Landed an interview with Iris?</b><p>Post about it and tag @irisjobslive, and you’ll show up here.</p><a class="pill" href="https://x.com/intent/tweet?text=I%27m%20using%20%40irisjobslive%20to%20apply%20to%20jobs.%20Swipe%20right%2C%20AI%20applies.%20https%3A%2F%2Firisjobs.live" target="_blank" rel="noopener">Share on X</a></figure></div></div>
-        <p class="tm-more"><a href="/love/">See the whole wall →</a></p>
       </section>
       <!-- testimonials:end -->"""
 
@@ -87,8 +86,6 @@ TM_CSS = """
     .tm-invite b { font-family: var(--serif); font-weight: 500; font-size: 1.5rem; }
     .tm-invite p { color: var(--ink-2); font-size: .96rem; }
     .tm-invite .pill { margin-top: 14px; }
-    .tm-more { margin-top: 8px; text-align: center; }
-    .tm-more a { color: var(--accent); font-weight: 500; text-decoration: none; }
 """
 
 FOOTER_RE = re.compile(r'<footer class="sf">.*?</footer>', re.S)

@@ -24,6 +24,31 @@ for (const entry of readdirSync(PUBLIC)) {
   console.log('copied', entry, '->', dest);
 }
 
+// Only publish the street design's browser assets. The preview server and
+// experimental matching code stay outside the public build.
+const STREET = resolve(__dir, '../docs/design-explorations/iris-street');
+for (const name of ['street.css', 'pages.css', 'shared.css', 'street.js', 'shared.js',
+                    'street.webp', 'mercor.png', 'mail-art.png', 'comparison-art.png']) {
+  cpSync(resolve(STREET, name), resolve(DIST, name));
+}
+cpSync(resolve(STREET, 'iris-hero.jpg'), resolve(DIST, 'media/iris-hero.jpg'));
+
+function stylePage(html, home) {
+  const theme = home ? 'street' : 'pages';
+  const styles = `<link rel="stylesheet" href="/${theme}.css"><link rel="stylesheet" href="/shared.css">`;
+  const scripts = (home ? '<script src="/street.js"></script>' : '') + '<script src="/shared.js"></script>';
+  html = html.replaceAll('<a href="/#pricing">Pricing</a>', '')
+    .replace('</head>', styles + '</head>')
+    .replace('</body>', scripts + '</body>');
+  if (html.includes('iris-og.jpg')) {
+    const alt = 'Iris job search with interview notifications above an illustrated city street';
+    html = html.replace(/iris-og\.jpg(?:\?v=\d+)?/g, 'iris-hero.jpg?v=1')
+      .replace(/<meta (?:property="og:image:alt"|name="twitter:image:alt")[^>]*>/g, '')
+      .replace('</head>', `<meta property="og:image:alt" content="${alt}"><meta name="twitter:image:alt" content="${alt}"></head>`);
+  }
+  return html;
+}
+
 // Analytics and search-console tags come from build-time environment variables,
 // so nothing is added until the owner has real IDs.
 const GA = process.env.IRIS_GA_ID;
@@ -36,13 +61,16 @@ const tags = [
   BING && `<meta name="msvalidate.01" content="${BING}">`,
   GA && `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}');</script>`,
 ].filter(Boolean).join('');
-function inject(dir) {
+function inject(dir, marketing = true) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = resolve(dir, entry.name);
-    if (entry.isDirectory()) { if (entry.name !== 'assets' && entry.name !== 'media') inject(path); continue; }
-    if (entry.name.endsWith('.html')) writeFileSync(path, readFileSync(path, 'utf8').replace('</head>', `${tags}</head>`));
+    if (entry.isDirectory()) { if (entry.name !== 'assets' && entry.name !== 'media') inject(path, marketing && entry.name !== 'app'); continue; }
+    if (!entry.name.endsWith('.html') || (!marketing && !tags)) continue;
+    let html = readFileSync(path, 'utf8');
+    if (marketing) html = stylePage(html, path === resolve(DIST, 'index.html'));
+    writeFileSync(path, html.replace('</head>', `${tags}</head>`));
   }
 }
-if (tags) { inject(DIST); console.log('injected analytics and verification tags'); }
+inject(DIST);
 
 console.log('done');

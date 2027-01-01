@@ -1,3 +1,5 @@
+// Shared job and invite links have their own hero and deep-link controls.
+if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
 (() => {
   const get = selector => document.querySelector(selector)
   const hero = get('.hero-first')
@@ -408,3 +410,5 @@
   observer.observe(document.body,{childList:true})
   setTimeout(()=>observer.disconnect(),60000)
 })()
+
+}
