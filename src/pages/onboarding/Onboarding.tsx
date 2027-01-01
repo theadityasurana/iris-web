@@ -4,6 +4,7 @@
  * notifications prompt, so an account can start on one and finish on the other.
  */
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { OnboardingStreet } from './OnboardingStreet';
 import { useLightTheme } from '@web/lib/useLightTheme';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -27,23 +28,23 @@ import { getRefCode } from '@web/lib/refCode';
 import { sanitizeError } from '@/utils/sanitizeError';
 
 type Update = (partial: Partial<OnboardingData>) => void;
-interface StepDef { n: number; label: string; art: string; caption: string; skippable?: boolean }
+interface StepDef { n: number; label: string; caption: string; skippable?: boolean }
 
 /** `n` is the app's step number, stored in onboarding_data.onboardingStep. */
 const STEPS: StepDef[] = [
-  { n: 1, label: 'Your resume', art: 'resume', caption: 'start with what you have done.' },
-  { n: 2, label: 'About you', art: 'about', caption: 'the person behind the page.' },
-  { n: 3, label: 'A bit about you', art: 'compliance', caption: 'asked once, kept private.' },
-  { n: 4, label: 'Experience', art: 'experience', caption: 'the craft you have built.' },
-  { n: 5, label: 'Target roles', art: 'roles', caption: 'picture where you belong.' },
-  { n: 6, label: 'Your goal', art: 'goal', caption: 'know what you are after.' },
-  { n: 7, label: 'Work authorization', art: 'authorization', caption: 'where you can work, on paper.', skippable: true },
-  { n: 8, label: 'How you work', art: 'preferences', caption: 'the shape of the work.', skippable: true },
-  { n: 9, label: 'Anything else', art: 'details', caption: 'the details forms always ask.', skippable: true },
-  { n: 10, label: 'Application password', art: 'details', caption: 'one password, every board.', skippable: true },
-  { n: 11, label: 'Resume style', art: 'experience', caption: 'how far to tailor.' },
-  { n: 12, label: 'Referral', art: 'about', caption: 'better with a friend.', skippable: true },
-  { n: 13, label: 'Almost done', art: 'final', caption: 'one last thing.', skippable: true },
+  { n: 1, label: 'Your resume', caption: 'start with what you have done.' },
+  { n: 2, label: 'About you', caption: 'the person behind the page.' },
+  { n: 3, label: 'A bit about you', caption: 'asked once, kept private.' },
+  { n: 4, label: 'Experience', caption: 'the craft you have built.' },
+  { n: 5, label: 'Target roles', caption: 'picture where you belong.' },
+  { n: 6, label: 'Your goal', caption: 'know what you are after.' },
+  { n: 7, label: 'Work authorization', caption: 'where you can work, on paper.', skippable: true },
+  { n: 8, label: 'How you work', caption: 'the shape of the work.', skippable: true },
+  { n: 9, label: 'Anything else', caption: 'the details forms always ask.', skippable: true },
+  { n: 10, label: 'Application password', caption: 'one password, every board.', skippable: true },
+  { n: 11, label: 'Resume style', caption: 'how far to tailor.' },
+  { n: 12, label: 'Referral', caption: 'better with a friend.', skippable: true },
+  { n: 13, label: 'Almost done', caption: 'one last thing.', skippable: true },
 ];
 const BRIEF_STEP = 15;
 
@@ -488,7 +489,7 @@ export default function Onboarding() {
 
   const top = (
     <header className="ob-top">
-      <a href="/" className="brand"><Logo size={26} />Iris</a>
+      <a href="/" className="brand"><Logo size={32} />Iris</a>
       <button className="btn ghost sm" onClick={signOut}>Sign out</button>
     </header>
   );
@@ -508,7 +509,7 @@ export default function Onboarding() {
       <div className="ob-progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={index + 1} aria-label="Onboarding progress"><span style={{ width: `${((index + 1) / steps.length) * 100}%` }} /></div>
       <div className="ob-main">
         <div className="ob-art">
-          <img src={`/media/onboarding/${step.art}.webp`} alt="" width={880} height={1100} />
+          <OnboardingStreet key={stepNo} step={index} />
           <div className="ob-art-copy">
             <div className="t-overline">{String(index + 1).padStart(2, '0')} / {steps.length} · {step.label}</div>
             <em>{step.caption}</em>

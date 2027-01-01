@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Libertinus+Serif:ital,wght@0,400;0,700;1,400&display=swap');
 
-:root[data-theme=light] .shell {
+:root[data-theme=light] :is(.shell, .ob, .wl, .fj) {
   font-family:var(--font);
   color:var(--ink);
   --font: Geist, Arial, sans-serif;
@@ -82,3 +82,25 @@
   }
   .shell .bj-apply { min-height:44px; }
 }
+
+/* Onboarding, the welcome letter and the first match */
+:root[data-theme=light] :is(.ob, .wl, .fj) {
+  --sky-bg: #fcf9f4;
+  --line-strong: #dcd1c8;
+  --surface-2: #f7f3ee;
+  --lift-sm: 0 6px 22px #39201708;
+  background: #fcf9f4;
+}
+:root[data-theme=light] .ob { background: white; }
+:root[data-theme=light] :is(.ob, .wl, .fj)::before { content: none; }
+:root[data-theme=light] :is(.wl-pain, .wl-end, .fj-card, .brief-card) {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: var(--lift-sm);
+}
+.wl .wl-hero h1 em { color: inherit; background: none; }
+.wl .wl-col.new, .ob .brief-read mark { background: #fff1cb; color: #563a12; }
+.fj .fj-sheet { background: #fcf9f4; box-shadow: none; }
+.fj .fj-steps span, .fj .fj-why { background: #f5efe8; color: var(--ink); }
+.ob .brief-page { background: #fcf9f4; }
+.ob .brief-read mark { padding-inline: .1em; border-radius: 5px; }

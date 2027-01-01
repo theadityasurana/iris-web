@@ -1,22 +1,11 @@
-// Shared job and invite links have their own hero and deep-link controls.
-if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
+// Shared jobs use the marketing layout with a different first section.
+if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
 (() => {
   const get = selector => document.querySelector(selector)
-  const hero = get('.hero-first')
-  const scene = get('.hero-art')
-  const notifications = get('.np-phone')
-  const phones = document.createElement('div')
-  phones.className = 'hero-phones'
-  notifications.before(phones)
-  phones.append(notifications)
-  phones.insertAdjacentHTML('beforeend', `
-    <div class="mercor-phone">
-      <img src="/mercor.png" width="738" height="1600" fetchpriority="high"
-           alt="Iris Jobs showing a swipe to apply for the AI Infrastructure Engineer role at Mercor">
-    </div>`)
+  const hero = get('.hero-first, #shared-role')
   const placed = get('#placed')
   const watch = get('#watch')
-  const stats = get('.live-strip')
+  hero.after(placed)
   get('.nav-brand').after(Object.assign(document.createElement('div'), {className:'middle'}))
   get('.middle').innerHTML = '<a href="#how">How it works</a><a href="/jobs/">Jobs</a><a href="#love">Love ❤️</a><a href="/blog/">Blog</a>'
   get('.nav-right').querySelectorAll('.nav-links').forEach(a => {if(a.textContent !== 'Sign in') a.remove()})
@@ -50,24 +39,6 @@ if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
     if (event.relatedTarget && !nav.contains(event.relatedTarget)) toggleMenu(false)
   })
   matchMedia('(max-width:900px)').addEventListener('change', () => toggleMenu(false))
-  const counter=get('.live-inline')
-  get('#page-bio').replaceChildren('Iris watches an estimated ',counter,' company career pages, tailors your résumé, and applies as soon as a matching job opens.')
-  stats.setAttribute('aria-label','Estimated Iris activity')
-  stats.insertAdjacentHTML('afterend','<p class="estimated">Estimates updated every minute</p>')
-  get('.ctas-row').prepend(get('#web-cta'))
-  get('#web-cta').innerHTML = 'Continue on web <span>↗</span>'
-  get('.actions-col').after(Object.assign(document.createElement('div'), {
-    className:'benefits',innerHTML:'<span>Start free</span><span>No card needed</span><a href="#watch">See Iris in action ↓</a>'
-  }))
-  hero.after(placed)
-  get('.hero-copy').append(get('.hero-proof'),stats,get('.estimated'))
-  get('.hero-grid').before(get('.backers'))
-  get('.backers').append(get('.rated'))
-  get('.backers').prepend(get('.bk.ph'))
-  get('#page-title').innerHTML = 'Be the first to apply to<br>every job that fits you.<br><em>Hands off.</em>'
-  stats.querySelectorAll('.lc-top').forEach((el,i) => {
-    el.innerHTML = ['<svg><use href="#lg-gmail"/></svg>','<img src="/logo.webp" alt="">','<svg><use href="#lg-msft"/></svg>'][i]
-  })
   watch.insertAdjacentHTML('afterend',`
     <section class="comparison">
       <h2 class="title">What changes when <em>Iris applies?</em></h2>
@@ -112,64 +83,95 @@ if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
   get('.band img').remove()
   get('.band').insertAdjacentHTML('beforeend',storefront(left[1])+storefront(right[1]))
   get('.faq').closest('section').querySelector('.sec-head').insertAdjacentHTML('afterbegin',storefront(shops[1]))
-  const line = [...left,...shops,...right]
-  scene.innerHTML = '<div class="parade">'+line.map(building).join('')+'</div>'
-  const parade = get('.parade')
-  if (get('#actions').children.length < 2) get('#actions').innerHTML = pillHtml(APP_STORE, 'App Store', APPLE_SVG) + pillHtml(PLAY_STORE, 'Google Play', PLAY_SVG)
-  scene.removeAttribute('aria-hidden')
-  scene.setAttribute('aria-label','Companies where Iris users have found jobs')
-  scene.setAttribute('role','group')
-  scene.insertAdjacentHTML('beforeend','<button type="button" class="replay" aria-label="Replay building entrance" title="Replay building entrance">↻</button>')
-  function enter() {
-    scene.classList.remove('ready')
-    const middle=hero.clientWidth/2
-    parade.querySelectorAll('.lot').forEach(lot=>{
-      const distance=Math.abs(lot.offsetLeft+lot.offsetWidth/2-middle)/middle
-      lot.style.setProperty('--delay',Math.round(100+Math.min(distance,1)*415)+'ms')
+  if (hero.id !== 'shared-role') {
+    const stats = get('.live-strip')
+    const scene = get('.hero-art')
+    const notifications = get('.np-phone')
+    const phones = document.createElement('div')
+    phones.className = 'hero-phones'
+    notifications.before(phones)
+    phones.append(notifications)
+    phones.insertAdjacentHTML('beforeend', `
+      <div class="mercor-phone">
+        <img src="/mercor.png" width="738" height="1600" fetchpriority="high"
+             alt="Iris Jobs showing a swipe to apply for the AI Infrastructure Engineer role at Mercor">
+      </div>`)
+    const counter=get('.live-inline')
+    get('#page-bio').replaceChildren('Iris watches an estimated ',counter,' company career pages, tailors your résumé, and applies as soon as a matching job opens.')
+    stats.setAttribute('aria-label','Estimated Iris activity')
+    stats.insertAdjacentHTML('afterend','<p class="estimated">Estimates updated every minute</p>')
+    get('.ctas-row').prepend(get('#web-cta'))
+    get('#web-cta').innerHTML = 'Continue on web <span>↗</span>'
+    get('.actions-col').after(Object.assign(document.createElement('div'), {
+      className:'benefits',innerHTML:'<span>Start free</span><span>No card needed</span><a href="#watch">See Iris in action ↓</a>'
+    }))
+    get('.hero-copy').append(get('.hero-proof'),stats,get('.estimated'))
+    get('.hero-grid').before(get('.backers'))
+    get('.backers').append(get('.rated'))
+    get('.backers').prepend(get('.bk.ph'))
+    get('#page-title').innerHTML = 'Be the first to apply to<br>every job that fits you.<br><em>Hands off.</em>'
+    stats.querySelectorAll('.lc-top').forEach((el,i) => {
+      el.innerHTML = ['<svg><use href="#lg-gmail"/></svg>','<img src="/logo.webp" alt="">','<svg><use href="#lg-msft"/></svg>'][i]
     })
-    requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add('ready')))
-  }
-  get('.replay').onclick = enter
-  Promise.allSettled(['/street.webp','/media/logos.webp'].map(src=>{
-    const image = new Image()
-    image.src = src
-    return image.decode()
-  })).then(enter)
-  scene.addEventListener('pointerdown',e=>{
-    scene.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'))
-    if(e.pointerType==='touch') e.target.closest('.lot')?.classList.add('selected')
-  })
-  const plane = `<svg class="plane" viewBox="0 0 172 100" aria-hidden="true">
-    <path class="trail" d="M3 94Q94 51 63 42C36 37 60 94 129 26" fill="none" stroke="#9b7c78" stroke-dasharray="4 4"/>
-    <g><path fill="#f78255" d="M112 20L166 3 144 39 133 26Z"/><path fill="#cc4529" d="M166 3L133 26 129 39 126 24Z"/><path fill="#923326" d="M129 39L133 26 139 32Z"/></g></svg>`
-  hero.insertAdjacentHTML('beforeend',plane)
-  get('.ctas-row').insertAdjacentHTML('beforeend','<div class="papers" aria-hidden="true"><b>✓</b><b>CV</b></div>')
-  get('#love .sec-head').insertAdjacentHTML('afterbegin','<div class="mail" aria-hidden="true"><div><img src="/logo.webp" alt=""></div></div>')
-  // Keep the action and street together on phones. Restore the original
-  // nodes on wider screens so counters and notifications keep their state.
-  const compact = matchMedia('(max-width: 800px)')
-  const backers = get('.backers')
-  const grid = get('.hero-grid')
-  const proof = get('.hero-proof')
-  const note = get('.estimated')
-  const rating = get('.rated')
-  const intro = document.createElement('div')
-  intro.className = 'street-intro'
-  function layoutHero() {
-    if (compact.matches) {
-      hero.prepend(intro)
-      intro.append(rating, grid, scene, get('.plane'))
-      hero.append(proof, stats, note, phones, backers)
-    } else if (intro.isConnected) {
-      hero.prepend(scene, backers, grid, get('.plane'))
-      backers.append(rating)
-      grid.append(phones)
-      get('.hero-copy').append(proof, stats, note)
-      intro.remove()
+    const line = [...left,...shops,...right]
+    scene.innerHTML = '<div class="parade">'+line.map(building).join('')+'</div>'
+    const parade = get('.parade')
+    if (get('#actions').children.length < 2) get('#actions').innerHTML = pillHtml(APP_STORE, 'App Store', APPLE_SVG) + pillHtml(PLAY_STORE, 'Google Play', PLAY_SVG)
+    scene.removeAttribute('aria-hidden')
+    scene.setAttribute('aria-label','Companies where Iris users have found jobs')
+    scene.setAttribute('role','group')
+    scene.insertAdjacentHTML('beforeend','<button type="button" class="replay" aria-label="Replay building entrance" title="Replay building entrance">↻</button>')
+    function enter() {
+      scene.classList.remove('ready')
+      const middle=hero.clientWidth/2
+      parade.querySelectorAll('.lot').forEach(lot=>{
+        const distance=Math.abs(lot.offsetLeft+lot.offsetWidth/2-middle)/middle
+        lot.style.setProperty('--delay',Math.round(100+Math.min(distance,1)*415)+'ms')
+      })
+      requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add('ready')))
     }
+    get('.replay').onclick = enter
+    Promise.allSettled(['/street.webp','/media/logos.webp'].map(src=>{
+      const image = new Image()
+      image.src = src
+      return image.decode()
+    })).then(enter)
+    scene.addEventListener('pointerdown',e=>{
+      scene.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'))
+      if(e.pointerType==='touch') e.target.closest('.lot')?.classList.add('selected')
+    })
+    const plane = `<svg class="plane" viewBox="0 0 172 100" aria-hidden="true">
+      <path class="trail" d="M3 94Q94 51 63 42C36 37 60 94 129 26" fill="none" stroke="#9b7c78" stroke-dasharray="4 4"/>
+      <g><path fill="#f78255" d="M112 20L166 3 144 39 133 26Z"/><path fill="#cc4529" d="M166 3L133 26 129 39 126 24Z"/><path fill="#923326" d="M129 39L133 26 139 32Z"/></g></svg>`
+    hero.insertAdjacentHTML('beforeend',plane)
+    get('.ctas-row').insertAdjacentHTML('beforeend','<div class="papers" aria-hidden="true"><b>✓</b><b>CV</b></div>')
+    // Keep the action and street together on phones. Restore the original
+    // nodes on wider screens so counters and notifications keep their state.
+    const compact = matchMedia('(max-width: 800px)')
+    const backers = get('.backers')
+    const grid = get('.hero-grid')
+    const proof = get('.hero-proof')
+    const note = get('.estimated')
+    const rating = get('.rated')
+    const intro = document.createElement('div')
+    intro.className = 'street-intro'
+    function layoutHero() {
+      if (compact.matches) {
+        hero.prepend(intro)
+        intro.append(rating, grid, scene, get('.plane'))
+        hero.append(proof, stats, note, phones, backers)
+      } else if (intro.isConnected) {
+        hero.prepend(scene, backers, grid, get('.plane'))
+        backers.append(rating)
+        grid.append(phones)
+        get('.hero-copy').append(proof, stats, note)
+        intro.remove()
+      }
+    }
+    layoutHero()
+    compact.addEventListener('change', layoutHero)
   }
-  layoutHero()
-  compact.addEventListener('change', layoutHero)
+  get('#love .sec-head').insertAdjacentHTML('afterbegin','<div class="mail" aria-hidden="true"><div><img src="/logo.webp" alt=""></div></div>')
   const reveals = new IntersectionObserver(entries=>{
     entries.forEach(({target,isIntersecting})=>{
       if(!isIntersecting) return
@@ -227,7 +229,7 @@ if (!/^\/(job|invite|post|iris)(\/|$)/.test(location.pathname)) {
     <div class="flow-core"><img src="/logo.webp" alt="">Iris</div>
     <span class="flow-status"></span>
     <button type="button"></button>`
-  document.querySelector('.hero-first').after(flow)
+  document.querySelector('.hero-first, #shared-role').after(flow)
   const incoming = flow.querySelector('#role-line')
   const outgoing = flow.querySelector('#task-line')
   const status = flow.querySelector('span')

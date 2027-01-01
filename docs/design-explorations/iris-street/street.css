@@ -717,8 +717,7 @@ body:not(.mode-job) .hero-phones .np-phone .np-screen{border-radius:6.8cqw}
 }
 
 /* Shared job links */
-.mode-job .sf-ask{display:none}
-#shared-role{max-width:1090px;margin:22px auto 80px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px 56px;color:var(--ink);overflow-wrap:anywhere}
+#shared-role{width:100%;text-align:left;max-width:1090px;margin:22px auto 80px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px 56px;color:var(--ink);overflow-wrap:anywhere}
 #shared-role>a,#shared-role header{grid-column:1/-1}
 #shared-role>a{justify-self:start;font-size:15px}
 #shared-role header{padding:clamp(22px,4vw,50px);padding-right:20%;border:1px solid var(--line);border-radius:26px;position:relative;background:#fcf9f4;overflow:hidden}
@@ -742,6 +741,5 @@ body:not(.mode-job) .hero-phones .np-phone .np-screen{border-radius:6.8cqw}
   #shared-role aside h2{font-size:26px;margin-bottom:6px}
   #shared-role aside a{margin-top:12px}
   #shared-role header{padding:20px}
-  #shared-role header:after,.mode-job .nav .nav-right .nav-links:not(:last-of-type){display:none}
-  .mode-job .nav .nav-right .nav-links:nth-child(4){display:inline-flex}
+  #shared-role header:after{display:none}
 }

@@ -174,13 +174,6 @@ export default function Jobs() {
     <div className="page wide jobs-page">
       {/* Once, after sign-up, when their jobs are on screen: add Iris to the home screen. */}
       {feed.initialLoaded && !feed.error && feed.remaining > 0 && <PushCard />}
-      <div className="page-head">
-        <div>
-          <h1 className="t-title">Jobs</h1>
-          <p>Swipe right to apply, left to pass, up to save.</p>
-        </div>
-      </div>
-
       <div className="feed-bar">
         <button className="search-trigger" onClick={() => navigate('/app/jobs/search')}>
           <Search size={17} />

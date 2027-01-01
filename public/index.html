@@ -1316,8 +1316,14 @@
     // Shared links keep the role and campaign parameters through sign-in.
     function showJobLoading(id) {
       document.body.classList.add('mode-job');
-      var main = document.querySelector('main');
-      main.innerHTML = '<article id="shared-role" aria-live="polite">Loading job details…</article>';
+      var hero = document.querySelector('.hero-first');
+      var role = document.createElement('article');
+      role.id = 'shared-role';
+      role.setAttribute('aria-live', 'polite');
+      role.textContent = 'Loading job details…';
+      // The rest of the landing page also uses the SVG symbols in the hero.
+      hero.before(hero.querySelector('.hero-grid > svg'));
+      hero.replaceWith(role);
       var signIn = document.querySelector('.nav-right a[href$="/sign-in"]');
       if (signIn && id) signIn.href = rolePath(id);
     }
