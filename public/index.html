@@ -42,7 +42,6 @@
   <meta name="twitter:description" content="Swipe right. AI applies to 100s of jobs in seconds. Over 2 million jobs globally. Try for free!">
   <link rel="preload" as="image" href="/media/auth-clouds-poster.webp">
   <link rel="preload" as="image" href="/media/logos.webp?v=1798644547885" fetchpriority="high">
-  <link rel="preload" as="image" href="/media/web/home.webp" fetchpriority="high">
   <link rel="stylesheet" href="/media/site.css?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -466,11 +465,12 @@
     .slide-cap b { font-family: var(--serif); font-weight: 500; font-size: 1.5rem; line-height: 1.15; }
     .slide-cap span { color: var(--ink-2); font-size: .96rem; }
     .webx-dots { display: flex; justify-content: center; gap: 7px; padding: 12px 0 0; }
-    .webx-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); transition: background .2s ease, transform .2s ease; }
-    .webx-dots i.on { background: var(--ink); transform: scale(1.3); }
+    .webx-dots button { display:grid; place-items:center; width:36px; height:40px; cursor:pointer; background:none; border:0; }
+    .webx-dots button::before { content:""; width:8px; height:8px; border-radius: 50%; background: var(--line-2); transition: background .2s ease, transform .2s ease; }
+    .webx-dots button.on::before { background: var(--ink); transform: scale(1.3); }
     .webx-cta { margin-top: 18px; text-align: center; }
     @media (min-width: 900px) {
-      .webx-pin.live { height: 340vh; }
+      .webx-pin.live { height: 260vh; }
       .webx-pin.live .webx-stick { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; }
       .webx-pin.live .webx-track { overflow: visible; scroll-snap-type: none; padding-left: max(24px, calc((100vw - 1020px) / 2)); padding-right: max(24px, calc((100vw - 1020px) / 2)); will-change: transform; }
       .webx-pin.live .slide { flex-basis: min(calc((100svh - 300px) * 1.6), 1020px, 86vw); display: grid; grid-template-columns: 1fr; }
@@ -624,48 +624,6 @@
       .surface { padding: 20px; }
     }
     @media (max-width: 370px) { .stepper button { padding: 0 8px; font-size: .78rem; } }
-
-    /* ── Job links: words on the left, the job on a phone on the right ── */
-    #job-phone { display: none; }
-    body.mode-job .stage { display: none; }
-    body.mode-job #job-phone { display: block; }
-    .jp { position: relative; width: 330px; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: 48px; text-align: left; background: #0c0c0d; box-shadow: 0 34px 70px -18px rgba(50, 35, 15, .6), inset 0 0 0 1px rgba(255,255,255,.14); }
-    .jp-screen { position: relative; display: flex; flex-direction: column; height: 640px; overflow: hidden; border-radius: 38px; background: #fff; color: #111; }
-    .jp-island { position: absolute; left: 50%; top: 9px; width: 84px; height: 24px; margin-left: -42px; border-radius: 12px; background: #0c0c0d; }
-    .jp-top { display: flex; align-items: center; justify-content: space-between; padding: 40px 14px 8px 18px; }
-    .jp-top b { font-family: var(--serif); font-size: 1.95rem; font-weight: 500; line-height: 1; color: #6d4ae0; }
-    .jp-top span { display: flex; gap: 5px; }
-    .jp-top i { width: 30px; height: 30px; border-radius: 50%; background: #f7f5f1; box-shadow: inset 0 0 0 1px #e6e3dd; }
-    .jp-card { flex: 1; display: flex; flex-direction: column; min-height: 0; margin: 0 10px; padding: 12px 12px 10px; overflow: hidden; border-radius: 18px; text-align: center; box-shadow: inset 0 0 0 1px #ececea; }
-    .jp-logo { display: grid; place-items: center; width: 78px; height: 78px; margin: 0 auto; border-radius: 18px; background: #f7f5f1; }
-    .jp-logo img { width: 50px; height: 50px; object-fit: contain; }
-    .jp-logo span { display: none; font-family: var(--serif); font-size: 2.2rem; color: #5536c4; }
-    .jp-co { margin-top: 10px; font-size: .94rem; font-weight: 500; }
-    .jp-title { margin-top: 3px; font-size: 1.32rem; font-weight: 500; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .jp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
-    .jp-chips span { max-width: 100%; padding: 4px 10px; border-radius: 99px; font-size: .8rem; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .jp-skl { margin-top: 12px; text-align: left; font-size: .84rem; font-weight: 500; }
-    .jp-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 6px; max-height: 92px; overflow: hidden; }
-    .jp-skills span { padding: 4px 10px; border-radius: 99px; font-size: .76rem; font-weight: 500; color: #fff; background: #111; white-space: nowrap; }
-    .jp-fit { align-self: flex-end; margin-top: auto; padding: 8px 14px; border-radius: 99px; font-size: .8rem; font-weight: 500; color: #fff; background: #d9a52a; }
-    .jp-tap { padding: 7px 0 0; text-align: center; font-size: .8rem; font-weight: 500; }
-    .jp-nav { display: flex; justify-content: space-around; align-items: center; padding: 8px 22px 6px; }
-    .jp-home { width: 100px; height: 4px; margin: 2px auto 8px; border-radius: 4px; background: #c8c6c1; }
-    .jp-nav i { width: 12px; height: 12px; border-radius: 50%; background: #c8c6c1; }
-    .jp-nav i:nth-child(3) { background: #111; width: 14px; height: 14px; }
-    .jp.loading .jp-logo, .jp.loading .jp-co, .jp.loading .jp-title, .jp.loading .jp-chips span { color: transparent; background: #f1f0ee; border-radius: 10px; animation: pulse 1.2s ease-in-out infinite; }
-    body.mode-job .headline { font-size: clamp(2.8rem, 6.2vw, 5.4rem); }
-    body.mode-job .job { margin-top: 0; }
-    @media (min-width: 960px) {
-      body.mode-job .hero-first > .wrap:has(#job-phone) { display: grid; grid-template-columns: minmax(0, 1fr) 350px; column-gap: 56px; align-items: center; text-align: left; }
-      body.mode-job .hero-first > .wrap:has(#job-phone) > *:not(#job-phone) { grid-column: 1; }
-      body.mode-job #job-phone { grid-column: 2; grid-row: 1 / span 6; }
-      body.mode-job .sub { margin-left: 0; max-width: none; }
-      body.mode-job #job-slot:not(:empty) { margin-left: 0; max-width: 620px; }
-      body.mode-job .actions-col { align-items: flex-start; }
-      body.mode-job .ctas-row, body.mode-job .ctas { justify-content: flex-start; }
-    }
-    @media (max-width: 959px) { body.mode-job #job-phone { margin-top: 30px; } }
 
     /* ── Outcome hero (Nov 2026): clouds, glass card, live counters, interview notifications ── */
     .hero-art { background: linear-gradient(180deg, rgba(255,255,255,0) 55%, rgba(255,255,255,.9) 100%), url(/media/auth-clouds-poster.webp) 50% 30% / cover no-repeat; }
@@ -844,7 +802,7 @@
             <div class="np-date" id="np-date">Tomorrow</div><div class="np-clock">7:42</div>
             <div class="np-stack"><div class="np-more">3 new interview requests</div><div class="np-n"><span class="np-av"><svg><use href="#lg-google"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>Google Recruiting</b><span>now</span></div><div class="np-sj">Interview invitation: Software Engineer</div><p>Hi, we'd love to schedule a first-round interview with you.</p></div></div><div class="np-n"><span class="np-av full"><svg><use href="#lg-nvidia"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>NVIDIA Talent Acquisition</b><span>6m ago</span></div><div class="np-sj">Next steps for your application</div><p>Your profile stood out to our team. Are you free this week?</p></div></div><div class="np-n"><span class="np-av"><svg><use href="#lg-msft"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>Microsoft Careers</b><span>24m ago</span></div><div class="np-sj">Let's schedule your interview</div><p>Congratulations! The hiring team would like to meet you.</p></div></div></div>
             <div class="np-home"></div></div></div>
-          <div id="job-phone" aria-label="This job, as it looks in the Iris app"></div>
+
         </div>
       </div>
 
@@ -986,17 +944,42 @@
         <p class="eg wrap"><span class="swipe-hint">Swipe to see each stage →</span>Example data, for illustration</p>
       </div></div></section>
 
-      <section class="webx" aria-label="Iris on the web">
+      <section class="webx" id="on-the-web" aria-label="Iris on the web">
         <div class="webx-pin" id="webx">
           <div class="webx-stick">
             <div class="webx-head wrap"><div class="overline">On the big screen</div><h2 class="title">Your whole search, <em>on the web.</em></h2></div>
             <div class="webx-track" id="webx-track">
-              <figure class="slide"><div class="slide-frame"><div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/home</span></div><img src="/media/web/home.webp" alt="The Iris web dashboard with job matches and match scores" width="1200" height="751" fetchpriority="high"></div><figcaption class="slide-cap"><b>Your matches, ranked.</b><span>Every role scored against your profile, with save, pass and apply one click away.</span></figcaption></figure>
-              <figure class="slide"><div class="slide-frame"><div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/jobs</span></div><img src="/media/web/jobs.webp" alt="Swiping through a job card next to the full job details on the Iris website" width="1200" height="757"></div><figcaption class="slide-cap"><b>Swipe, with the full picture.</b><span>The card on the left, every detail on the right, and keyboard shortcuts to move fast.</span></figcaption></figure>
-              <figure class="slide"><div class="slide-frame"><div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/applications</span></div><img src="/media/web/applications.webp" alt="The Iris applications table showing progress and time saved" width="1200" height="758"></div><figcaption class="slide-cap"><b>See everything Iris has sent.</b><span>Live status on every application, plus an estimate of the hours you got back.</span></figcaption></figure>
-              <figure class="slide"><div class="slide-frame"><div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/browse</span></div><img src="/media/web/browse.webp" alt="Browsing all jobs on the Iris website with search and filters" width="1200" height="746"></div><figcaption class="slide-cap"><b>Browse every open role.</b><span>Search by title, company or city, and filter by level, work mode and date.</span></figcaption></figure>
+              <figure class="slide">
+                <div class="slide-frame">
+                  <div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/home</span></div>
+                  <a href="/media/web/street-home.webp" target="_blank" rel="noopener" aria-label="Open full-size home screenshot">
+                    <img src="/media/web/street-home.webp" alt="Search and filter jobs on the Iris dashboard" width="2100" height="1224" loading="lazy">
+                  </a>
+                </div>
+                <figcaption class="slide-cap"><b>Find roles that fit.</b><span>Search by job title, company or city. Narrow the results by experience, work mode and date.</span></figcaption>
+              </figure>
+              <figure class="slide">
+                <div class="slide-frame">
+                  <div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/jobs</span></div>
+                  <a href="/media/web/street-jobs.webp" target="_blank" rel="noopener" aria-label="Open full-size jobs screenshot">
+                    <img src="/media/web/street-jobs.webp" alt="A job card beside the requirements and explanation of why the role fits" width="2100" height="1224" loading="lazy">
+                  </a>
+                </div>
+                <figcaption class="slide-cap"><b>See why a job fits.</b><span>Review the requirements alongside your match, then swipe to apply, save or pass.</span></figcaption>
+              </figure>
+              <figure class="slide">
+                <div class="slide-frame">
+                  <div class="slide-bar" aria-hidden="true"><i></i><i></i><i></i><span>irisjobs.live/app/applications</span></div>
+                  <a href="/media/web/street-applications.webp" target="_blank" rel="noopener" aria-label="Open full-size applications screenshot">
+                    <img src="/media/web/street-applications.webp" alt="Iris application summary with sent applications, interviews and estimated time saved" width="2100" height="881" loading="lazy">
+                  </a>
+                </div>
+                <figcaption class="slide-cap"><b>Track your applications.</b><span>Check what Iris has sent, what needs your attention and how much time you’ve saved.</span></figcaption>
+              </figure>
             </div>
-            <div class="webx-dots" id="webx-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="webx-dots" id="webx-dots" role="group" aria-label="Web screenshots">
+              <button aria-label="Home" class="on"></button><button aria-label="Jobs"></button><button aria-label="Applications"></button>
+            </div>
             <div class="webx-cta"><a class="pill" href="https://irisjobs.live/app/sign-up">Continue on web</a></div>
           </div>
         </div>
@@ -1080,7 +1063,7 @@
     var VIDEO_WATCH_MS = 20000;
     // If the video can't start (slow network, autoplay blocked), start the countdown anyway after this.
     var VIDEO_START_GRACE_MS = 3000;
-    var JOB_REDIRECT_MS = 12000;
+
     // Temporarily off: no countdown or automatic jump to the App Store / Google Play / web app.
     // Set back to true to bring the timed redirect back.
     var AUTO_REDIRECT = false;
@@ -1297,93 +1280,6 @@
       return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) + '&sz=128';
     }
 
-    function jobCardHtml(job) {
-      if (!job) return '';
-      var co = esc(job.company_name);
-      var title = esc(job.title);
-      var meta = esc(jobMetaLine(job));
-      var img = logoUrl(job.company_name, null, job.company_website);
-      var initial = esc((job.company_initial || job.company_name || 'N').charAt(0).toUpperCase());
-      return '<div class="job">' +
-        '<img class="co-logo" src="' + esc(img) + '" alt="Company logo" onerror="this.onerror=null;this.style.display=\'none\';this.nextElementSibling&&(this.nextElementSibling.style.display=\'flex\')">' +
-        '<div class="co-logo co-initial" style="display:none">' + initial + '</div>' +
-        '<p class="co-name">' + co + '</p>' +
-        '<h2 class="role-title">' + title + '</h2>' +
-        (meta || job.salary_range ? '<p class="role-meta">' + meta + (job.salary_range ? (meta ? ' · ' : '') + '<b>' + esc(job.salary_range) + '</b>' : '') + '</p>' : '') +
-        descriptionHtml(job.description) +
-        '</div>';
-    }
-
-    // A short description; Read more opens the rest.
-    function descriptionHtml(text) {
-      var clean = String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!clean) return '';
-      return '<p class="jd-text" id="jd-text">' + esc(clean.slice(0, 1800)) + '</p>' +
-        (clean.length > 180 ? '<button type="button" class="read-more" id="read-more" aria-expanded="false">Read more</button>' : '');
-    }
-    document.addEventListener('click', function(e) {
-      if (!e.target || e.target.id !== 'read-more') return;
-      var open = document.getElementById('jd-text').classList.toggle('open');
-      e.target.textContent = open ? 'Show less' : 'Read more';
-      e.target.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-
-    function jobMetaLine(job) {
-      var bits = [];
-      if (job.location) bits.push(String(job.location).trim());
-      if (job.type) bits.push(String(job.type));
-      if (job.experience) bits.push(job.experience);
-      // "Internship · Internship" when type and level say the same thing.
-      return bits.filter(function(b, i) { return b && bits.findIndex(function(x) { return String(x).toLowerCase() === String(b).toLowerCase(); }) === i; }).join(' · ');
-    }
-
-    // The job on a phone, the same card as in the app. Anything a job doesn't have is left out.
-    function jobPhoneHtml(job, company) {
-      company = company || {};
-      if (!job) return '<div class="jp loading"><div class="jp-screen"><div class="jp-island"></div><div class="jp-top"><b>Iris</b><span><i></i><i></i><i></i><i></i></span></div><div class="jp-card"><div class="jp-logo"></div><div class="jp-co">Company</div><div class="jp-title">Finding this role for you</div><div class="jp-chips"><span>Full-time</span><span>Location</span><span>Experience</span></div></div><div class="jp-tap">Tap to see full details</div><div class="jp-nav"><i></i><i></i><i></i><i></i><i></i></div><div class="jp-home"></div></div></div>';
-      var text = String((job.type || '') + ' ' + (job.location || '')).toLowerCase();
-      var mode = text.indexOf('remote') > -1 ? 'Remote' : text.indexOf('hybrid') > -1 ? 'Hybrid' : 'On-site';
-      var exp = job.experience && !/^(null|not specified)$/i.test(job.experience) ? job.experience : '';
-      var pay = job.salary_range && !/undisclosed/i.test(job.salary_range) ? job.salary_range : '';
-      var chips = [[company.industry, '#ede9fe', '#5b34c9'], [company.company_type, '#dcfce7', '#1c7a43'], [job.type, '#ffedd5', '#b4560f'], [mode, '#f1f0ee', '#4e4a41'], [exp, '#dbeafe', '#2159b5'], [pay, '#f1f0ee', '#4e4a41'], [job.education_level, '#dbeafe', '#2159b5']]
-        .filter(function(c) { return c[0]; })
-        .map(function(c) { return '<span style="background:' + c[1] + ';color:' + c[2] + '">' + esc(c[0]) + '</span>'; }).join('');
-      var skills = (Array.isArray(job.skills) ? job.skills : typeof job.skills === 'string' ? job.skills.split(',') : [])
-        .map(function(v) { return String(v).trim(); }).filter(Boolean).slice(0, 12)
-        .map(function(v) { return '<span>' + esc(v) + '</span>'; }).join('');
-      var name = job.company_name;
-      return '<div class="jp"><div class="jp-screen"><div class="jp-island"></div>' +
-        '<div class="jp-top"><b>Iris</b><span><i></i><i></i><i></i><i></i></span></div>' +
-        '<div class="jp-card"><div class="jp-logo"><img alt="" src="' + esc(logoUrl(name, null, job.company_website)) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><span>' + esc(String(name).charAt(0).toUpperCase()) + '</span></div>' +
-        '<div class="jp-co">' + esc(name) + '</div><div class="jp-title">' + esc(job.title) + '</div>' +
-        '<div class="jp-chips">' + chips + '</div>' +
-        (skills ? '<div class="jp-skl">Skills</div><div class="jp-skills">' + skills + '</div>' : '') +
-        '<div class="jp-fit">Check FIT Score</div></div><div class="jp-tap">Tap to see full details</div>' +
-        '<div class="jp-nav"><i></i><i></i><i></i><i></i><i></i></div><div class="jp-home"></div></div></div>';
-    }
-    // Job pages show the phone instead of the video, so don't download it there.
-    function setHeroVideo(on) {
-      var v = document.getElementById('hero-video');
-      if (!v) return;
-      if (!on) { v.pause(); v.removeAttribute('src'); v.load(); return; }
-      if (v.getAttribute('src')) return;
-      v.src = '/media/iris-1080.mp4';
-      var p = v.play && v.play();
-      if (p && p.catch) p.catch(function() {});
-    }
-    function setJobPhone(job, company) {
-      var el = document.getElementById('job-phone');
-      if (el) el.innerHTML = jobPhoneHtml(job, company);
-    }
-    function fetchCompany(name) {
-      return fetch(SUPABASE_URL + '/rest/v1/companies?name=eq.' + encodeURIComponent(name) + '&select=industry,company_type&limit=1', { headers: HEADERS })
-        .then(function(r) { return r.ok ? r.json() : []; }).then(function(rows) { return rows[0] || {}; }).catch(function() { return {}; });
-    }
-
-    function soloCard(kicker, title, body) {
-      return '<div class="job solo"><p class="co-name">' + esc(kicker) + '</p><h2 class="role-title">' + esc(title) + '</h2>' + (body ? '<p class="role-meta">' + esc(body) + '</p>' : '') + '</div>';
-    }
-
     function renderPage(opts) {
       if (opts.headline) document.getElementById('page-title').textContent = opts.headline;
       if (opts.bio) document.getElementById('page-bio').textContent = opts.bio;
@@ -1399,7 +1295,8 @@
       return fetch(url, { headers: HEADERS })
         .then(function(r) { return r.json().then(function(rows) { return { ok: r.ok, rows: rows }; }); })
         .then(function(res) {
-          if (res.ok && Array.isArray(res.rows) && res.rows[0]) return res.rows[0];
+          if (!res.ok) throw new Error('Job request failed');
+          if (Array.isArray(res.rows) && res.rows[0]) return res.rows[0];
           return null;
         });
     }
@@ -1416,26 +1313,47 @@
       scheduleAfterVideo();
     }
 
-    // Job links: the video stays; the copy and a job card describe the role.
-    function showJobLoading() {
+    // Shared links keep the role and campaign parameters through sign-in.
+    function showJobLoading(id) {
       document.body.classList.add('mode-job');
-      setHeroVideo(false);
-      setJobPhone(null);
-      renderPage({ headline: 'Apply to this job in one swipe.', bio: 'Open it in Iris and apply in seconds. No forms, no cover letters.',
-        jobCard: '<div class="job solo pulse"><p class="co-name">Loading</p><h2 class="role-title">Fetching role…</h2></div>' });
+      var main = document.querySelector('main');
+      main.innerHTML = '<article id="shared-role" aria-live="polite">Loading job details…</article>';
+      var signIn = document.querySelector('.nav-right a[href$="/sign-in"]');
+      if (signIn && id) signIn.href = rolePath(id);
+    }
+
+    function rolePath(id) {
+      return '/app/jobs/' + encodeURIComponent(id) + location.search;
     }
 
     function showJob(job) {
       job = normalizeJob(job);
-      renderPage({ jobCard: jobCardHtml(job), docTitle: job.title + ' at ' + job.company_name + ' – Iris' });
-      setJobPhone(job);
-      fetchCompany(job.rawCompany).then(function(c) { setJobPhone(job, c); });
+      document.title = job.title + ' at ' + job.company_name + ' – Iris';
+      var facts = [job.location, job.type, job.experience, job.salary_range]
+        .map(function(v) { return String(v || '').trim(); })
+        .filter(function(v, i, all) { return v && !/^(null|not specified|undisclosed)$/i.test(v) && all.indexOf(v) === i; });
+      var skills = Array.isArray(job.skills) ? job.skills : String(job.skills || '').split(',');
+      var tags = skills.map(function(v) { return String(v).trim(); }).filter(Boolean);
+      var description = String(job.description || '').replace(/<li[^>]*>/gi, '\n• ')
+        .replace(/<\/?(?:br|p|div|h[1-6])\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\n\s*\n/g, '\n\n').trim();
+      function chips(list) { return '<div class="role-tags">' + list.map(function(v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</div>'; }
+      var logo = logoUrl(job.company_name, null, job.company_website);
+      document.getElementById('shared-role').innerHTML =
+        '<a href="/jobs/">← Browse jobs</a>' +
+        '<header><div class="role-company"><span>' + esc(job.company_name.charAt(0)) +
+        '<img alt="" src="' + esc(logo) + '" style="visibility:hidden" onload="this.style.visibility=\'visible\'" onerror="this.remove()"></span>' + esc(job.company_name) + '</div>' +
+        '<h1>' + esc(job.title) + '</h1>' + chips(facts) + '</header>' +
+        '<aside><h2>Apply with <em>Iris</em></h2><p>Sign in to review your profile and apply to this role in one click.</p>' +
+        '<a href="' + esc(rolePath(job.id)) + '">Continue to apply →</a></aside>' +
+        '<div class="role-body">' + (tags.length ? '<h2>Skills</h2>' + chips(tags) : '') +
+        (description ? '<h2>About the role</h2><p>' + esc(description) + '</p>' : '') + '</div>';
     }
 
-    function showJobFallback() {
-      document.body.classList.remove('mode-job');
-      setHeroVideo(true);
-      renderPage({ jobCard: soloCard('Iris', 'Open this role in the app', 'Download Iris to see the full details and apply with one swipe.') });
+    function showJobFallback(failed) {
+      document.getElementById('shared-role').innerHTML = '<header><h1>' +
+        (failed ? 'We couldn’t load this job.' : 'This job is unavailable.') +
+        '</h1>' + (failed ? '<a href="">Try again</a> · ' : '') + '<a href="/jobs/">Browse open roles →</a></header>';
     }
 
     // Referral links: who invited them, and their code ready to copy.
@@ -1620,10 +1538,28 @@
     (function webCarousel() {
       var pin = document.getElementById('webx'), track = document.getElementById('webx-track');
       if (!pin || !track) return;
-      var dots = [].slice.call(document.querySelectorAll('#webx-dots i'));
-      var desktop = window.matchMedia('(min-width: 900px)');
+      var dots = [].slice.call(document.querySelectorAll('#webx-dots button'));
+      var desktop = window.matchMedia('(min-width: 900px) and (min-height: 620px)');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      function setDot(i) { dots.forEach(function(d, n) { d.classList.toggle('on', n === i); }); }
+      function setDot(i) {
+        dots.forEach(function(d, n) {
+          d.classList.toggle('on', n === i);
+          d.setAttribute('aria-pressed', String(n === i));
+        });
+      }
+      setDot(0);
+      dots.forEach(function(dot, index) {
+        dot.onclick = function() {
+          if (pin.classList.contains('live')) {
+            var y = pin.getBoundingClientRect().top + window.scrollY + (pin.offsetHeight - innerHeight) * index / (dots.length - 1);
+            if (window.irisLenis) window.irisLenis.scrollTo(y);
+            else window.scrollTo({top:y,behavior:'smooth'});
+          } else {
+            var slide = track.children[index];
+            track.scrollTo({left:slide.offsetLeft - track.offsetLeft - (track.clientWidth - slide.offsetWidth)/2,behavior:reduce?'auto':'smooth'});
+          }
+        };
+      });
       function onScroll() {
         if (!pin.classList.contains('live')) return;
         var r = pin.getBoundingClientRect(), span = r.height - window.innerHeight;
@@ -1674,17 +1610,17 @@
         var stored = JSON.parse(localStorage.getItem('iris-web-auth') || 'null');
         signedIn = !!(stored && (stored.access_token || stored.refresh_token || (stored.currentSession && stored.currentSession.access_token)));
       } catch (_) {}
-      if (jobMatch && signedIn) {
-        var jid = decodeURIComponent(jobMatch[1]).split('?')[0].split('#')[0].trim();
-        window.location.replace('/app/jobs/' + encodeURIComponent(jid) + window.location.search);
-      } else if (jobMatch) {
-        // Longer than the landing page: people read the role before the store opens.
-        showJobLoading();
-        scheduleAfterVideo(JOB_REDIRECT_MS);
-        var rawId = decodeURIComponent(jobMatch[1]).split('?')[0].split('#')[0].trim();
-        fetchJob(rawId)
-          .then(function(j) { j ? showJob(j) : showJobFallback(); })
-          .catch(function() { showJobFallback(); });
+      if (jobMatch) {
+        var rawId = '';
+        try { rawId = decodeURIComponent(jobMatch[1]).split(/[?#]/)[0].trim(); } catch (_) {}
+        if (rawId === '.' || rawId === '..') rawId = '';
+        if (signedIn && rawId) window.location.replace(rolePath(rawId));
+        else {
+          showJobLoading(rawId);
+          fetchJob(rawId)
+            .then(function(j) { j ? showJob(j) : showJobFallback(false); })
+            .catch(function() { showJobFallback(true); });
+        }
       } else if (invMatch) {
         var code = decodeURIComponent(invMatch[1]).toUpperCase();
         // Earn program: count the click for the person who shared it, and keep the code so

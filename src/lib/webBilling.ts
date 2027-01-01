@@ -1,3 +1,5 @@
+import { fetchRegion } from './webPrices';
+export { fetchRegion, LIFETIME_PRICE, TOPUP } from './webPrices';
 /**
  * Website-only billing. Dodo Payments for most buyers; Razorpay for new buyers in India
  * (the server decides, see functions/_lib/razorpay.js). Independent of the app's
@@ -13,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { freeSwipesPerCycle } from '@/lib/daily-swipes';
 import { freeSpendableCredits } from '@web/lib/topupCredits.mjs';
 import { getPlanDisplayName } from '@/lib/subscription';
-import { AF_FREE_APPLICATIONS, type WebPricingRegion } from '@/lib/billing';
+import { AF_FREE_APPLICATIONS } from '@/lib/billing';
 import { rc } from '@/lib/remote-config';
 
 export interface WebPlan {
@@ -66,11 +68,6 @@ export function useLifetime() {
     },
   });
 }
-
-/** Lifetime price: ₹15,000 in India, $299 everywhere else. Display only; Dodo holds the real price. */
-export const LIFETIME_PRICE = { IN: { currency: '₹', price: 15000 }, INTL: { currency: '$', price: 299 }, AF: { currency: '$', price: 299 } } as const;
-/** India-only top-up: ₹7.50 a credit, 10 to 75 in steps of 5. */
-export const TOPUP = { perCredit: 7.5, min: 10, max: 75, step: 5 } as const;
 
 export function useHasTopup() {
   const { userId } = useAuth();
@@ -234,16 +231,6 @@ export async function confirmOneTime(sessionId: string | null, paymentId: string
   const res = await fetch('/api/dodo/confirm', { method: 'POST', headers: await authHeader(), body: JSON.stringify({ sessionId, paymentId, subscriptionId }) });
   const out = await res.json().catch(() => ({}));
   return out.status || 'pending';
-}
-
-export async function fetchRegion(): Promise<WebPricingRegion> {
-  try {
-    const res = await fetch('/api/dodo/checkout');
-    if (res.ok) { const { region } = await res.json(); if (region === 'IN' || region === 'INTL' || region === 'AF') return region; }
-  } catch { /* fall through to the local guess */ }
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') return 'IN';
-  return tz.startsWith('Africa/') ? 'AF' : 'INTL';
 }
 
 export const REGION_QUERY = { queryKey: ['pricing-region'], queryFn: fetchRegion, staleTime: 60 * 60_000 } as const;

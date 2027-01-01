@@ -62,7 +62,7 @@ test('India prices match the site (shared/lib/billing.ts)', () => {
   }
   const trial = /TRIAL_PLAN[\s\S]*?IN: \{ price: (\d+)/.exec(src);
   assert.equal(IN_PRICES.trial.biweekly, Number(trial[1]) * 100);
-  const web = readFileSync(new URL('../../src/lib/webBilling.ts', import.meta.url), 'utf8');
+  const web = readFileSync(new URL('../../src/lib/webPrices.ts', import.meta.url), 'utf8');
   assert.equal(LIFETIME_IN_PAISE, Number(/IN: \{ currency: '₹', price: (\d+) \}/.exec(web)[1]) * 100);
   assert.equal(TOPUP_PAISE_PER_CREDIT, Number(/perCredit: ([\d.]+)/.exec(web)[1]) * 100);
 });

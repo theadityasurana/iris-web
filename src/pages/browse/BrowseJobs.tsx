@@ -255,16 +255,21 @@ export default function BrowseJobs() {
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
   });
-  const setParam = (key: string, value: string) => {
+  const searchParams = () => {
     const next = new URLSearchParams(params);
+    for (const [k, v] of [['q', draftQ], ['loc', draftLoc]]) {
+      if (v.trim()) next.set(k, v.trim()); else next.delete(k);
+    }
+    return next;
+  };
+  const setParam = (key: string, value: string) => {
+    const next = searchParams();
     if (value && params.get(key) !== value) next.set(key, value); else next.delete(key);
     setParams(next, { replace: true });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const next = new URLSearchParams(params);
-    for (const [k, v] of [['q', draftQ], ['loc', draftLoc]] as const) { if (v.trim()) next.set(k, v.trim()); else next.delete(k); }
-    setParams(next, { replace: true });
+    setParams(searchParams(), { replace: true });
   };
   const clear = () => { setDraftQ(''); setDraftLoc(''); setParams({}, { replace: true }); };
 

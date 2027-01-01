@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris offer design preview</title>
+<link rel="stylesheet" href="/src/styles/savings.css">
+<style>
+body{max-width:540px;margin:5vh auto;padding:18px;font:16px/1.5 system-ui;color:#261f1e;background:#fcfaf6}
+h1,h2{font:36px Georgia,serif}
+h2{font-size:24px;margin:0}
+article{background:white;border:2px solid;border-radius:20px;padding:20px;margin-bottom:24px}
+.savings-note{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
+time{font-variant-numeric:tabular-nums}
+</style>
+<h1>Offer preview</h1>
+<p>Design example only. The timer and 58% discount are illustrative. No checkout is available.</p>
+<main></main>
+<script>
+for (const label of ['Public pricing','Signed-in plans']) {
+  document.querySelector('main').insertAdjacentHTML('beforeend', `<h3>${label}</h3>
+  <div class="savings-note">Sample offer ends in <time>29:00</time></div>
+  <article><h2>Pro · ₹999 / month</h2>
+  <div class="savings-line"><s>₹2,379</s> <b>58% off</b></div></article>`)
+}
+const end = Date.now() + 29*60000
+const timer = setInterval(()=>{
+  const left = Math.max(0,Math.ceil((end-Date.now())/1000))
+  document.querySelectorAll('time').forEach(el=>el.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))
+  if (!left) clearInterval(timer)
+},1000)
+</script>
+</html>

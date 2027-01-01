@@ -75,6 +75,7 @@ export default defineConfig(({ mode }) => {
       assetsDir: 'app/assets',
       rollupOptions: {
         input: {
+          pricing: resolve(__dirname, 'pricing/index.html'),
           app: resolve(__dirname, 'app/index.html'),
         },
       },

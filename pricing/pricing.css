@@ -1,0 +1,55 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.nav,.controls,#topup:not([hidden]),.brand,.prices h2{display:flex;align-items:center;gap:12px}
+.nav{max-width:1180px;margin:auto;padding:16px 22px;font-size:14px}
+.brand{gap:7px;margin-right:auto}
+.pill,.action{padding:12px 20px;border-radius:40px;background:#191716;color:white;font-weight:500;text-align:center}
+.prices{max-width:1160px;padding:0 22px;margin:38px auto 80px}
+.prices header{text-align:center;position:relative;isolation:isolate;padding:50px 14% 56px;background:#fcf9f4;border-radius:26px;overflow:hidden;border:1px solid var(--line)}
+.prices header:before,.prices header:after{content:'';position:absolute;inset:auto auto 0 0;width:18%;height:85%;background:url(/street.webp) left bottom/auto 100% no-repeat;mix-blend-mode:multiply;z-index:-1;mask-image:linear-gradient(to right,black 75%,transparent)}
+.prices header:after{left:auto;right:0;background-position:right bottom;mask-image:linear-gradient(to left,black 75%,transparent)}
+.prices h1{margin-bottom:15px}
+.prices p{color:var(--ink-2);text-wrap:pretty}
+.controls{justify-content:center;flex-wrap:wrap;margin:32px auto 24px}
+.controls div{border:1px solid var(--line);padding:4px;border-radius:40px;background:#fff}
+.controls button{background:none;border:0;padding:10px 18px;border-radius:30px;font-size:15px}
+.controls [aria-pressed=true]{background:#201a19;color:white}
+#tiers,.other{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.prices article,#topup{border:1px solid var(--line);padding:clamp(18px,2vw,30px);border-radius:22px;box-shadow:0 8px 24px #281e2108}
+.prices article{display:flex;flex-direction:column;font-size:15px}
+.prices h2{justify-content:space-between;line-height:1.2;font-size:34px;margin-bottom:8px}
+.prices h2 span{font:500 12px var(--sans);letter-spacing:0;background:#f9deb0;color:#381e11;padding:6px 10px;border-radius:24px}
+.prices strong{font:44px/1.15 var(--serif);letter-spacing:-.04em;margin:22px 0 5px}
+.prices small{font:14px var(--sans);letter-spacing:0}
+.prices ul{margin:22px 0;list-style:none;border-top:1px solid #9384774d;padding-top:12px}
+.prices li{padding-block:4px}
+.prices li:before{content:'✓';margin-right:9px;color:#227655}
+.prices .featured{color:white;background:#201d1c}
+.featured p,.featured li:before{color:#eee7da}
+.featured .action{background:white;color:#201d1c}
+.prices .action{display:block;margin-top:auto;transition:transform .2s}
+.action:hover{transform:translateY(-2px)}
+.fine{text-align:center;font-size:14px;margin:22px auto 42px}
+.other strong{margin:6px 0 12px;font-size:29px}
+.other p{margin-bottom:22px}
+.other .lifetime{background:#fcf3df}
+#topup{margin-top:20px;justify-content:space-between;flex-wrap:wrap}
+#topup label{min-width:220px}
+#topup input{display:block;width:100%;accent-color:#211e1c;height:36px}
+#topup .action{margin:0}
+@media(max-width:850px){
+  .prices{margin:18px auto 50px;padding:0 14px;max-width:560px}
+  .nav{padding:12px;gap:10px}
+  .nav .pill{padding:10px 14px}
+  .prices header{padding:28px 12px min(34vw,180px)}
+  .prices header:before{width:100%;height:min(30vw,160px);mask-image:none;background-size:100% 100%}
+  .prices header:after{display:none}
+  .prices h1 br{display:none}
+  .prices header p{text-wrap:balance;font-size:15px}
+  .controls{margin:20px auto;gap:8px}
+  #tiers,.other{grid-template-columns:1fr;gap:14px}
+  .prices strong{margin-top:12px}
+  #topup>*{width:100%}
+}

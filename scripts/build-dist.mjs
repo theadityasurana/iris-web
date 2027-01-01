@@ -33,11 +33,16 @@ for (const name of ['street.css', 'pages.css', 'shared.css', 'street.js', 'share
 }
 cpSync(resolve(STREET, 'iris-hero.jpg'), resolve(DIST, 'media/iris-hero.jpg'));
 
+// Use the same footer as other marketing pages, including the mobile disclosures.
+const footer = readFileSync(resolve(PUBLIC, 'about/index.html'), 'utf8').match(/<footer class="sf">[\s\S]*?<\/footer>/)?.[0];
+if (!footer) throw new Error('Missing marketing footer');
 function stylePage(html, home) {
+  html = html.replace('<!-- marketing-footer -->', () => footer);
   const theme = home ? 'street' : 'pages';
   const styles = `<link rel="stylesheet" href="/${theme}.css"><link rel="stylesheet" href="/shared.css">`;
   const scripts = (home ? '<script src="/street.js"></script>' : '') + '<script src="/shared.js"></script>';
   html = html.replaceAll('<a href="/#pricing">Pricing</a>', '')
+    .replace('<nav aria-label="Product"><h3>Product</h3>', '$&<a href="/pricing/">Pricing</a>')
     .replace('</head>', styles + '</head>')
     .replace('</body>', scripts + '</body>');
   if (html.includes('iris-og.jpg')) {

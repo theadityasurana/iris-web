@@ -116,3 +116,15 @@
 .wf-reset { border: 0; background: none; color: #54656f; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
 .wf-hint { font-size: 13px; color: #667781; }
 @media (max-width: 600px) { .wf-fab { right: 16px; bottom: 16px; } .wf-panel { right: 16px; bottom: 86px; } .wf-fab-tip { display: none; } }
+
+@media (max-width: 900px) {
+  .wf-fab { bottom: calc(84px + env(safe-area-inset-bottom)); width: 48px; height: 48px; }
+  .wf-panel { bottom: calc(142px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 164px - env(safe-area-inset-bottom)); }
+}
+@media (max-width: 480px) {
+  .lt-card { grid-template-columns: minmax(0, 1fr); }
+  .lt-buy { padding: 16px; }
+  .lt-price { flex-wrap: wrap; }
+  .lt-price b { font-size: clamp(38px, 12vw, 54px); }
+  .lt-flag { flex-wrap: wrap; }
+}

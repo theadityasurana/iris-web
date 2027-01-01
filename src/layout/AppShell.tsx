@@ -227,7 +227,7 @@ export function AppShell() {
 
       <nav className="tabbar" aria-label="Primary">
         {TABS.map(({ to, label, icon: Icon, badge }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
+          <NavLink key={to} to={to} onClick={() => setMoreOpen(false)} className={({ isActive }) => (isActive ? 'active' : '')}>
             <Icon size={21} />{label}
             {badge === 'mail' && unread > 0 && <span className="dot" />}
           </NavLink>

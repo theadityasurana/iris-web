@@ -77,9 +77,15 @@
     .note { grid-column: 1 / -1; padding: 44px 20px; text-align: center; border-radius: 22px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
     .note h2 { font-family: var(--serif); font-weight: 500; font-size: 1.8rem; }
     .note p { margin: 6px 0 16px; color: var(--ink-2); }
-    #more { display: flex; justify-content: center; margin-top: 26px; }
+    #more:not([hidden]) { display: flex; justify-content: center; margin-top: 26px; }
     footer { padding: 24px 20px 32px; border-top: 1px solid var(--line); text-align: center; font-size: .85rem; color: var(--muted); }
     footer a { color: var(--ink-2); margin: 0 8px; }
+    @media (max-width: 759px) {
+      .nav a[href="/app/sign-in"] { display:inline-flex; align-items:center; min-height:44px; }
+      .nav .right { gap:10px; }
+      .nav .pill { padding-inline:12px; }
+      .filters .chip, #clear { min-height:44px; }
+    }
     @media (min-width: 640px) { form { border-radius: 999px; } form .pill { flex: 0 0 auto; } form input + input { border-left: 1px solid var(--line); } }
     @media (min-width: 760px) { .hide-sm { display: inline; } }
     @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
@@ -149,6 +155,7 @@
     }
     function load(append) {
       var mine = ++seq;
+      moreBox.hidden = true;
       if (append) { offset += 10; } else { offset = 0; shown = 0; if (grid.children.length) grid.classList.add('busy'); else skeleton(); }
       var qs = new URLSearchParams(); KEYS.forEach(function(k) { if (params.get(k)) qs.set(k, params.get(k)); });
       if (offset) qs.set('offset', offset);
@@ -168,13 +175,17 @@
       });
     }
     function apply() { history.replaceState(null, '', params.toString() ? '?' + params : location.pathname); syncUi(); load(false); }
+    function readSearch() {
+      ['q', 'loc'].forEach(function(k) { var v = $(k).value.trim(); if (v) params.set(k, v); else params.delete(k); });
+    }
     $('search').addEventListener('submit', function(e) {
       e.preventDefault();
-      ['q', 'loc'].forEach(function(k) { var v = $(k).value.trim(); if (v) params.set(k, v); else params.delete(k); });
+      readSearch();
       apply();
     });
     $('filters').addEventListener('click', function(e) {
       var c = e.target.closest('.chip'); if (!c) return;
+      readSearch();
       if (params.get(c.dataset.k) === c.dataset.v) params.delete(c.dataset.k); else params.set(c.dataset.k, c.dataset.v);
       apply();
     });

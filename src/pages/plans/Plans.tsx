@@ -7,7 +7,9 @@ import { useSubscription } from '@web/lib/queries';
 import { cancelRazorpayPlan, confirmOneTime, useBillingProvider, useCredits, useLifetime, useRegion, openBillingPortal, startCheckout, useWebPlan, webPeriodName, webPlanName, webPlanUsable } from '@web/lib/webBilling';
 import { useToast } from '@web/ui/Toast';
 import { formatDate } from '@web/ui/bits';
-import { INR_PER_USD, PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
+import { quarterlySavings } from '@web/lib/webPrices';
+import '@web/styles/savings.css';
+import { PLAN_CONFIGS, TRIAL_PLAN } from '@/lib/billing';
 import { getPlanDisplayName } from '@/lib/subscription';
 import { refreshDailySwipesFromServer } from '@/lib/daily-swipes';
 import { Hired, PlansFaq, Stages, TimeSaved } from '@web/pages/plans/PlansExtras';
@@ -77,8 +79,6 @@ const INTERVIEWS_PER_APPLICATION = 1 / 25;
 const interviewsFor = (applications: number) => Math.max(1, Math.round(applications * INTERVIEWS_PER_APPLICATION));
 
 const money = (currency: string, n: number) => `${currency}${Number.isInteger(n) ? n.toLocaleString() : n.toFixed(2)}`;
-/** Indian visitors only: what the same plan costs abroad ($ list price at the display FX), shown struck out above our price. */
-const intlInInr = (plan: (typeof PLAN_CONFIGS)[number], period: 'monthly' | 'quarterly') => Math.round(plan.pricing.INTL[period] * INR_PER_USD);
 
 export default function Plans() {
   const { userId } = useAuth();
@@ -90,10 +90,18 @@ export default function Plans() {
   const [params, setParams] = useSearchParams();
   const { data: sub } = useSubscription();
   const { data: webPlan, isLoading: webLoading } = useWebPlan();
-  const [period, setPeriod] = useState<'monthly' | 'quarterly'>('monthly');
+  const [period, setPeriod] = useState<'monthly' | 'quarterly'>(params.get('period') === 'quarterly' ? 'quarterly' : 'monthly');
   const [busy, setBusy] = useState<string | null>(null);
   const [abandonSurvey, setAbandonSurvey] = useState(false);
-  const { data: region = 'INTL' } = useRegion();
+  const { data: region = 'INTL', isLoading: regionLoading } = useRegion();
+  const offer = params.get('offer');
+  useEffect(() => {
+    if (!offer || regionLoading || webLoading) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('plan-' + offer)?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [offer, regionLoading, webLoading]);
   const { left: creditsLeft } = useCredits();
   const { data: lifetime } = useLifetime();
   const navigate = useNavigate();
@@ -237,24 +245,28 @@ export default function Plans() {
         <button className={period === 'quarterly' ? 'on' : ''} aria-pressed={period === 'quarterly'} onClick={() => setPeriod('quarterly')}>Quarterly <span className="pl-save">save more</span></button>
       </div>
 
+      <div className="savings-note">
+        Save up to {Math.max(...PLAN_CONFIGS.map(plan => quarterlySavings(plan.pricing[region]).percent))}% with quarterly billing compared with three monthly payments.
+      </div>
       <div className="pl-grid">
         {PLAN_CONFIGS.map(plan => {
           const p = plan.pricing[region];
           const price = p[period];
           const credits = plan.creditsPerMonth * (period === 'quarterly' ? 3 : 1);
           const perApp = price / credits;
-          const saved = Math.round((1 - p.quarterly / (p.monthly * 3)) * 100);
+          const { baseline, percent } = quarterlySavings(p);
           const isCurrent = active?.plan === plan.id && active.period === period;
           const per = period === 'quarterly' ? 'quarter' : 'month';
           return (
-            <article key={plan.id} className={`pl-card ${plan.mostPopular ? 'pop' : ''}`}>
+            <article key={plan.id} id={`plan-${plan.id}`} className={`pl-card ${plan.mostPopular ? 'pop' : ''}`}>
               {plan.mostPopular && <span className="pl-flag">Most popular</span>}
               <div className="pl-head">
                 <h2 className="pl-name">{plan.label}</h2>
                 {GUARANTEE_PLANS.has(plan.id) && <span className="pl-guarantee"><Check size={13} strokeWidth={2.6} />Interview guarantee</span>}
               </div>
               <div className="pl-per"><b>{money(p.currency, Math.round(perApp * 100) / 100)}</b><span>per application</span></div>
-              <div className="pl-billed">{region === 'IN' && <s className="pl-was" title="Same plan priced in dollars, converted to rupees">₹{intlInInr(plan, period).toLocaleString('en-IN')}</s>}{money(p.currency, price)} billed per {per}{period === 'quarterly' && saved > 0 ? <em> · save {saved}%</em> : null}</div>
+              {period === 'quarterly' && <div className="savings-line"><s>{money(p.currency, baseline)}</s><b>{percent}% off</b></div>}
+              <div className="pl-billed"><strong>{money(p.currency, price)}</strong> billed per {per}</div>
               <div className="pl-outcome">
                 <div><b>{credits} applications ≈ {interviewsFor(credits)} interviews*</b><span>sent for you, tailored to each role</span></div>
               </div>
@@ -275,7 +287,7 @@ export default function Plans() {
         const t = TRIAL_PLAN.pricing[region];
         const isCurrent = active?.plan === 'trial';
         return (
-          <section className="trial-strip pl-trial" aria-label="Trial plan">
+          <section id="plan-trial" className="trial-strip pl-trial" aria-label="Trial plan">
             <div>
               <div className="t-overline muted">Trial plan</div>
               <h2 className="t-heading" style={{ marginTop: 4 }}>Want to try Iris first? Start at {money(t.currency, t.price)}.</h2>

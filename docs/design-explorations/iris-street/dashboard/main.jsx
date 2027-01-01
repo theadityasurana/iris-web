@@ -1,3 +1,5 @@
+import {lazy, Suspense} from 'react'
+const Plans = lazy(() => import('@web/pages/plans/Plans'))
 import {createRoot} from 'react-dom/client'
 import {MemoryRouter, Routes, Route, Link, useLocation} from 'react-router-dom'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
@@ -41,8 +43,9 @@ const observer=new MutationObserver(()=>{
   })
 })
 observer.observe(document.body,{childList:true,subtree:true})
-createRoot(document.querySelector('#root')).render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/app/home']}><ToastProvider>
+createRoot(document.querySelector('#root')).render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[location.search.includes('plans') ? '/app/plans?period=quarterly' : '/app/home']}><ToastProvider>
   <Routes><Route element={<AppShell/>}>
+    <Route path="/app/plans" element={<Suspense><Plans/></Suspense>}/>
     <Route path="/app/home" element={<BrowseJobs/>}/>
     <Route path="/app/jobs" element={<BrowseJobs/>}/>
     <Route path="*" element={<Secondary/>}/>

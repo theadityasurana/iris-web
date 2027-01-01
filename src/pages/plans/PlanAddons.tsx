@@ -27,7 +27,7 @@ export function LifetimeCard({ region, busy, onBuy }: { region: WebPricingRegion
   const ultra = PLAN_CONFIGS.find(x => x.id === 'ultra')!.pricing[region].monthly;
   const months = Math.ceil(p.price / ultra);
   return (
-    <section className="lt-card" aria-label="Lifetime plan">
+    <section id="plan-lifetime" className="lt-card" aria-label="Lifetime plan">
       <div className="lt-glow" aria-hidden="true" />
       <div className="lt-main">
         <span className="lt-flag"><Crown size={13} />Lifetime · Website exclusive</span>
@@ -56,7 +56,7 @@ export function TopUp({ busy, onBuy }: { busy: boolean; onBuy: (credits: number)
   const pct = ((n - TOPUP.min) / (TOPUP.max - TOPUP.min)) * 100;
   const step = (d: number) => setN(v => Math.min(TOPUP.max, Math.max(TOPUP.min, v + d * TOPUP.step)));
   return (
-    <section className="tu-card" aria-label="Top up credits">
+    <section id="plan-topup" className="tu-card" aria-label="Top up credits">
       <div className="tu-head">
         <div>
           <div className="t-overline muted"><Zap size={12} /> Top up · No subscription</div>

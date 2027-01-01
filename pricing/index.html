@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Iris pricing | Job application plans</title>
+  <meta name="description" content="Compare Iris Free, Trial, Starter, Pro, Ultra and Lifetime. See local prices, application limits and billing periods.">
+  <link rel="canonical" href="https://irisjobs.live/pricing/">
+  <link rel="icon" href="/logo.webp">
+  <meta property="og:title" content="Iris pricing">
+  <meta property="og:url" content="https://irisjobs.live/pricing/">
+  <meta property="og:image" content="https://irisjobs.live/media/iris-hero.jpg?v=1">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/media/site.css">
+  <script type="module" src="./pricing.ts"></script>
+</head>
+<body>
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/"><img src="/logo.webp" alt="" width="34" height="34">Iris</a>
+    <a href="/app/sign-in">Sign in</a><a class="pill" href="/app/sign-up">Get started</a>
+  </nav>
+  <main class="prices">
+    <header>
+      <h1>How many jobs would you<br> <em>like to apply for?</em></h1>
+      <p>Start free. Pick a plan when you need more applications.</p>
+    </header>
+    <section aria-label="Subscriptions">
+      <div class="controls">
+        <div role="group" aria-label="Billing period">
+          <button aria-pressed="true" data-period="monthly">Monthly</button>
+          <button aria-pressed="false" data-period="quarterly">Quarterly</button>
+        </div>
+      </div>
+      <div class="savings-note" hidden></div>
+      <div id="tiers" aria-live="polite"><p>Loading prices…</p></div>
+      <p class="fine">Subscriptions renew each billing period. Cancel anytime. Your location determines the price at checkout.</p>
+    </section>
+    <section class="other" aria-label="Other ways to use Iris">
+      <article><h2>Free</h2><strong id="free"></strong><p>Explore jobs and try applying with Iris. You can start without a card.</p><a class="action" href="/app/sign-up">Start free</a></article>
+      <article><h2>Trial</h2><strong id="trial"></strong><p id="trial-info"></p><a class="action" href="/app/plans?offer=trial">View paid trial</a></article>
+      <article class="lifetime"><h2>Lifetime</h2><strong id="once"></strong><p>Unlimited applications for as long as Iris exists. Includes auto-apply, priority in the queue and future features. No renewals.</p><a class="action" href="/app/plans?offer=lifetime">View Lifetime</a></article>
+    </section>
+    <section id="topup" hidden>
+      <div><h2>Top up your credits</h2><p id="rate"></p></div>
+      <label><output for="credits"></output><input type="range" id="credits" aria-label="Applications to buy"></label>
+      <a class="action" href="/app/plans?offer=topup">View top-ups</a>
+    </section>
+    <noscript><a href="/app/plans">Enable JavaScript to compare local prices or open Iris plans.</a></noscript>
+  </main>
+  <!-- marketing-footer -->
+</body>
+</html>

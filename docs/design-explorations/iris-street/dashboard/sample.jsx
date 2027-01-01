@@ -32,3 +32,15 @@ export function results(url){
   const matches=(k,s)=>s.toLowerCase().replaceAll('-','').includes((p.get(k)||'').toLowerCase().replaceAll('-',''))
   return roles.filter((r,i)=>!applied.has(r.id)&&matches('q',r.title+' '+r.company)&&matches('loc',r.location)&&matches('mode',r.mode)&&matches('level',r.experience)&&matches('type',r.type)&&(!p.has('days')||i<Number(p.get('days'))))
 }
+
+export {LIFETIME_PRICE,TOPUP} from '@web/lib/webPrices'
+export const useRegion = () => ({data:'IN'})
+export const useSubscription = () => ({data:null})
+export const useLifetime = useSubscription, useWebPlan = useSubscription, useBillingProvider = useSubscription
+export const webPlanUsable = () => false
+export const webPeriodName = FirstApplyShow, webPlanName = FirstApplyShow
+export async function startCheckout(){throw Error('Checkout is disabled in this preview.')}
+export const cancelRazorpayPlan = startCheckout, confirmOneTime = startCheckout, openBillingPortal = startCheckout
+export const getPlanDisplayName = ()=>'Free', freeSwipesPerCycle = ()=>10
+export const refreshDailySwipesFromServer = async()=>{}, usePlansBanner = FirstApplyShow, setPromoCode = FirstApplyShow
+export const ExitOffer = FirstApplyShow, CheckoutAbandonSurvey = FirstApplyShow
