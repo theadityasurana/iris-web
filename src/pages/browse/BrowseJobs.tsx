@@ -11,7 +11,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowRight, Lock, MapPin, RotateCcw, Search, SlidersHorizontal, WifiOff, X } from 'lucide-react';
 import { CompanyLogo, Empty } from '@web/ui/bits';
 import { useAuth } from '@web/auth/AuthProvider';
-import { fetchJobById, fetchJobsBatch } from '@/lib/jobs';
+import { fetchJobById } from '@/lib/jobs';
 import { applyVisaFit } from '../jobs/visaFit';
 import { useToast } from '@web/ui/Toast';
 import { ApplyFlip, APPLY_FLIP_LONG_MS, APPLY_OUT_MS, type ApplyPhase } from '@web/pages/jobs/JobParts';
@@ -20,12 +20,10 @@ import { LimitBanner } from '@web/ui/LimitReached';
 import { useSwipeCap } from '@web/lib/swipeCap';
 import { useLiveCount } from '@web/lib/liveStats';
 import { appliedMessage, useIsFreeUser } from '@web/ui/QueueUpsell';
-import { getDefaultJobLevelsFromExperience } from '@/lib/feed-policy';
-import { nearFromProfile } from '@/lib/feed-home';
-import { readServerJobCache } from '@/lib/server-job-cache';
-import type { Job } from '@/types';
 
-interface Card { id: string; title: string; company: string; website: string | null; location: string; type: string | null; experience: string | null; salary: string | null; skills: string[]; ats: string | null }
+import { readServerJobCache } from '@/lib/server-job-cache';
+import { JobSummary, personalSearch, TINTS, toCard, type Card } from './jobCards';
+
 interface Page { jobs: Card[]; hasMore: boolean; fixed: boolean }
 
 const GROUPS = [
@@ -34,24 +32,7 @@ const GROUPS = [
   { key: 'type', label: 'Job type', options: [['full', 'Full time'], ['part', 'Part time'], ['contract', 'Contract']] },
   { key: 'days', label: 'Posted', options: [['1', '24h'], ['7', '7d'], ['14', '14d'], ['30', '30d']] },
 ] as const;
-const TINTS = ['tint-sand', 'tint-sage', 'tint-rose', 'tint-sky', 'tint-lilac'];
 
-const atsOf = (url?: string) => {
-  const u = (url || '').toLowerCase();
-  if (u.includes('greenhouse')) return 'Greenhouse';
-  if (u.includes('lever.co')) return 'Lever';
-  if (u.includes('ashbyhq')) return 'Ashby';
-  if (u.includes('smartrecruiters')) return 'SmartRecruiters';
-  return null;
-};
-const toCard = (j: Job): Card => ({
-  id: j.id, title: j.jobTitle, company: j.companyName, website: j.companyWebsite ?? null,
-  location: j.location, type: j.employmentType || null,
-  experience: j.experienceLevel && j.experienceLevel !== 'Not specified' ? j.experienceLevel : null,
-  salary: j.salaryRangeRaw || null,
-  skills: j.skills ?? [], ats: atsOf(j.portalUrl),
-});
-const PERSONAL_PAGE = 24;
 /** Jobs shown on the home page. */
 const SHOW_STEP = 8;
 
@@ -84,20 +65,7 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 function JobCard({ job, index, onApply, busy }: { job: Card; index: number; onApply: () => void; busy: boolean }) {
   return (
     <Link to={`/app/jobs/${encodeURIComponent(job.id)}`} className={`bj-card ${TINTS[index % TINTS.length]}`}>
-      <div className="bj-brand">
-        <CompanyLogo name={job.company} website={job.website} size="xl" />
-        <div className="grow"><b className="clamp-2">{job.company}</b>{job.ats && <small className="ellipsis">{job.ats}</small>}</div>
-      </div>
-      <div className="bj-top">
-        <span className="ellipsis"><MapPin size={12} />{job.location || 'Location open'}</span>
-        {job.salary && <b className="bj-pay ellipsis">{job.salary}</b>}
-      </div>
-      <h2 className="bj-title">{job.title}</h2>
-      <div className="bj-tags">
-        {job.experience && <span>{job.experience}</span>}
-        {job.type && <span>{job.type}</span>}
-        {job.skills.slice(0, 3).map(s => <span key={s}>{s}</span>)}
-      </div>
+      <JobSummary job={job} />
       <div className="bj-foot">
         <button type="button" className="btn sm bj-apply" disabled={busy} onClick={e => { e.preventDefault(); e.stopPropagation(); onApply(); }}>Apply</button>
       </div>
@@ -169,14 +137,7 @@ export default function BrowseJobs() {
   /** One page of the person's own feed (their country first, then anywhere), retried once. */
   const fetchMine = async (prev: Mine): Promise<Mine | null> => {
     if (!profile) return null;
-    const near = nearFromProfile(profile);
-    const home = [...near.countries, ...near.cities];
-    const levels = getDefaultJobLevelsFromExperience(profile.experienceLevel);
-    const run = (world: boolean, offset: number) => fetchJobsBatch({
-      tab: 'unified', limit: PERSONAL_PAGE, offset, companyCap: 1, desiredRoles: roles,
-      excludeIds: [...swipedJobIds, ...prev.cards.map(c => c.id)],
-      filters: { jobLevels: levels.length ? levels : undefined, ...(!world && home.length ? { locations: home } : {}) },
-    });
+    const { home, run } = personalSearch(profile, [...swipedJobIds, ...prev.cards.map(c => c.id)]);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         let world = prev.world || home.length === 0;

@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock, Video } from 'lucide-react'
 import { useAuth } from '@web/auth/AuthProvider';
 import { useRegion } from '@web/lib/webBilling';
 import '@web/styles/upgrade.css';
+import { MoreRoles } from './MoreRoles';
 import { ExitOffer } from '@web/ui/ExitOffer';
 import { trackFunnel } from '@web/lib/funnel';
 import { useLiveCount } from '@web/lib/liveStats';
@@ -221,6 +222,8 @@ export default function OutOfSwipes() {
           <LiveStats className="oc-live-m" />
         </div>
       </div>
+
+      <MoreRoles onUpgrade={goPlans} />
 
       <div className="oc-sticky">
         <div><b>This could be your inbox.</b><span>{codeNote}</span></div>

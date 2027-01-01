@@ -112,9 +112,9 @@
 
 @media (min-width: 1040px) {
   .oc-sticky { display: none; }
-  .oc { padding-bottom: 0; height: 100svh; min-height: 760px; overflow: hidden; }
+  .oc { padding-bottom: 0; }
   .oc-back { top: 24px; left: 32px; }
-  .oc-grid { max-width: 1300px; height: 100%; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) 730px; gap: 24px; align-items: center; }
+  .oc-grid { max-width: 1300px; min-height: 790px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) 730px; gap: 24px; align-items: center; }
   .oc-pitch { display: block; background: rgba(255,253,249,.74); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.6); border-radius: 28px; padding: 36px 38px; }
   .oc-pill { display: inline-flex; align-items: center; gap: 10px; background: #fffdf9; border: 1px solid rgba(35,32,27,.08); border-radius: 999px; padding: 8px 15px; font-size: 13.5px; font-weight: 500; }
   .oc-pitch h1 { font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: clamp(44px, 4.2vw, 60px); line-height: 1.02; letter-spacing: -.02em; margin: 22px 0 18px; }
@@ -150,7 +150,7 @@
 
 /* Live platform stats: inside the pitch card on desktop, under the phones on mobile. */
 .oc-live-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.oc-live-row > div { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 14px; background: #fffdf9; border: 1px solid rgba(35,32,27,.07); min-width: 0; }
+.oc-live-row > div { container-type: inline-size; display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 14px; background: #fffdf9; border: 1px solid rgba(35,32,27,.07); min-width: 0; }
 .oc-live-row b { font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 24px; line-height: 1.05; letter-spacing: -.02em; color: #1d1a16; }
 .oc-live-row > div > span:last-child { font-size: 11.5px; color: #4e4a41; }
 .oc-live-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: #2f7a55; text-transform: uppercase; letter-spacing: .04em; }
@@ -162,3 +162,25 @@
 .oc-live-m { margin: 18px auto 0; max-width: 420px; padding: 0 2px; text-align: center; }
 @media (min-width: 1040px) { .oc-live-desk { display: block; } .oc-live-m { display: none; } .oc-pitch { padding: 30px 34px; } .oc-pitch h1 { margin: 18px 0 14px; } }
 @media (max-width: 1039px) { .oc-live-row > div { padding: 9px 8px; } .oc-live-row b { font-size: 19px; } .oc-live-row > div > span:last-child { font-size: 11px; } }
+
+.oc .oc-live-row b { font-size: clamp(13px, 21cqw, 24px); }
+.oc-roles { max-width: 1300px; margin: 24px auto 0; padding: 30px clamp(16px, 3vw, 40px) 12px; background: #fcf9f4f5; border-radius: 28px 28px 0 0; }
+.oc-roles-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.oc-roles-head h2 { font: 500 clamp(32px, 4vw, 48px)/1.05 var(--serif); letter-spacing: -.03em; }
+.oc-roles-head em { color: #5536c4; }
+.oc-roles-head p { margin: 9px 0 0; line-height: 1.45; font-size: 15px; }
+.oc-controls { display: flex; gap: 6px; }
+.oc-controls button { display: grid; place-items: center; width: 44px; height: 44px; background: white; color: #23201b; border: 1px solid #ded8d1; border-radius: 50%; cursor: pointer; }
+.oc-controls button:disabled { opacity: .45; cursor: default; }
+.oc-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 295px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 20px 0; }
+.oc-track .bj-card { scroll-snap-align: start; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 4px 12px #291e1910; }
+.oc-track .bj-card > a { display: flex; flex-direction: column; color: inherit; }
+.oc-track a:hover .bj-title { text-decoration: underline; }
+.oc-track .bj-apply { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) { .oc-track { scroll-behavior: smooth; } }
+@media (max-width: 540px) {
+  .oc-roles-head { align-items: flex-start; position: relative; }
+  .oc-roles-head h2 { padding-right: 102px; }
+  .oc-controls { position: absolute; right: 0; top: 0; }
+  .oc-roles-head p { margin-top: 16px; }
+}

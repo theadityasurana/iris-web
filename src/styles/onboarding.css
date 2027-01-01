@@ -1,4 +1,4 @@
-/* Onboarding: image card on the left, one calm question set on the right. */
+/* Onboarding questions and illustrated scenes. */
 .ob { min-height: 100dvh; background: var(--bg); display: flex; flex-direction: column; }
 .ob-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 28px; }
 .ob-top .brand { padding: 0; font: 32px var(--serif); letter-spacing: -.05em; }
@@ -9,12 +9,47 @@
 .ob-plane { order: 1; width: 34%; align-self: center; margin: auto 0; }
 .ob-street { order: 2; display: flex; align-items: flex-end; container-type: inline-size; }
 .ob-building { position: relative; background: #fcf9f4 url('../../docs/design-explorations/iris-street/street.webp') no-repeat; background-blend-mode: multiply; transform-origin: bottom; }
-.ob-building > span { position: absolute; top: 12%; left: 50%; translate: -50% -85%; width: min(8.5cqw, 74%); aspect-ratio: 1; background: white url('/media/logos.webp') no-repeat; background-size: 1600% 900%; border-radius: 23%; box-shadow: 0 0 0 1px #281e21, 0 3px #281e21; }
+.ob-building > span { top: 12%; left: 50%; translate: -50% -85%; width: min(8.5cqw, 74%); }
+.ob-sign { position: absolute; aspect-ratio: 1; background: white url('/media/logos.webp') no-repeat; background-size: 1600% 900%; border-radius: 23%; box-shadow: 0 0 0 1px #281e21, 0 3px #281e21; }
+/* Company marks stay crisp as the four illustrated scenes scale. */
+.ob-sign.ob-google { background: white url('../pages/onboarding/google.svg') center / 92% no-repeat; }
+.ob-sign.ob-nvidia { background: white url('../pages/onboarding/nvidia.svg') center / 86% no-repeat; }
+.ob-illustration { order: 1; position: relative; margin: auto auto 6%; width: 92%; aspect-ratio: 1; background: url('../pages/onboarding/scenes.webp') no-repeat; background-size: 200% 200%; }
+.ob-illustration .ob-sign { width: 12%; translate: -50% -50%; }
+.ob-illustration .ob-sign:nth-child(1) { left: 34%; }
+.ob-illustration .ob-sign:nth-child(2) { left: 53%; }
+.ob-illustration .ob-sign:nth-child(3) { left: 72%; }
+.ob-board { background-position: right top; }
+.ob-board .ob-sign { top: 39%; width: 11%; }
+.ob-campus { background-position: left top; }
+.ob-campus .ob-sign { top: 42%; width: 13%; }
+.ob-campus .ob-sign:nth-child(1) { left: 50%; }
+.ob-campus .ob-sign:nth-child(2) { left: 68%; top: 36%; }
+.ob-campus .ob-sign:nth-child(3) { left: 86%; top: 29%; }
+.ob-mail { background-position: left bottom; }
+.ob-mail .ob-sign:nth-child(1) { left: 44%; top: 38%; rotate: -15deg; }
+.ob-mail .ob-sign:nth-child(2) { left: 56%; top: 27%; rotate: 12deg; }
+.ob-mail .ob-sign:nth-child(3) { left: 70%; top: 17%; rotate: 8deg; }
+.ob-desk { background-position: right bottom; }
+.ob-desk .ob-sign { top: 31%; width: 10%; }
+.ob-desk .ob-sign:nth-child(1) { left: 39%; }
+.ob-desk .ob-sign:nth-child(2) { left: 51%; }
+.ob-desk .ob-sign:nth-child(3) { left: 63%; }
+@media (min-width: 901px) {
+  .ob-main.art-right { grid-template-columns: minmax(0, 1.13fr) minmax(0, .87fr); }
+  .art-right .ob-art { grid-area: 1 / 2; }
+  .art-right .ob-panel { grid-area: 1 / 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .ob-illustration { animation: ob-arrive .65s var(--ease) both; }
+  .ob-desk { transform-origin: bottom; }
+  .ob-mail .ob-sign { animation-name: ob-letter; }
+  @keyframes ob-arrive { from { opacity: 0; transform: translateY(18px) scale(.95); } }
+  @keyframes ob-letter { from { opacity: 0; transform: translate(-70%, 115%) rotate(-20deg); } }
   .ob-plane { animation: ob-fly .9s ease-out both; }
   @keyframes ob-fly { from { opacity: 0; transform: translate(-30px, 15px); } }
   .ob-building { animation: ob-rise .72s backwards; transition: transform .25s ease; }
-  .ob-building > span { animation: ob-sign .5s backwards; }
+  .ob-sign { animation: ob-sign .5s backwards; }
   @keyframes ob-rise { from { transform: translateY(135%); } 70% { transform: translateY(-5%); } 86% { transform: translateY(1%); } }
   @keyframes ob-sign { from { scale: .1; rotate: -12deg; opacity: 0; } 65% { scale: 1.12; rotate: 4deg; } }
 }
@@ -113,6 +148,12 @@
   .ob-art-copy { padding: 20px 39% 20px 16px; text-align: left; }
   .ob-art-copy em { font-size: 23px; margin-top: 8px; text-wrap: pretty; }
   .ob-plane { display: none; }
+  .ob-illustration { position: absolute; right: 1%; width: min(40%, 150px); margin: 0; }
+  .ob-illustration .ob-sign { width: 14%; box-shadow: 0 0 0 .6px #281e21, 0 1px #281e21; }
+  .ob-desk .ob-sign { width: 11%; }
+  .ob-art:has(.ob-illustration) .ob-art-copy { padding-right: 42%; }
+  .art-right .ob-illustration { left: 1%; right: auto; }
+  .art-right .ob-art:has(.ob-illustration) .ob-art-copy { padding: 20px 14px 20px 43%; }
   .ob-street { position: absolute; bottom: 0; right: 0; width: min(76%, 245px); justify-content: flex-end; }
   .ob-building:nth-child(-n+4) { display: none; }
   .ob-building > span { width: min(10cqw, 75%); }

@@ -4,7 +4,7 @@
  * notifications prompt, so an account can start on one and finish on the other.
  */
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { OnboardingStreet } from './OnboardingStreet';
+import { OnboardingScene, scenes } from './OnboardingScene';
 import { useLightTheme } from '@web/lib/useLightTheme';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -507,9 +507,9 @@ export default function Onboarding() {
     <div className="ob">
       {top}
       <div className="ob-progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={index + 1} aria-label="Onboarding progress"><span style={{ width: `${((index + 1) / steps.length) * 100}%` }} /></div>
-      <div className="ob-main">
+      <div className={scenes[stepNo].right ? 'ob-main art-right' : 'ob-main'}>
         <div className="ob-art">
-          <OnboardingStreet key={stepNo} step={index} />
+          <OnboardingScene key={stepNo} step={stepNo} />
           <div className="ob-art-copy">
             <div className="t-overline">{String(index + 1).padStart(2, '0')} / {steps.length} · {step.label}</div>
             <em>{step.caption}</em>
