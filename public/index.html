@@ -643,23 +643,6 @@
     .lc-lbl { font-size: .78rem; line-height: 1.25; color: var(--muted); }
     @media (max-width: 480px) { .lc { padding: 10px 10px; } .lc-lbl { font-size: .7rem; } }
     .hero .hero-proof { font-size: .9rem; font-weight: 500; color: var(--ink-2); }
-    /* Notification cards (iOS + Gmail look), used in the phone and in the mobile stack */
-    .np-n { display: grid; grid-template-columns: 40px 1fr; gap: 11px; align-items: start; padding: 12px 14px; border-radius: 22px; background: rgba(248,246,242,.94); color: #111; text-align: left; box-shadow: 0 10px 30px -14px rgba(0,0,0,.35); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; }
-    .np-av { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
-    .np-av > svg { width: 26px; height: 26px; }
-    .np-av.full { overflow: visible; }
-    .np-av.full > svg { width: 40px; height: 40px; border-radius: 50%; }
-    .np-av i { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 6px; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-    .np-av i svg { width: 15px; height: 15px; }
-    .np-tr { display: flex; justify-content: space-between; gap: 8px; }
-    .np-tr b { font-size: 14px; font-weight: 600; }
-    .np-tr span { font-size: 12px; color: #6b6b70; white-space: nowrap; }
-    .np-sj { font-size: 13.5px; font-weight: 500; margin-top: 1px; }
-    .np-n p { font-size: 13.5px; color: #3c3c43; line-height: 1.3; margin-top: 1px; }
-    .np-phone { display: none; }
-    .np-stack-m { display: grid; gap: 8px; width: 100%; max-width: 420px; margin-top: 10px; }
-    .np-stack-m .np-n:nth-child(2) { opacity: .94; } .np-stack-m .np-n:nth-child(3) { opacity: .86; }
-    body.mode-job .np-phone, body.mode-job .np-stack-m { display: none !important; }
     @media (min-width: 1040px) {
       body:not(.mode-job) .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 56px; align-items: center; text-align: left; }
       body:not(.mode-job) .hero-copy { background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.7); border-radius: 30px; padding: 40px 44px 34px; }
@@ -668,38 +651,8 @@
       body:not(.mode-job) .hero-copy #job-slot:not(:empty) { margin-left: 0; }
       body:not(.mode-job) .hero-copy .actions-col { align-items: flex-start; }
       body:not(.mode-job) .hero-copy .ctas-row, body:not(.mode-job) .hero-copy .ctas { justify-content: flex-start; }
-      body:not(.mode-job) .np-stack-m { display: none; }
-      body:not(.mode-job) .np-phone { display: block; width: 360px; height: 760px; border-radius: 56px; background: #1b1b1d; padding: 11px; box-shadow: 0 0 0 2px #3a3a3d inset, 0 50px 90px -30px rgba(20,15,10,.55); }
     }
     @media (max-width: 1039px) { body:not(.mode-job) .hero-copy .live-strip { margin-left: auto; margin-right: auto; } }
-      .np-screen { position: relative; width: 100%; height: 100%; border-radius: 46px; overflow: hidden; background: url(/media/landing/dusk.webp) 40% 50% / cover; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; }
-      .np-island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 108px; height: 31px; background: #000; border-radius: 20px; }
-      .np-status { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 4px 28px 0 34px; font-size: 15px; font-weight: 600; }
-      .np-ic { display: flex; gap: 6px; align-items: center; }
-      .np-ic .sig { width: 17px; height: 11px; background: currentColor; clip-path: polygon(0 75%,22% 75%,22% 50%,48% 50%,48% 25%,74% 25%,74% 0,100% 0,100% 100%,0 100%); }
-      .np-ic .wifi { width: 15px; height: 11px; background: currentColor; clip-path: polygon(50% 100%,0 30%,15% 12%,50% 0,85% 12%,100% 30%); }
-      .np-ic .bat { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; position: relative; }
-      .np-ic .bat::after { content: ''; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1.5px; }
-      .np-date { text-align: center; margin-top: 68px; font-size: 17px; font-weight: 500; }
-      .np-clock { text-align: center; font-size: 88px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
-      .np-stack { position: absolute; left: 10px; right: 10px; bottom: 44px; display: grid; gap: 7px; }
-      .np-more { text-align: center; font-size: 12.5px; opacity: .85; margin-bottom: 4px; }
-      .np-home { position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); width: 128px; height: 5px; border-radius: 3px; background: #fff; }
-    /* Phone frame on every screen size; on phones it sits under the buttons, a little smaller. */
-    @media (max-width: 1039px) {
-      body:not(.mode-job) .np-stack-m { display: none !important; }
-      body:not(.mode-job) .np-phone { display: block; width: min(300px, 82vw); aspect-ratio: 300 / 630; margin: 34px auto 0; border-radius: 46px; background: #1b1b1d; padding: 9px; box-shadow: 0 0 0 2px #3a3a3d inset, 0 40px 70px -30px rgba(20,15,10,.55); }
-      body:not(.mode-job) .np-phone .np-screen { border-radius: 38px; }
-      body:not(.mode-job) .np-phone .np-island { top: 9px; width: 88px; height: 26px; }
-      body:not(.mode-job) .np-phone .np-status { height: 42px; padding: 3px 22px 0 28px; font-size: 13px; }
-      body:not(.mode-job) .np-phone .np-date { margin-top: 54px; font-size: 14px; }
-      body:not(.mode-job) .np-phone .np-clock { font-size: 66px; }
-      body:not(.mode-job) .np-phone .np-stack { left: 8px; right: 8px; bottom: 32px; gap: 6px; }
-      body:not(.mode-job) .np-phone .np-n { padding: 9px 11px; grid-template-columns: 34px 1fr; gap: 9px; border-radius: 18px; }
-      body:not(.mode-job) .np-phone .np-av { width: 34px; height: 34px; }
-      body:not(.mode-job) .np-phone .np-av.full > svg { width: 34px; height: 34px; }
-      body:not(.mode-job) .np-phone .np-tr b, body:not(.mode-job) .np-phone .np-sj, body:not(.mode-job) .np-phone .np-n p { font-size: 12px; }
-    }
 
     /* Backers / Product Hunt badges, top of the hero card */
     .backers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
@@ -712,12 +665,6 @@
     @media (min-width: 1040px) { body:not(.mode-job) .hero-copy .backers { justify-content: flex-start; } }
     @media (max-width: 480px) { .backers { gap: 6px; } .bk { padding: 5px 10px 5px 5px; gap: 7px; } .bk > svg { width: 24px; height: 24px; } .bk b { font-size: .72rem; } .bk small { font-size: .52rem; } }
 
-    /* Notifications arrive one by one (hero phone + mobile stack), then stay. */
-    .np-n.np-in { animation: np-in .5s cubic-bezier(.2,.85,.25,1.05) both; }
-    .np-n.np-out { transition: opacity .35s ease, transform .35s ease; opacity: 0 !important; transform: translateY(-14px) scale(.96) !important; }
-    @keyframes np-in { 0% { opacity: 0; transform: translateY(46px) scale(.94); } 100% { opacity: 1; transform: none; } }
-    .np-stack-m.np-live { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 318px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 34px); mask-image: linear-gradient(180deg, transparent 0, #000 34px); }
-    .np-stack-m.np-live .np-n { opacity: 1; flex-shrink: 0; }
     .rated { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; color: #2b2823; }
     .rated .lr { width: 26px; height: 46px; color: #3a362e; }
     .rated .lr.r { transform: scaleX(-1); }
@@ -792,16 +739,32 @@
               </div>
               <div class="live-strip" aria-label="Live Iris numbers"><div class="lc"><div class="lc-top"><span class="blink"></span>Live</div><div class="lc-num" data-base="8001">8,001</div><div class="lc-lbl">interviews landed</div></div><div class="lc"><div class="lc-top"><span class="blink"></span>Live</div><div class="lc-num" data-base="14500">14,500</div><div class="lc-lbl">partner companies</div></div><div class="lc"><div class="lc-top"><span class="blink"></span>Live</div><div class="lc-num" data-base="2006050">2,006,050</div><div class="lc-lbl">open jobs</div></div></div>
               <p class="hero-proof">Every minute, someone on Iris lands an interview. 70% of users do.</p>
-              <div class="np-stack-m" aria-hidden="true"><div class="np-n"><span class="np-av"><svg><use href="#lg-google"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>Google Recruiting</b><span>now</span></div><div class="np-sj">Interview invitation: Software Engineer</div><p>Hi, we'd love to schedule a first-round interview with you.</p></div></div><div class="np-n"><span class="np-av full"><svg><use href="#lg-nvidia"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>NVIDIA Talent Acquisition</b><span>6m ago</span></div><div class="np-sj">Next steps for your application</div><p>Your profile stood out to our team. Are you free this week?</p></div></div><div class="np-n"><span class="np-av"><svg><use href="#lg-msft"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>Microsoft Careers</b><span>24m ago</span></div><div class="np-sj">Let's schedule your interview</div><p>Congratulations! The hiring team would like to meet you.</p></div></div></div>
               <p class="countdown" id="countdown"></p>
               <a id="open-now" href="#" class="pill" style="display:none">Open Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
-          <div class="np-phone" aria-hidden="true"><div class="np-screen">
-            <div class="np-status"><span>7:42</span><span class="np-ic"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span></div><div class="np-island"></div>
-            <div class="np-date" id="np-date">Tomorrow</div><div class="np-clock">7:42</div>
-            <div class="np-stack"><div class="np-more">3 new interview requests</div><div class="np-n"><span class="np-av"><svg><use href="#lg-google"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>Google Recruiting</b><span>now</span></div><div class="np-sj">Interview invitation: Software Engineer</div><p>Hi, we'd love to schedule a first-round interview with you.</p></div></div><div class="np-n"><span class="np-av full"><svg><use href="#lg-nvidia"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>NVIDIA Talent Acquisition</b><span>6m ago</span></div><div class="np-sj">Next steps for your application</div><p>Your profile stood out to our team. Are you free this week?</p></div></div><div class="np-n"><span class="np-av"><svg><use href="#lg-msft"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span><div><div class="np-tr"><b>Microsoft Careers</b><span>24m ago</span></div><div class="np-sj">Let's schedule your interview</div><p>Congratulations! The hiring team would like to meet you.</p></div></div></div>
-            <div class="np-home"></div></div></div>
+          <div class="hero-phones" role="group" aria-label="Iris mobile app previews">
+            <div class="demo-device demo-center">
+              <span class="lens" aria-hidden="true"></span>
+              <video id="hero-video" muted autoplay playsinline loop preload="auto" disablepictureinpicture
+                poster="/media/phones/swipe.webp" src="/media/phones/swipe.mp4" aria-label="Swipe through jobs and apply"></video>
+            </div>
+            <div class="demo-device demo-left">
+              <span class="lens" aria-hidden="true"></span>
+              <video muted autoplay playsinline loop preload="auto" disablepictureinpicture
+                poster="/media/phones/details.webp" src="/media/phones/details.mp4" aria-label="Review role requirements and skills"></video>
+            </div>
+            <div class="demo-device demo-right">
+              <span class="lens" aria-hidden="true"></span>
+              <video muted autoplay playsinline loop preload="auto" disablepictureinpicture
+                poster="/media/phones/discover.webp" src="/media/phones/discover.mp4" aria-label="Discover companies and open roles"></video>
+            </div>
+            <button type="button" class="demo-toggle" aria-label="Pause previews">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1l11 7-11 7z"/>
+              </svg>
+            </button>
+          </div>
 
         </div>
       </div>
@@ -841,17 +804,6 @@
         </div>
       </section>
 
-      <div class="wrap">
-        <div class="stage">
-          <div class="video-box">
-            <img src="/media/iris-poster-1080.webp" alt="The Iris app showing a job card" width="1920" height="1080">
-            <video id="hero-video" src="/media/iris-1080.mp4" poster="/media/iris-poster-1080.webp"
-                   autoplay muted loop playsinline webkit-playsinline preload="metadata"
-                   disablepictureinpicture disableremoteplayback aria-label="Iris app demo"></video>
-          </div>
-          <div class="qr" id="qr"><img src="/media/qr.png?v=2" alt="QR code: scan with your phone camera to get Iris" width="160" height="160" loading="lazy"><span>Scan to get the app</span></div>
-        </div>
-      </div>
       <div class="progress" id="progress" hidden><div class="progress-bar" id="progress-bar"></div></div>
     </section>
 
@@ -1692,85 +1644,6 @@
         });
       }
       tick(); setInterval(tick, 1000);
-      var d = document.getElementById('np-date');
-      if (d) { var t = new Date(Date.now() + 864e5); d.textContent = t.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
-    })();
-  </script>
-  <script>
-    // Hero phone "video": recruiter notifications arrive from the bottom and push the older ones
-    // up (about 4.5s), then the last few stay. Static markup stays as the no-JS / reduced-motion view.
-    (function () {
-      var N = [
-        ['google', 0, 'Google Recruiting', 'Interview invitation: Software Engineer', "Hi, we'd love to schedule a first-round interview with you."],
-        ['nvidia', 1, 'NVIDIA Talent Acquisition', 'Next steps for your application', 'Your profile stood out to our team. Are you free this week?'],
-        ['openai', 1, 'OpenAI Recruiting', "Let's chat about the role", 'Your background is a great fit. Free for a 30-minute call?'],
-        ['msft', 0, 'Microsoft Careers', "Let's schedule your interview", 'Congratulations! The hiring team would like to meet you.'],
-        ['spacex', 1, 'SpaceX Talent', 'Final round invitation', "You've cleared the technical rounds. Can you come in Friday?"],
-        ['anthropic', 1, 'Anthropic People Team', 'Your offer letter \ud83c\udf89', "We're thrilled to offer you the role. Details inside."]
-      ];
-      var AGO = ['now', '1m ago', '3m ago', '6m ago', '11m ago', '18m ago'];
-      var STEP = 760, START = 650;
-      function card(n) {
-        var el = document.createElement('div');
-        el.className = 'np-n';
-        el.innerHTML = '<span class="np-av' + (n[1] ? ' full' : '') + '"><svg><use href="#lg-' + n[0] + '"/></svg><i><svg><use href="#lg-gmail"/></svg></i></span>' +
-          '<div><div class="np-tr"><b></b><span class="np-ago">now</span></div><div class="np-sj"></div><p></p></div>';
-        el.querySelector('b').textContent = n[2];
-        el.querySelector('.np-sj').textContent = n[3];
-        el.querySelector('p').textContent = n[4];
-        return el;
-      }
-      function play(stack, max, label) {
-        if (!stack || !stack.offsetParent) return;
-        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        Array.prototype.slice.call(stack.querySelectorAll('.np-n')).forEach(function (el) { el.remove(); });
-        if (stack.classList.contains('np-stack-m')) stack.classList.add('np-live');
-        var cards = [];
-        function relabel() {
-          cards.forEach(function (c, i) { c.querySelector('.np-ago').textContent = AGO[cards.length - 1 - i] || ''; });
-          if (label) label.textContent = cards.length + (cards.length === 1 ? ' new message from a recruiter' : ' new messages from recruiters');
-        }
-        function add(n, animate) {
-          var before = new Map(cards.map(function (c) { return [c, c.getBoundingClientRect().top]; }));
-          var el = card(n);
-          stack.appendChild(el);
-          cards.push(el);
-          if (cards.length > max) {
-            var old = cards.shift();
-            if (animate) { old.classList.add('np-out'); setTimeout(function () { old.remove(); }, 360); } else old.remove();
-          }
-          relabel();
-          if (!animate) return;
-          el.classList.add('np-in');
-          // Drop the entrance class once it has played, so a card can never be left invisible.
-          setTimeout(function () { el.classList.remove('np-in'); }, 650);
-          cards.forEach(function (c) {
-            if (c === el || !before.has(c)) return;
-            var d = before.get(c) - c.getBoundingClientRect().top;
-            if (!d) return;
-            // FLIP: jump back to where it was, force a layout, then glide to the new spot.
-            c.style.transition = 'none';
-            c.style.transform = 'translateY(' + d + 'px)';
-            void c.offsetHeight;
-            c.style.transition = 'transform .5s cubic-bezier(.2,.85,.25,1)';
-            c.style.transform = '';
-            setTimeout(function () { c.style.transition = ''; }, 520);
-          });
-        }
-        if (reduce) { N.forEach(function (n) { add(n, false); }); return; }
-        N.forEach(function (n, i) { setTimeout(function () { add(n, true); }, START + i * STEP); });
-        // Once the last one has landed, settle everything exactly in place.
-        setTimeout(function () {
-          cards.forEach(function (c) { c.classList.remove('np-in'); c.style.transition = ''; c.style.transform = ''; });
-        }, START + N.length * STEP + 400);
-      }
-      function go() {
-        play(document.querySelector('.np-phone .np-stack'), window.innerWidth < 1040 ? 3 : 4, document.querySelector('.np-phone .np-more'));
-        play(document.querySelector('.np-stack-m'), 3, null);
-      }
-      // This script is at the end of the page, so the stacks exist: start now rather than
-      // waiting for images and video to finish loading.
-      go();
     })();
   </script>
 </body>

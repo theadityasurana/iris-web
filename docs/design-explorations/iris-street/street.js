@@ -86,16 +86,30 @@ if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
   if (hero.id !== 'shared-role') {
     const stats = get('.live-strip')
     const scene = get('.hero-art')
-    const notifications = get('.np-phone')
-    const phones = document.createElement('div')
-    phones.className = 'hero-phones'
-    notifications.before(phones)
-    phones.append(notifications)
-    phones.insertAdjacentHTML('beforeend', `
-      <div class="mercor-phone">
-        <img src="/mercor.png" width="738" height="1600" fetchpriority="high"
-             alt="Iris Jobs showing a swipe to apply for the AI Infrastructure Engineer role at Mercor">
-      </div>`)
+    const phones = get('.hero-phones')
+    const clips = [...phones.querySelectorAll('video')]
+    const toggle = phones.querySelector('.demo-toggle')
+    let paused = false
+    function playPreviews() {
+      const play = !paused && !document.hidden
+      toggle.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews')
+      toggle.classList.toggle('paused', paused)
+      clips.forEach(clip => {
+        clip.muted = true
+        clip.autoplay = play
+        if (!play) clip.pause()
+        else clip.play().catch(error => {
+          // Low-power mode can require a tap even for muted inline video.
+          if (error.name === 'NotAllowedError' && !paused) {
+            paused = true
+            playPreviews()
+          }
+        })
+      })
+    }
+    toggle.onclick = () => { paused = !paused; playPreviews() }
+    document.addEventListener('visibilitychange', playPreviews)
+    window.addEventListener('pageshow', playPreviews)
     const counter=get('.live-inline')
     get('#page-bio').replaceChildren('Iris watches an estimated ',counter,' company career pages, tailors your résumé, and applies as soon as a matching job opens.')
     stats.setAttribute('aria-label','Estimated Iris activity')
@@ -146,7 +160,7 @@ if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
     hero.insertAdjacentHTML('beforeend',plane)
     get('.ctas-row').insertAdjacentHTML('beforeend','<div class="papers" aria-hidden="true"><b>✓</b><b>CV</b></div>')
     // Keep the action and street together on phones. Restore the original
-    // nodes on wider screens so counters and notifications keep their state.
+    // nodes on wider screens so counters and videos keep their state.
     const compact = matchMedia('(max-width: 800px)')
     const backers = get('.backers')
     const grid = get('.hero-grid')
@@ -167,6 +181,7 @@ if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
         get('.hero-copy').append(proof, stats, note)
         intro.remove()
       }
+      playPreviews()
     }
     layoutHero()
     compact.addEventListener('change', layoutHero)
