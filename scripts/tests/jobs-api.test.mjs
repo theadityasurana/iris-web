@@ -1,3 +1,4 @@
+import { HERO_VERSION } from '../../functions/_lib/share-image.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atsOf, bestRole, isFixed, normalize, rpcParams, TOP_COMPANIES, toCard, topCompanyFor, trimRows } from '../../functions/api/jobs.js';
@@ -196,7 +197,7 @@ test('previous job, invite and search image URLs return the shared hero asset di
     for (const method of ['GET', 'HEAD']) {
       const request = new Request('https://irisjobs.live/og/old.jpg?iv=3', { method });
       const asset = await onRequest({ request, env });
-      assert.equal(asset.url, 'https://irisjobs.live/media/iris-hero.jpg');
+      assert.equal(asset.url, `https://irisjobs.live/media/iris-hero-v${HERO_VERSION}.jpg`);
       assert.equal(asset.method, method);
     }
   }

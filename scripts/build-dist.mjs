@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { applyShareImage, HERO_PATH } from '../functions/_lib/share-image.js';
+import { applyShareImage, HERO_ASSET, HERO_PATH } from '../functions/_lib/share-image.js';
 import { fileURLToPath } from 'node:url';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
@@ -41,7 +41,7 @@ for (const name of ['street.css', 'pages.css', 'shared.css', 'street.js', 'share
   }
 }
 // Keep old static image URLs working for crawlers with cached metadata.
-for (const path of [HERO_PATH, '/media/iris-og.jpg']) {
+for (const path of [HERO_ASSET, HERO_PATH, '/media/iris-og.jpg']) {
   cpSync(resolve(STREET, 'iris-hero.jpg'), resolve(DIST, '.' + path));
 }
 

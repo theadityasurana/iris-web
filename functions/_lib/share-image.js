@@ -1,6 +1,7 @@
 // One header-free hero for every public card. Change the version when replacing the artwork.
 export const HERO_PATH = '/media/iris-hero.jpg';
 export const HERO_VERSION = 3;
+export const HERO_ASSET = `/media/iris-hero-v${HERO_VERSION}.jpg`;
 export const HERO_URL = `https://irisjobs.live${HERO_PATH}?iv=${HERO_VERSION}`;
 const alt = 'Iris on three phones showing job details, swipe-to-apply and company discovery above an illustrated city street';
 
