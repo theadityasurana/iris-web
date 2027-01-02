@@ -733,3 +733,18 @@ body .hero .hero-kicker .tj{background:#171717;box-shadow:none}
   #shared-role header{padding:20px}
   #shared-role header:after{display:none}
 }
+
+/* Shared job placeholders use the same grid as the loaded role. */
+#shared-role[aria-busy] :is(i,.role-company span){display:block;background:#ebe5dd;border:none;border-radius:10px}
+#shared-role[aria-busy] i{height:14px;margin:12px 0}
+#shared-role[aria-busy] .role-company i{width:30%}
+#shared-role[aria-busy] .sk-title{width:86%;height:clamp(36px,5vw,62px);margin:20px 0}
+#shared-role[aria-busy] .role-tags i{width:min(28%,110px);height:32px;margin:0;border-radius:20px}
+#shared-role[aria-busy] .sk-heading{width:46%;height:26px;margin:4px 0 20px}
+#shared-role[aria-busy] .sk-action{height:49px;border-radius:32px;margin:20px 0}
+#shared-role[aria-busy] .sk-preview{height:clamp(200px,32vw,310px);margin:22px 0 0;border-radius:18px}
+#shared-role[aria-busy] .role-body>i:last-child{width:64%}
+@media(prefers-reduced-motion:no-preference){
+  #shared-role[aria-busy] :is(i,.role-company span){animation:role-pulse 1s ease-in-out infinite alternate}
+}
+@keyframes role-pulse{to{opacity:.45}}

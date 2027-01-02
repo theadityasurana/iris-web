@@ -1267,7 +1267,23 @@
       var role = document.createElement('article');
       role.id = 'shared-role';
       role.setAttribute('aria-live', 'polite');
-      role.textContent = 'Loading job details…';
+      role.setAttribute('aria-busy', 'true');
+      role.innerHTML = `
+        <a href="/jobs/">← Browse jobs</a>
+        <header aria-hidden="true">
+          <div class="role-company"><span></span><i></i></div>
+          <i class="sk-title"></i>
+          <div class="role-tags"><i></i><i></i><i></i></div>
+        </header>
+        <aside aria-hidden="true">
+          <i class="sk-heading"></i><i></i><i></i><i class="sk-action"></i>
+          <i></i><i></i><i class="sk-preview"></i>
+        </aside>
+        <div class="role-body" aria-hidden="true">
+          <i class="sk-heading"></i>
+          <div class="role-tags"><i></i><i></i><i></i></div>
+          <i class="sk-heading"></i><i></i><i></i><i></i><i></i>
+        </div>`;
       // The rest of the landing page also uses the SVG symbols in the hero.
       hero.before(hero.querySelector('.hero-grid > svg'));
       var details = document.createElement('div');
@@ -1284,6 +1300,7 @@
 
     function placeJobPreviews() {
       var role = document.getElementById('shared-role');
+      role.removeAttribute('aria-busy');
       (role.querySelector('aside') || role).append(document.querySelector('.role-details'));
     }
 
