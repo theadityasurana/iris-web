@@ -83,33 +83,26 @@ if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
   get('.band img').remove()
   get('.band').insertAdjacentHTML('beforeend',storefront(left[1])+storefront(right[1]))
   get('.faq').closest('section').querySelector('.sec-head').insertAdjacentHTML('afterbegin',storefront(shops[1]))
+  const phones = get('.hero-phones')
+  const clips = [...phones.querySelectorAll('video')]
+  function playPreviews() {
+    clips.forEach(clip => {
+      clip.muted = true
+      if (document.hidden) clip.pause()
+      else clip.play().catch(error => {
+        // Retry on user interaction if the browser blocks muted autoplay.
+        if (error.name === 'NotAllowedError') {
+          document.addEventListener('click', playPreviews, { once: true })
+        }
+      })
+    })
+  }
+  document.addEventListener('visibilitychange', playPreviews)
+  window.addEventListener('pageshow', playPreviews)
+  if (hero.id === 'shared-role') playPreviews()
   if (hero.id !== 'shared-role') {
     const stats = get('.live-strip')
     const scene = get('.hero-art')
-    const phones = get('.hero-phones')
-    const clips = [...phones.querySelectorAll('video')]
-    const toggle = phones.querySelector('.demo-toggle')
-    let paused = false
-    function playPreviews() {
-      const play = !paused && !document.hidden
-      toggle.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews')
-      toggle.classList.toggle('paused', paused)
-      clips.forEach(clip => {
-        clip.muted = true
-        clip.autoplay = play
-        if (!play) clip.pause()
-        else clip.play().catch(error => {
-          // Low-power mode can require a tap even for muted inline video.
-          if (error.name === 'NotAllowedError' && !paused) {
-            paused = true
-            playPreviews()
-          }
-        })
-      })
-    }
-    toggle.onclick = () => { paused = !paused; playPreviews() }
-    document.addEventListener('visibilitychange', playPreviews)
-    window.addEventListener('pageshow', playPreviews)
     const counter=get('.live-inline')
     get('#page-bio').replaceChildren('Iris watches an estimated ',counter,' company career pages, tailors your résumé, and applies as soon as a matching job opens.')
     stats.setAttribute('aria-label','Estimated Iris activity')

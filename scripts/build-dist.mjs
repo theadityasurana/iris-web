@@ -6,6 +6,7 @@
  * Files copied: everything in public/ EXCEPT app/ and how-it-works/
  * (those are produced by Vite and already in dist/).
  */
+import { createHash } from 'node:crypto';
 import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { applyShareImage, HERO_PATH } from '../functions/_lib/share-image.js';
@@ -28,9 +29,16 @@ for (const entry of readdirSync(PUBLIC)) {
 // Only publish the street design's browser assets. The preview server and
 // experimental matching code stay outside the public build.
 const STREET = resolve(__dir, '../docs/design-explorations/iris-street');
+// Keep cached scripts and styles in sync with the generated markup.
+const assets = {};
 for (const name of ['street.css', 'pages.css', 'shared.css', 'street.js', 'shared.js',
                     'street.webp', 'mercor.png', 'mail-art.png', 'comparison-art.png']) {
   cpSync(resolve(STREET, name), resolve(DIST, name));
+  if (/\.(css|js)$/.test(name)) {
+    const hash = createHash('sha256').update(readFileSync(resolve(STREET, name))).digest('hex').slice(0, 12);
+    assets[name] = name.replace('.', `.${hash}.`);
+    cpSync(resolve(STREET, name), resolve(DIST, assets[name]));
+  }
 }
 // Keep old static image URLs working for crawlers with cached metadata.
 for (const path of [HERO_PATH, '/media/iris-og.jpg']) {
@@ -43,8 +51,8 @@ if (!footer) throw new Error('Missing marketing footer');
 function stylePage(html, home) {
   html = html.replace('<!-- marketing-footer -->', () => footer);
   const theme = home ? 'street' : 'pages';
-  const styles = `<link rel="stylesheet" href="/${theme}.css"><link rel="stylesheet" href="/shared.css">`;
-  const scripts = (home ? '<script src="/street.js"></script>' : '') + '<script src="/shared.js"></script>';
+  const styles = `<link rel="stylesheet" href="/${assets[theme + '.css']}"><link rel="stylesheet" href="/${assets['shared.css']}">`;
+  const scripts = (home ? `<script src="/${assets['street.js']}"></script>` : '') + `<script src="/${assets['shared.js']}"></script>`;
   html = html.replaceAll('<a href="/#pricing">Pricing</a>', '')
     .replace('<nav aria-label="Product"><h3>Product</h3>', '$&<a href="/pricing/">Pricing</a>')
     .replace('</head>', styles + '</head>')

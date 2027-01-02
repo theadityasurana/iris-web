@@ -759,11 +759,6 @@
               <video muted autoplay playsinline loop preload="auto" disablepictureinpicture
                 poster="/media/phones/discover.webp" src="/media/phones/discover.mp4" aria-label="Discover companies and open roles"></video>
             </div>
-            <button type="button" class="demo-toggle" aria-label="Pause previews">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-                <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1l11 7-11 7z"/>
-              </svg>
-            </button>
           </div>
 
         </div>
@@ -1275,13 +1270,18 @@
       role.textContent = 'Loading job details…';
       // The rest of the landing page also uses the SVG symbols in the hero.
       hero.before(hero.querySelector('.hero-grid > svg'));
-      hero.replaceWith(role);
+      hero.replaceWith(role, hero.querySelector('.hero-phones'));
       var signIn = document.querySelector('.nav-right a[href$="/sign-in"]');
       if (signIn && id) signIn.href = rolePath(id);
     }
 
     function rolePath(id) {
       return '/app/jobs/' + encodeURIComponent(id) + location.search;
+    }
+
+    function placeJobPreviews() {
+      var role = document.getElementById('shared-role');
+      (role.querySelector('aside') || role).append(document.querySelector('.hero-phones'));
     }
 
     function showJob(job) {
@@ -1306,12 +1306,14 @@
         '<a href="' + esc(rolePath(job.id)) + '">Continue to apply →</a></aside>' +
         '<div class="role-body">' + (tags.length ? '<h2>Skills</h2>' + chips(tags) : '') +
         (description ? '<h2>About the role</h2><p>' + esc(description) + '</p>' : '') + '</div>';
+      placeJobPreviews();
     }
 
     function showJobFallback(failed) {
       document.getElementById('shared-role').innerHTML = '<header><h1>' +
         (failed ? 'We couldn’t load this job.' : 'This job is unavailable.') +
         '</h1>' + (failed ? '<a href="">Try again</a> · ' : '') + '<a href="/jobs/">Browse open roles →</a></header>';
+      placeJobPreviews();
     }
 
     // Referral links: who invited them, and their code ready to copy.
