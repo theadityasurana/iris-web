@@ -99,27 +99,30 @@ if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
   }
   document.addEventListener('visibilitychange', playPreviews)
   window.addEventListener('pageshow', playPreviews)
-  if (hero.id === 'shared-role') playPreviews()
-  if (hero.id !== 'shared-role') {
-    const stats = get('.live-strip')
+  const stats = get('.live-strip')
+  stats.setAttribute('aria-label','Estimated Iris activity')
+  stats.insertAdjacentHTML('afterend','<p class="estimated">Estimates updated every minute</p>')
+  stats.querySelectorAll('.lc-top').forEach((el,i) => {
+    el.innerHTML = ['<svg><use href="#lg-gmail"/></svg>','<img src="/logo.webp" alt="">','<svg><use href="#lg-msft"/></svg>'][i]
+  })
+  const benefits = Object.assign(document.createElement('div'), {
+    className:'benefits',innerHTML:'<span>Start free</span><span>No card needed</span><a href="#watch">See Iris in action ↓</a>'
+  })
+  if (hero.id === 'shared-role') {
+    get('.role-details').prepend(benefits)
+    playPreviews()
+  } else {
     const scene = get('.hero-art')
     const counter=get('.live-inline')
     get('#page-bio').replaceChildren('Iris watches an estimated ',counter,' company career pages, tailors your résumé, and applies as soon as a matching job opens.')
-    stats.setAttribute('aria-label','Estimated Iris activity')
-    stats.insertAdjacentHTML('afterend','<p class="estimated">Estimates updated every minute</p>')
     get('.ctas-row').prepend(get('#web-cta'))
     get('#web-cta').innerHTML = 'Continue on web <span>↗</span>'
-    get('.actions-col').after(Object.assign(document.createElement('div'), {
-      className:'benefits',innerHTML:'<span>Start free</span><span>No card needed</span><a href="#watch">See Iris in action ↓</a>'
-    }))
+    get('.actions-col').after(benefits)
     get('.hero-copy').append(get('.hero-proof'),stats,get('.estimated'))
     get('.hero-grid').before(get('.backers'))
     get('.backers').append(get('.rated'))
     get('.backers').prepend(get('.bk.ph'))
     get('#page-title').innerHTML = 'Be the first to apply to<br>every job that fits you.<br><em>Hands off.</em>'
-    stats.querySelectorAll('.lc-top').forEach((el,i) => {
-      el.innerHTML = ['<svg><use href="#lg-gmail"/></svg>','<img src="/logo.webp" alt="">','<svg><use href="#lg-msft"/></svg>'][i]
-    })
     const line = [...left,...shops,...right]
     scene.innerHTML = '<div class="parade">'+line.map(building).join('')+'</div>'
     const parade = get('.parade')
@@ -461,19 +464,4 @@ if (!/^\/(invite|post|iris)(\/|$)/.test(location.pathname)) {
     trace()
   })
 })()
-
-// Keep the delayed notification request out of the way of the product tour.
-;(() => {
-  const observer = new MutationObserver(() => {
-    const prompt = document.getElementById('iris-notify')
-    const finder = document.querySelector('.job-flow')
-    if(prompt && finder){
-      observer.disconnect()
-      finder.after(prompt)
-    }
-  })
-  observer.observe(document.body,{childList:true})
-  setTimeout(()=>observer.disconnect(),60000)
-})()
-
 }

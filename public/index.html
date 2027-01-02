@@ -1270,7 +1270,10 @@
       role.textContent = 'Loading job details…';
       // The rest of the landing page also uses the SVG symbols in the hero.
       hero.before(hero.querySelector('.hero-grid > svg'));
-      hero.replaceWith(role, hero.querySelector('.hero-phones'));
+      var details = document.createElement('div');
+      details.className = 'role-details';
+      details.append(hero.querySelector('.hero-proof'), hero.querySelector('.live-strip'), hero.querySelector('.hero-phones'));
+      hero.replaceWith(role, details);
       var signIn = document.querySelector('.nav-right a[href$="/sign-in"]');
       if (signIn && id) signIn.href = rolePath(id);
     }
@@ -1281,7 +1284,7 @@
 
     function placeJobPreviews() {
       var role = document.getElementById('shared-role');
-      (role.querySelector('aside') || role).append(document.querySelector('.hero-phones'));
+      (role.querySelector('aside') || role).append(document.querySelector('.role-details'));
     }
 
     function showJob(job) {
